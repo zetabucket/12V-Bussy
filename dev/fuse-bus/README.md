@@ -88,7 +88,7 @@ missing fuse, a blown fuse, or a dead bus.
 ## Files
 
 ```
-dev/
+dev/fuse-bus/
   kicad/            KiCad project (made with KiCad 7, opens in 9/10 and upgrades on save)
     fuse_bus.kicad_pro / .kicad_sch / .kicad_pcb
     FuseBus.pretty/ project footprint library (WAGO drawn from datasheets, Keystone from KiCad stock)
@@ -102,7 +102,7 @@ dev/
 Regenerate everything after editing `tools/layout.py`:
 
 ```
-cd dev/tools
+cd dev/fuse-bus/tools
 python3 gen_footprints.py && python3 gen_pcb.py && python3 gen_sch.py && python3 gen_outputs.py
 ```
 (Needs KiCad's `pcbnew` Python module and `kicad-cli` on the path.)
