@@ -24,6 +24,7 @@ CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
 ZONE_CLR = 0.35
 GND_W = 0.5
 SIG_W = 0.25
+VERSION = "SNBussy v0.6"
 VIA_D, VIA_DRILL = 0.65, 0.35     # stitching vias for the SMT fuse holder pads
 
 
@@ -182,6 +183,48 @@ class Builder:
             self.b.Add(s)
 
 
+def add_logo(B, cx, cy, size, layer=pcbnew.B_SilkS, mirror=True):
+    """Sad-fumo line art (tools/fumo_art.py) as filled silkscreen polygons, size mm square."""
+    import cv2
+    import fumo_art
+    img = fumo_art.draw(8.0)
+    _, img = cv2.threshold(img, 127, 255, cv2.THRESH_BINARY)
+    k = size / img.shape[0]
+    cs, hier = cv2.findContours(img, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    hier = hier[0]
+
+    def pts(c):
+        c = cv2.approxPolyDP(c, 1.5, True)[:, 0, :]
+        out = []
+        for px, py in c:
+            x = (px * k - size / 2)
+            out.append((float(cx - x if mirror else cx + x), float(cy + py * k - size / 2)))
+        return out
+
+    for i, c in enumerate(cs):
+        if hier[i][3] != -1 or cv2.contourArea(c) < 20:
+            continue
+        def poly(c):
+            p = pcbnew.SHAPE_POLY_SET()
+            p.NewOutline()
+            for x, y in pts(c):
+                p.Append(mm(OX + x), mm(OY + y))
+            return p
+        ps = poly(c)
+        j = hier[i][2]
+        while j != -1:
+            if cv2.contourArea(cs[j]) > 20:
+                ps.BooleanSubtract(poly(cs[j]), pcbnew.SHAPE_POLY_SET.PM_STRICTLY_SIMPLE)
+            j = hier[j][0]
+        ps.Fracture(pcbnew.SHAPE_POLY_SET.PM_STRICTLY_SIMPLE)
+        sh = pcbnew.PCB_SHAPE(B.b, pcbnew.SHAPE_T_POLY)
+        sh.SetPolyShape(ps)
+        sh.SetFilled(True)
+        sh.SetWidth(0)
+        sh.SetLayer(layer)
+        B.b.Add(sh)
+
+
 def mirror_pts(pts):
     return [(x, my(y)) for x, y in reversed(pts)]
 
@@ -301,14 +344,18 @@ def build():
     B.silk(10.0, 31.0, "+12V IN", size=1.5, rot=90)
     B.silk(10.0, my(31.0), "100A MAX", size=1.2, rot=90)
     B.silk(L.GND_X_LEFT + 4.5, L.HOLE_INSET + 3.2, "GND", size=0.8)
-    cx, cy = (L.ATM_COL_X[0] + L.ATM_COL_X[-1]) / 2, L.Y_C
-    for txt, dy, sz in (("FUSE-BUS  28CH 12V DISTRIBUTION", -6, 2.0),
+    # text block between H5's screw-head keep-out and the right board edge
+    cx, cy = (L.CENTER_HOLE[0] + L.HOLE_KEEP_R + L.BOARD_W - 1.0) / 2, L.Y_C
+    for txt, dy, sz in (("FUSE-BUS  28CH 12V DISTRIBUTION", -6, 1.7),
                         ("8x MAXI (<=40A)  20x ATM (<=10A)", -2.5, 1.5),
                         ("INPUT 100A CONT. MAX  |  4L 2oz", 0.5, 1.5),
                         ("LED ON = FUSE PRESENT & OUTPUT LIVE", 3.5, 1.5),
                         ("H1-H4 PLATED = GND (CHASSIS)   H5 = NYLON ONLY", 6.5, 1.2),
-                        ("github.com/zetabucket/Fuse-Bus  rev B", 9.5, 1.2)):
+                        ("github.com/zetabucket/Fuse-Bus", 9.5, 1.2)):
         B.silk(cx, cy + dy, txt, size=sz, layer=pcbnew.B_SilkS, mirror=True)
+    # version mark: sad fumo + version text, side by side (bottom side, reads correctly from below)
+    B.silk(cx - 9.5, cy + 21.0, VERSION, size=2.0, layer=pcbnew.B_SilkS, mirror=True)
+    add_logo(B, cx + 11.0, cy + 21.0, 16.0)
     return B
 
 

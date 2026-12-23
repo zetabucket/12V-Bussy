@@ -1,4 +1,4 @@
-# Fuse-Bus rev C: 28-channel 12 V fuse distribution PCBA
+# Fuse-Bus (SNBussy v0.6): 28-channel 12 V fuse distribution PCBA
 
 8 MAXI + 20 ATM fused outputs on one board, LCSC-stocked lever terminals on every
 connection, and a "fuse present" LED on every output.
@@ -13,6 +13,10 @@ connection, and a "fuse present" LED on every output.
 | ATM outputs | 20 × Keystone 3588 SMT holders → J4 (top-right) and J5 (bottom-right), Dorabo DB252-5.0-10P-BK (LCSC C5454557), 10 poles each |
 | Indicators | 28 × (5.6 kΩ 0402 + green 0603 LED) from each output to GND |
 | Mounting | 4 × M4 plated corner holes (GND) + 1 × M4 non-plated centre hole (nylon only) |
+
+The bottom silkscreen carries the version mark "SNBussy v0.6" next to a sad-fumo
+logo traced from a photo (`tools/fumo_art.py`, vector copy in `docs/sad_fumo.svg`).
+Change `VERSION` in `tools/gen_pcb.py` to bump it.
 
 ## Layout rules followed
 
