@@ -1,7 +1,7 @@
 """Build dev/fuse-bus/kicad/FuseBus.3dshapes/*.step.
 
 * LED 0603 and R 0402 come from the KiCad 3D library (gitlab.com/kicad).
-* WAGO terminals, the Keystone 3582 / 3588 SMT holders and the MAXI / mini fuses are envelope
+* Kefa / Dorabo terminals, the Keystone 3582 / 3588 SMT holders and the MAXI / mini fuses are envelope
   models built here from the datasheet dimensions in layout.py. They are accurate
   for clearance checks (body, lever, wire entry, fuse height), not for pretty renders.
 
@@ -46,56 +46,59 @@ def save(assy, name):
     print("saved", name)
 
 
-def wago_2616(poles, pitch, pin_sets, name, x1):
-    """WAGO 2616 family: 27.8 deep, 33.2 tall, 25 mm2 entry, orange lever."""
+GREEN = cq.Color(0.15, 0.55, 0.25)
+
+
+def kf207(poles, variant):
+    """Kefa KF207R{A,B}-10.16: green body 31.9 deep x 31.2 tall, wire entry low on the front face,
+    lever on top. Same origin as the footprint (pole 1 first pin, front row)."""
+    name = f"Kefa_KF207R{variant}-10.16-{poles}P"
     asm = cq.Assembly(name=name)
-    x0 = -L.W2616_LEFT
-    ye, yb = -L.W2616_ENTRY, L.W2616_ROW + L.W2616_BACK
-    body = box(x0, x1, ye, yb, 0, 33.2)
+    x0 = -L.KF_LEFT
+    x1 = (poles - 1) * L.KF_PITCH + L.KF_PAIR + L.KF_RIGHT
+    ye, yb = -L.KF_ENTRY, L.KF_ROW + L.KF_BACK
+    body = box(x0, x1, ye, yb, 0, L.KF_H - 3.0)
     for p in range(poles):
-        cx = p * pitch + L.W2616_PIN_DX
-        # wire entry, 8.5 x 8.5 for 25 mm2 ferrules, 22 mm deep
-        body = body.cut(box(cx - 4.25, cx + 4.25, ye - 1, ye + 22.0, 7.0, 15.5))
-        # slot between poles so the block reads as separate clamps
+        cx = p * L.KF_PITCH + L.KF_MID
+        body = body.cut(box(cx - 3.4, cx + 3.4, ye - 1, ye + 18.0, 3.0, 10.5))   # 16 mm2 entry
         if p:
-            sx = cx - pitch / 2
-            body = body.cut(box(sx - 0.4, sx + 0.4, ye - 1, yb - 6.0, 20.0, 34.0))
-    asm.add(body, color=GREY, name="body")
+            sx = cx - L.KF_PITCH / 2
+            body = body.cut(box(sx - 0.3, sx + 0.3, ye - 1, yb + 1, 12.0, L.KF_H))
+    asm.add(body, color=GREEN, name="body")
     for p in range(poles):
-        cx = p * pitch + L.W2616_PIN_DX
-        lever = box(cx - 4.5, cx + 4.5, ye - 4.2, ye + 16.0, 30.5, 34.2)
-        asm.add(lever, color=ORANGE, name=f"lever{p + 1}")
-    for x, yf in pin_sets:
-        asm.add(box(x - 0.5, x + 0.5, yf - 0.6, yf + 0.6, -4.0, 0.5), color=TIN)
+        cx = p * L.KF_PITCH + L.KF_MID
+        asm.add(box(cx - 4.2, cx + 4.2, ye + 1.0, yb - 6.0, L.KF_H - 3.0, L.KF_H), color=ORANGE, name=f"lever{p + 1}")
+        back = (p % 2 == 0) == (variant == "A")
+        yf = L.KF_ROW if back else 0.0
+        for k in range(2):
+            x = p * L.KF_PITCH + k * L.KF_PAIR
+            asm.add(box(x - 0.7, x + 0.7, yf - 0.45, yf + 0.45, -3.5, 0.5), color=TIN)
     save(asm, name + ".step")
 
 
-def wago_2616_1354():
-    ps = [(p * 15.0 + k * L.W2616_PIN_DX, yf) for p in range(4) for k in range(3) for yf in (0.0, L.W2616_ROW)]
-    wago_2616(4, 15.0, ps, "WAGO_2616-1354", 45.0 + 2 * L.W2616_PIN_DX + L.W2616_RIGHT)
-
-
-def wago_2616_1102_020():
-    ps = [(k * 2.5, L.W2616_ROW) for k in range(3)] + [(10.0 + k * 2.5, 0.0) for k in range(3)]
-    wago_2616(2, 10.0, ps, "WAGO_2616-1102_020-000", 10.0 + 5.0 + 3.4)
-
-
-def wago_2604_1110():
-    asm = cq.Assembly(name="WAGO_2604-1110")
-    poles = 10
-    x0, x1 = -L.W2604_LEFT, (poles - 1) * L.W2604_PITCH + L.W2604_RIGHT
-    ye, yb = -L.W2604_ENTRY, L.W2604_ROW + L.W2604_BACK
-    body = box(x0, x1, ye, yb, 0, 16.7)
+def db252(poles=10):
+    """Dorabo DB252-5.0: black body 11.05 deep x 12.7 tall, 45 deg entry, orange levers."""
+    name = f"Dorabo_DB252-5.0-{poles}P"
+    asm = cq.Assembly(name=name)
+    x0, x1 = -L.DB_LEFT, (poles - 1) * L.DB_PITCH + L.DB_RIGHT
+    ye, yb = -L.DB_ENTRY, L.DB_ROW + L.DB_BACK
+    body = box(x0, x1, ye, yb, 0, L.DB_H)
+    # 45 deg chamfer on the entry side, top edge
+    cut = (cq.Workplane("YZ").polyline([(-ye + 0.01, L.DB_H + 0.01), (-ye + 0.01, L.DB_H - 4.0),
+                                         (-ye - 4.0, L.DB_H + 0.01)]).close()
+           .extrude(x1 - x0 + 2).translate((x0 - 1, 0, 0)))
+    body = body.cut(cut)
     for p in range(poles):
-        cx = p * L.W2604_PITCH
-        body = body.cut(box(cx - 1.6, cx + 1.6, ye - 1, ye + 10.0, 4.0, 8.0))
-    asm.add(body, color=GREY, name="body")
+        cx = p * L.DB_PITCH
+        body = body.cut(box(cx - 1.3, cx + 1.3, ye - 1, ye + 6.0, L.DB_H - 5.5, L.DB_H - 3.0))
+    asm.add(body, color=BLACK, name="body")
     for p in range(poles):
-        cx = p * L.W2604_PITCH
-        asm.add(box(cx - 1.8, cx + 1.8, ye - 2.9, ye + 7.5, 14.5, 17.2), color=ORANGE, name=f"lever{p + 1}")
-        for yf in (0.0, L.W2604_ROW):
-            asm.add(box(cx - 0.5, cx + 0.5, yf - 0.4, yf + 0.4, -4.0, 0.5), color=TIN)
-    save(asm, "WAGO_2604-1110.step")
+        cx = p * L.DB_PITCH
+        asm.add(box(cx - 1.4, cx + 1.4, ye + 3.5, yb - 1.0, L.DB_H - 0.5, L.DB_H + 0.85), color=ORANGE,
+                name=f"lever{p + 1}")
+        for yf in (0.0, L.DB_ROW):
+            asm.add(box(cx - 0.5, cx + 0.5, yf - 0.3, yf + 0.3, -3.5, 0.5), color=TIN)
+    save(asm, name + ".step")
 
 
 def keystone_3582():
@@ -142,9 +145,9 @@ def fetch_stock():
 def main():
     os.makedirs(OUT, exist_ok=True)
     fetch_stock()
-    wago_2616_1354()
-    wago_2616_1102_020()
-    wago_2604_1110()
+    kf207(2, "A")
+    kf207(4, "B")
+    db252(10)
     keystone_3582()
     keystone_3588()
 

@@ -192,9 +192,9 @@ def build():
     B.edge()
 
     # ---------------------------------------------------------- terminals
-    B.place(comps["J1"], L.INPUT_FRONT_X, L.Y_C + 7.5, 90)
-    B.place(comps["J2"], L.MAXI_POLE_X[0] - 2.5, L.MAXI_FRONT_Y, 0)
-    B.place(comps["J3"], L.MAXI_POLE_X[3] + 2.5, my(L.MAXI_FRONT_Y), 180)
+    B.place(comps["J1"], L.INPUT_FRONT_X, L.Y_C + (L.KF_PITCH + L.KF_PAIR) / 2, 90)
+    B.place(comps["J2"], L.MAXI_POLE_X[0] - L.KF_MID, L.MAXI_FRONT_Y, 0)
+    B.place(comps["J3"], L.MAXI_POLE_X[3] + L.KF_MID, my(L.MAXI_FRONT_Y), 180)
     B.place(comps["J4"], L.ATM_COL_X[0], L.ATM_FRONT_Y, 0)
     B.place(comps["J5"], L.ATM_COL_X[9], my(L.ATM_FRONT_Y), 180)
 
@@ -223,14 +223,16 @@ def build():
             B.via_field(hx, mc - sgn * vin, 5, 4, 1.2, N.out_net(ch))
             B.via_field(hx, mc + sgn * vin, 5, 4, 1.2, N.BUS)
             led_y, gnd_y = L.MAXI_LED_Y, L.MAXI_GND_Y
-            frac = (led_y - 19.6) / (L.MAXI_HOLDER_TOP - 19.6)
+            yf = L.MAXI_BODY_Y - 1.0                   # funnel start, just inside the terminal body
+            frac = (led_y - yf) / (L.MAXI_HOLDER_TOP - yf)
             xc = px + frac * (hx - px)
             # output zone
-            pl, pr = px - 7.0, min(px + 7.0, L.GND_X_MID - 0.6)
+            hw = L.KF_PITCH / 2 - 0.55
+            pl, pr = px - hw, min(px + hw, L.GND_X_MID - 0.6)
             hl, hr = hx - 5.6, hx + 5.6
             zb = L.MAXI_C - 0.6
-            zp = [(pl, 0.5), (pr, 0.5), (pr, 19.6), (hr, L.MAXI_HOLDER_TOP), (hr, zb),
-                  (hl, zb), (hl, L.MAXI_HOLDER_TOP), (pl, 19.6)]
+            zp = [(pl, 0.5), (pr, 0.5), (pr, yf), (hr, L.MAXI_HOLDER_TOP), (hr, zb),
+                  (hl, zb), (hl, L.MAXI_HOLDER_TOP), (pl, yf)]
         else:
             c = L.ATM_COL_X[idx]
             outer = idx % 2 == 0
@@ -297,12 +299,12 @@ def build():
 
     # ------------------------------------------------------------ silkscreen
     B.silk(10.0, 31.0, "+12V IN", size=1.5, rot=90)
-    B.silk(10.0, my(31.0), "150A MAX", size=1.2, rot=90)
+    B.silk(10.0, my(31.0), "100A MAX", size=1.2, rot=90)
     B.silk(L.GND_X_LEFT + 4.5, L.HOLE_INSET + 3.2, "GND", size=0.8)
     cx, cy = (L.ATM_COL_X[0] + L.ATM_COL_X[-1]) / 2, L.Y_C
     for txt, dy, sz in (("FUSE-BUS  28CH 12V DISTRIBUTION", -6, 2.0),
-                        ("8x MAXI (<=40A)  20x ATM (<=20A)", -2.5, 1.5),
-                        ("INPUT 150A CONT. MAX  |  4L 2oz", 0.5, 1.5),
+                        ("8x MAXI (<=40A)  20x ATM (<=10A)", -2.5, 1.5),
+                        ("INPUT 100A CONT. MAX  |  4L 2oz", 0.5, 1.5),
                         ("LED ON = FUSE PRESENT & OUTPUT LIVE", 3.5, 1.5),
                         ("H1-H4 PLATED = GND (CHASSIS)   H5 = NYLON ONLY", 6.5, 1.2),
                         ("github.com/zetabucket/Fuse-Bus  rev B", 9.5, 1.2)):

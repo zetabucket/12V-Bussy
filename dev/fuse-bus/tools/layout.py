@@ -13,23 +13,35 @@ CU_LAYERS = 4            # 4 layers, 2 oz (70 um) on every layer
 EDGE_PAD = 3.0           # terminal pin row centre to board edge (overhang design)
 
 # --------------------------------------------------------------- terminals
-# WAGO 2616-13xx (25 mm2, 15 mm pole pitch, "double pinning")
-W2616_ROW = 15.0         # front row to back row
-W2616_ENTRY = 10.2       # front row to wire-entry face
-W2616_BACK = 2.6         # back row to back face
-W2616_PIN_DX = 2.5       # 3 pins per pole per row
-W2616_LEFT = 4.4         # body left edge to first pin
-W2616_RIGHT = 2.1        # last pin to body right edge
-W2616_DRILL = 1.7
+# Kefa KF207RA/RB-10.16 (LCSC C2975087 2P "RA", C2975094 4P "RB"): 10.16 mm
+# pitch lever terminal, 16 mm2 / AWG 6, UL 58 A / IEC 67 A per pole. Two pins per
+# pole (3.6 mm apart) in ONE of two rows 10.16 apart; poles alternate rows.
+# RA: pole 1 in the back row; RB: pole 1 in the front row. Body 31.9 deep, 31.2 tall,
+# P x 10.16 + 1.0 long. Datasheet: lcsc.com/datasheet/C2975087.pdf
+KF_PITCH = 10.16
+KF_PAIR = 3.6            # the two pins of one pole
+KF_ROW = 10.16           # front row to back row
+KF_ENTRY = 31.9 - 6.6 - 10.16   # front row to wire-entry face (15.14)
+KF_BACK = 6.6            # back row to back face
+KF_LEFT = 3.77           # body edge to pole 1's first pin
+KF_RIGHT = 3.79          # last pole's second pin to body edge
+KF_DRILL = 2.0
+KF_PAD = 3.2
+KF_H = 31.2
+KF_MID = KF_PAIR / 2     # pole centre from its first pin
 
-# WAGO 2604-11xx (4 mm2, 5 mm pitch)
-W2604_PITCH = 5.0
-W2604_ROW = 8.2
-W2604_ENTRY = 5.2
-W2604_BACK = 2.9
-W2604_LEFT = 3.6
-W2604_RIGHT = 3.8
-W2604_DRILL = 1.3
+# Dorabo DB252-5.0-10P (LCSC C5454557): 5 mm pitch, 45 deg entry, lever,
+# 1.5 mm2 / AWG 16, UL 10 A / IEC 17.5 A. Two pins per pole, one in each row.
+# Body 11.05 deep, 12.7 tall, N x 5 + 1.5 long. Datasheet: lcsc.com/datasheet/C5454557.pdf
+DB_PITCH = 5.0
+DB_ROW = 6.0
+DB_ENTRY = 2.6           # front row to front (entry side) face
+DB_BACK = 11.05 - 2.6 - 6.0
+DB_LEFT = 2.5
+DB_RIGHT = 4.0
+DB_DRILL = 1.4
+DB_PAD = 2.2
+DB_H = 12.7
 
 # ------------------------------------------------------------ fuse holders
 # Keystone 3582 (SMT MAXI, UL 40 A), catalog K75 p46 "Low insertion SMT".
@@ -62,8 +74,8 @@ BAND = 2.7               # LED + resistor + GND trace band height
 
 # MAXI side (sets board height)
 MAXI_FRONT_Y = EDGE_PAD
-MAXI_BACK_Y = MAXI_FRONT_Y + W2616_ROW
-MAXI_BODY_Y = MAXI_BACK_Y + W2616_BACK              # 20.6
+MAXI_BACK_Y = MAXI_FRONT_Y + KF_ROW
+MAXI_BODY_Y = MAXI_BACK_Y + KF_BACK                  # 19.76
 MAXI_LED_Y = MAXI_BODY_Y + 1.0                       # parts row centre
 MAXI_GND_Y = MAXI_BODY_Y + 2.2                       # GND trace centre
 MAXI_HOLDER_TOP = MAXI_BODY_Y + BAND + GAP           # 23.6, outer (load) pad end
@@ -73,19 +85,19 @@ Y_C = MAXI_HOLDER_BOT + 0.15                         # bus centre line (line pad
 BOARD_H = 2 * Y_C
 
 INPUT_FRONT_X = EDGE_PAD                             # 2616-1102 front row
-INPUT_BACK_X = INPUT_FRONT_X + W2616_ROW
-INPUT_BODY_X = INPUT_BACK_X + W2616_BACK             # 20.6
+INPUT_BACK_X = INPUT_FRONT_X + KF_ROW
+INPUT_BODY_X = INPUT_BACK_X + KF_BACK                # 19.76
 
 MAXI_PITCH = K3582_PAD_W + 6.0                       # 12.4, Keystone min spacing
 MAXI_X0 = INPUT_BODY_X + 0.5 + K3555_FUSE_W / 2      # first holder centre
 MAXI_X = [MAXI_X0 + i * MAXI_PITCH for i in range(4)]
 
-# MAXI terminal placed so fan-out is symmetric (+-4.5 / +-1.5)
-MAXI_POLE_PITCH = 15.0
+# MAXI terminal centred over the holders (pole centres; fan-out +-3.4 / +-1.1)
+MAXI_POLE_PITCH = KF_PITCH
 _maxi_mean = sum(MAXI_X) / 4
 MAXI_POLE_X = [_maxi_mean + (i - 1.5) * MAXI_POLE_PITCH for i in range(4)]
-MAXI_TERM_L = MAXI_POLE_X[0] - W2616_PIN_DX - W2616_LEFT
-MAXI_TERM_R = MAXI_POLE_X[3] + W2616_PIN_DX + W2616_RIGHT
+MAXI_TERM_L = MAXI_POLE_X[0] - KF_MID - KF_LEFT
+MAXI_TERM_R = MAXI_POLE_X[3] + KF_MID + KF_RIGHT
 
 # Corner holes
 HOLE_D = 4.3
@@ -93,18 +105,19 @@ HOLE_INSET = 4.5
 HOLE_KEEP_R = 4.5        # M4 head/washer keep-out radius (outer layers)
 
 # ATM side
-# The 2616 body is asymmetric (4.4 mm / 2.1 mm past the pins), so the bottom
-# terminal (rotated 180 deg) reaches further right than the top one.
-MAXI_TERM_R_BOT = MAXI_POLE_X[3] + W2616_PIN_DX + W2616_LEFT
-# first ATM column also clears the GND jog (GND_X_MID) with the 3588's outer pads
-ATM_COL0 = max(MAXI_TERM_R, MAXI_TERM_R_BOT) + 0.6 + max(W2604_LEFT, W2604_RIGHT,
-                                                        K3588_PAD_Y + K3588_PAD[1] / 2 + 0.3)
-ATM_TERM_L = ATM_COL0 - W2604_LEFT
-ATM_COL_X = [ATM_COL0 + i * W2604_PITCH for i in range(10)]
-ATM_TERM_R = ATM_COL_X[-1] + W2604_RIGHT
+# The bottom MAXI terminal is rotated 180 deg, so its left/right margins swap.
+MAXI_TERM_R_BOT = MAXI_POLE_X[3] + KF_MID + KF_LEFT
+# First ATM column: clear the MAXI terminals and the GND jog (GND_X_MID) with the
+# 3588's outer pads, and clear the last MAXI holder's courtyard.
+ATM_COL0 = max(max(MAXI_TERM_R, MAXI_TERM_R_BOT) + 0.6 + max(DB_LEFT, DB_RIGHT,
+                                                             K3588_PAD_Y + K3588_PAD[1] / 2 + 0.3),
+               MAXI_X[3] + K3555_FUSE_W / 2 + 0.2 + K3588_PAD_Y + K3588_PAD[1] / 2 + 0.3)
+ATM_TERM_L = ATM_COL0 - max(DB_LEFT, DB_RIGHT)
+ATM_COL_X = [ATM_COL0 + i * DB_PITCH for i in range(10)]
+ATM_TERM_R = ATM_COL_X[-1] + max(DB_LEFT, DB_RIGHT)
 ATM_FRONT_Y = EDGE_PAD
-ATM_BACK_Y = ATM_FRONT_Y + W2604_ROW
-ATM_BODY_Y = ATM_BACK_Y + W2604_BACK                 # 14.1
+ATM_BACK_Y = ATM_FRONT_Y + DB_ROW
+ATM_BODY_Y = ATM_BACK_Y + DB_BACK                    # 11.45
 ATM_LED_Y = ATM_BODY_Y + 1.0
 ATM_GND_Y = ATM_BODY_Y + 2.2
 OUTER_TOP = ATM_BODY_Y + BAND + GAP

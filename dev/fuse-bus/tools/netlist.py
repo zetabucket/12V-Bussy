@@ -40,22 +40,22 @@ def led_net(ch):
 def components():
     """Return list of dicts: ref, value, footprint, symbol, pins {pad: net}."""
     comps = []
-    comps.append(dict(ref="J1", value="2616-1102/020-000 (12V IN)",
-                      footprint="FuseBus:WAGO_2616-1102_020-000",
+    comps.append(dict(ref="J1", value="KF207RA-10.16-2P (12V IN)",
+                      footprint="FuseBus:Kefa_KF207RA-10.16-2P",
                       symbol="Connector_Generic:Conn_01x02",
-                      pins={"1": BUS, "2": BUS}, mpn="WAGO 2616-1102/020-000"))
-    term = {"J2": ("2616-1354", "WAGO_2616-1354", 4, "Conn_01x04"),
-            "J3": ("2616-1354", "WAGO_2616-1354", 4, "Conn_01x04"),
-            "J4": ("2604-1110", "WAGO_2604-1110", 10, "Conn_01x10"),
-            "J5": ("2604-1110", "WAGO_2604-1110", 10, "Conn_01x10")}
-    for ref, (pn, fpn, n, sym) in term.items():
+                      pins={"1": BUS, "2": BUS}, mpn="Kefa KF207RA-10.16-2P"))
+    term = {"J2": ("KF207RB-10.16-4P", "Kefa_KF207RB-10.16-4P", 4, "Conn_01x04", "Kefa"),
+            "J3": ("KF207RB-10.16-4P", "Kefa_KF207RB-10.16-4P", 4, "Conn_01x04", "Kefa"),
+            "J4": ("DB252-5.0-10P-BK", "Dorabo_DB252-5.0-10P", 10, "Conn_01x10", "Dorabo"),
+            "J5": ("DB252-5.0-10P-BK", "Dorabo_DB252-5.0-10P", 10, "Conn_01x10", "Dorabo")}
+    for ref, (pn, fpn, n, sym, mfr) in term.items():
         pins = {}
         for ch, kind, half, idx, tref, pole in CHANNELS:
             if tref == ref:
                 pins[str(pole)] = out_net(ch)
         assert len(pins) == n
         comps.append(dict(ref=ref, value=pn, footprint=f"FuseBus:{fpn}",
-                          symbol=f"Connector_Generic:{sym}", pins=pins, mpn=f"WAGO {pn}"))
+                          symbol=f"Connector_Generic:{sym}", pins=pins, mpn=f"{mfr} {pn}"))
     for n, (ch, kind, half, idx, tref, pole) in enumerate(CHANNELS, start=1):
         if kind == "MAXI":
             comps.append(dict(ref=f"F{n}", value=f"{ch} MAXI <=40A",
@@ -63,7 +63,7 @@ def components():
                               symbol="Device:Fuse", pins={"1": BUS, "2": out_net(ch)},
                               mpn="Keystone 3582"))
         else:
-            comps.append(dict(ref=f"F{n}", value=f"{ch} ATM <=20A",
+            comps.append(dict(ref=f"F{n}", value=f"{ch} ATM <=10A",
                               footprint="FuseBus:Keystone_3588_ATM_SMT",
                               symbol="Device:Fuse", pins={"1": BUS, "2": out_net(ch)},
                               mpn="Keystone 3588"))
@@ -90,9 +90,9 @@ LCSC = {
     "Keystone 3588": "C3206309",
     "5.6k 1% 0402 AEC-Q200": "C25908",      # UNI-ROYAL 0402WGF5601TCE, JLC basic part
     "Kingbright APTD1608LZGCK": "C72043",   # substituted: Everlight 19-217/GHC-YR1S2/3T green 0603, JLC basic
-    "WAGO 2616-1102/020-000": "",
-    "WAGO 2616-1354": "",
-    "WAGO 2604-1110": "",
+    "Kefa KF207RA-10.16-2P": "C2975087",
+    "Kefa KF207RB-10.16-4P": "C2975094",
+    "Dorabo DB252-5.0-10P-BK": "C5454557",
 }
 JLC_MPN = {
     "5.6k 1% 0402 AEC-Q200": "UNI-ROYAL 0402WGF5601TCE",

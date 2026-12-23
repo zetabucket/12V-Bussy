@@ -1,6 +1,6 @@
 """Build the project footprint library dev/kicad/FuseBus.pretty.
 
-WAGO footprints are drawn from the WAGO dimension drawings (see dev/README.md).
+Terminal footprints are drawn from the Kefa / Dorabo LCSC datasheets (see README.md).
 The SMT Keystone fuse holders (3582 MAXI, 3588 mini) are drawn from the
 Keystone catalog mounting details. LED, resistor and mounting-hole footprints
 are copied from the stock KiCad libraries so the project is self-contained.
@@ -74,54 +74,41 @@ def body(fp, x0, y0, x1, y1, entry_y=None):
         text(fp, pcbnew.F_Fab, (x0 + x1) / 2, entry_y + 1.5, "WIRE ENTRY", 1.0)
 
 
-def wago_2616_1354(poles=4):
-    """Origin: pole 1, first pin, front row. +y towards the back face."""
-    name = f"WAGO_2616-13{50 + poles:02d}"
-    fp = new_fp(name, f"WAGO 2616-13{50 + poles:02d} PCB terminal block, 25 mm2, "
-                f"15 mm pitch, double pinning, side entry, lever. Drill 1.7 mm")
+def kf207(poles, variant):
+    """Kefa KF207R{A,B}-10.16. Origin: pole 1 first pin, FRONT row at y = 0, +y towards the
+    back face. Poles alternate rows: RA starts in the back row, RB in the front row."""
+    name = f"Kefa_KF207R{variant}-10.16-{poles}P"
+    fp = new_fp(name, f"Kefa KF207R{variant}-10.16-{poles}P lever terminal block, 10.16 mm pitch, "
+                f"16 mm2, UL 58 A / IEC 67 A per pole, 2 pins per pole, poles in alternating rows. "
+                f"Drill {L.KF_DRILL} mm. Datasheet lcsc.com C2975087 / C2975094")
     for p in range(poles):
-        for k in range(3):
-            x = p * 15.0 + k * L.W2616_PIN_DX
-            tht_pad(fp, p + 1, x, 0.0, L.W2616_DRILL, 2.6)
-            tht_pad(fp, p + 1, x, L.W2616_ROW, L.W2616_DRILL, 2.6)
-    x0 = -L.W2616_LEFT
-    x1 = (poles - 1) * 15.0 + 2 * L.W2616_PIN_DX + L.W2616_RIGHT
-    body(fp, x0, -L.W2616_ENTRY, x1, L.W2616_ROW + L.W2616_BACK, -L.W2616_ENTRY)
-    fp.Reference().SetPos0(V((x0 + x1) / 2, 7.5))
-    fp.Value().SetPos0(V((x0 + x1) / 2, 10.0))
+        back = (p % 2 == 0) == (variant == "A")
+        y = L.KF_ROW if back else 0.0
+        for k in range(2):
+            tht_pad(fp, p + 1, p * L.KF_PITCH + k * L.KF_PAIR, y, L.KF_DRILL, L.KF_PAD)
+    x0 = -L.KF_LEFT
+    x1 = (poles - 1) * L.KF_PITCH + L.KF_PAIR + L.KF_RIGHT
+    body(fp, x0, -L.KF_ENTRY, x1, L.KF_ROW + L.KF_BACK, -L.KF_ENTRY)
+    fp.Reference().SetPos0(V((x0 + x1) / 2, 4.5))
+    fp.Value().SetPos0(V((x0 + x1) / 2, 7.0))
     fp.Value().SetLayer(pcbnew.F_Fab)
     return fp
 
 
-def wago_2616_1102_020():
-    """2-pole, 10 mm pitch, W pinning: pole 1 in the back row, pole 2 in the front row."""
-    fp = new_fp("WAGO_2616-1102_020-000",
-                "WAGO 2616-1102/020-000 PCB terminal block, 25 mm2, 10 mm pitch, "
-                "W pinning, side entry, lever. Drill 1.7 mm")
-    for k in range(3):
-        tht_pad(fp, 1, k * 2.5, L.W2616_ROW, L.W2616_DRILL, 2.6)
-        tht_pad(fp, 2, 10.0 + k * 2.5, 0.0, L.W2616_DRILL, 2.6)
-    x0, x1 = -L.W2616_LEFT, 10.0 + 5.0 + 3.4
-    body(fp, x0, -L.W2616_ENTRY, x1, L.W2616_ROW + L.W2616_BACK, -L.W2616_ENTRY)
-    fp.Reference().SetPos0(V(7.0, 7.5))
-    fp.Value().SetPos0(V(7.0, 10.0))
-    fp.Value().SetLayer(pcbnew.F_Fab)
-    return fp
-
-
-def wago_2604(poles=10):
-    name = f"WAGO_2604-11{poles:02d}"
-    fp = new_fp(name, f"WAGO {name[5:]} PCB terminal block, 4 mm2, 5 mm pitch, "
-                f"side entry, lever. Drill 1.3 mm")
+def db252(poles=10):
+    """Dorabo DB252-5.0. Origin: pole 1 front-row pin, +y towards the back face."""
+    name = f"Dorabo_DB252-5.0-{poles}P"
+    fp = new_fp(name, f"Dorabo DB252-5.0-{poles}P lever terminal block, 5 mm pitch, 45 deg entry, "
+                f"1.5 mm2, UL 10 A / IEC 17.5 A. Drill {L.DB_DRILL} mm. Datasheet lcsc.com C5454557")
     for p in range(poles):
-        x = p * L.W2604_PITCH
-        tht_pad(fp, p + 1, x, 0.0, L.W2604_DRILL, 2.3)
-        tht_pad(fp, p + 1, x, L.W2604_ROW, L.W2604_DRILL, 2.3)
-    x0 = -L.W2604_LEFT
-    x1 = (poles - 1) * L.W2604_PITCH + L.W2604_RIGHT
-    body(fp, x0, -L.W2604_ENTRY, x1, L.W2604_ROW + L.W2604_BACK, -L.W2604_ENTRY)
-    fp.Reference().SetPos0(V((x0 + x1) / 2, 4.1))
-    fp.Value().SetPos0(V((x0 + x1) / 2, 6.0))
+        x = p * L.DB_PITCH
+        tht_pad(fp, p + 1, x, 0.0, L.DB_DRILL, L.DB_PAD)
+        tht_pad(fp, p + 1, x, L.DB_ROW, L.DB_DRILL, L.DB_PAD)
+    x0 = -L.DB_LEFT
+    x1 = (poles - 1) * L.DB_PITCH + L.DB_RIGHT
+    body(fp, x0, -L.DB_ENTRY, x1, L.DB_ROW + L.DB_BACK, -L.DB_ENTRY)
+    fp.Reference().SetPos0(V((x0 + x1) / 2, 3.0))
+    fp.Value().SetPos0(V((x0 + x1) / 2, 4.6))
     fp.Value().SetLayer(pcbnew.F_Fab)
     return fp
 
@@ -212,9 +199,9 @@ def mh_pad():
 
 
 MODELS = {
-    "WAGO_2616-1354": ["WAGO_2616-1354.step"],
-    "WAGO_2616-1102_020-000": ["WAGO_2616-1102_020-000.step"],
-    "WAGO_2604-1110": ["WAGO_2604-1110.step"],
+    "Kefa_KF207RA-10.16-2P": ["Kefa_KF207RA-10.16-2P.step"],
+    "Kefa_KF207RB-10.16-4P": ["Kefa_KF207RB-10.16-4P.step"],
+    "Dorabo_DB252-5.0-10P": ["Dorabo_DB252-5.0-10P.step"],
     "Keystone_3582_MAXI_SMT": ["Keystone_3582_MAXI.step"],
     "Keystone_3588_ATM_SMT": ["Keystone_3588_ATM.step"],
     "LED_0603_1608Metric": ["LED_0603_1608Metric.step"],
@@ -237,9 +224,9 @@ def main():
         shutil.rmtree(LIB)
     os.makedirs(LIB)
     fps = [
-        wago_2616_1354(4),
-        wago_2616_1102_020(),
-        wago_2604(10),
+        kf207(2, "A"),
+        kf207(4, "B"),
+        db252(10),
         keystone_3582(),
         keystone_3588(),
         stock("LED_SMD.pretty", "LED_0603_1608Metric"),

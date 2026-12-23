@@ -9,7 +9,7 @@
 		(date "2026-12-23")
 		(rev "A")
 		(company "RX7 FD EV conversion")
-		(comment 1 "8x MAXI (Keystone 3582 SMT) + 20x ATM (Keystone 3588 SMT), WAGO lever terminals")
+		(comment 1 "8x MAXI (Keystone 3582 SMT) + 20x ATM (Keystone 3588 SMT), LCSC lever terminals (Kefa KF207 / Dorabo DB252)")
 		(comment 2 "LED on = fuse present and output live. GND via plated mounting holes H1-H4")
 	)
 	(lib_symbols
@@ -1900,7 +1900,7 @@
 		)
 		(uuid "b8151e5c-d59b-5a87-ab27-dabb0c79446d")
 	)
-	(text "ATM F9-F28: 20 A continuous per channel (2604 terminal derating, 2.5 mm x 4 layer trace)."
+	(text "ATM F9-F28: 10 A fuse max per channel (DB252 terminal is UL 10 A, 1.5 mm2 wire)."
 		(exclude_from_sim no)
 		(at 234.188 236.474 0)
 		(effects
@@ -1911,7 +1911,7 @@
 		)
 		(uuid "c97e387a-0cb2-5547-a969-9957cf7f16fa")
 	)
-	(text "Input J1: 2 poles x 25 mm2, board bus 150 A continuous max. Protect the feed upstream."
+	(text "Input J1: 2 poles x 16 mm2 (UL 58 A/pole), 100 A continuous max. Protect the feed upstream."
 		(exclude_from_sim no)
 		(at 234.188 226.314 0)
 		(effects
@@ -4204,7 +4204,7 @@
 				)
 			)
 		)
-		(property "Value" "A11 ATM <=20A"
+		(property "Value" "A11 ATM <=10A"
 			(at 165.1 110.49 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4293,7 +4293,7 @@
 				)
 			)
 		)
-		(property "Value" "2604-1110"
+		(property "Value" "DB252-5.0-10P-BK"
 			(at 332.74 218.44 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4303,7 +4303,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:WAGO_2604-1110"
+		(property "Footprint" "FuseBus:Dorabo_DB252-5.0-10P"
 			(at 330.2 203.2 0)
 			(hide yes)
 			(show_name no)
@@ -4335,7 +4335,7 @@
 				)
 			)
 		)
-		(property "MPN" "WAGO 2604-1110"
+		(property "MPN" "Dorabo DB252-5.0-10P-BK"
 			(at 330.2 203.2 0)
 			(hide yes)
 			(show_name no)
@@ -5040,7 +5040,7 @@
 				)
 			)
 		)
-		(property "Value" "A12 ATM <=20A"
+		(property "Value" "A12 ATM <=10A"
 			(at 165.1 125.73 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5205,7 +5205,7 @@
 				)
 			)
 		)
-		(property "Value" "A15 ATM <=20A"
+		(property "Value" "A15 ATM <=10A"
 			(at 165.1 171.45 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5383,7 +5383,7 @@
 				)
 			)
 		)
-		(property "Value" "A8 ATM <=20A"
+		(property "Value" "A8 ATM <=10A"
 			(at 165.1 64.77 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5796,7 +5796,7 @@
 				)
 			)
 		)
-		(property "Value" "A6 ATM <=20A"
+		(property "Value" "A6 ATM <=10A"
 			(at 50.8 247.65 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6885,7 +6885,7 @@
 				)
 			)
 		)
-		(property "Value" "2616-1354"
+		(property "Value" "KF207RB-10.16-4P"
 			(at 332.74 116.84 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6895,7 +6895,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:WAGO_2616-1354"
+		(property "Footprint" "FuseBus:Kefa_KF207RB-10.16-4P"
 			(at 330.2 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -6927,7 +6927,7 @@
 				)
 			)
 		)
-		(property "MPN" "WAGO 2616-1354"
+		(property "MPN" "Kefa KF207RB-10.16-4P"
 			(at 330.2 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -7564,7 +7564,7 @@
 				)
 			)
 		)
-		(property "Value" "A19 ATM <=20A"
+		(property "Value" "A19 ATM <=10A"
 			(at 165.1 232.41 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7818,7 +7818,7 @@
 				)
 			)
 		)
-		(property "Value" "A3 ATM <=20A"
+		(property "Value" "A3 ATM <=10A"
 			(at 50.8 201.93 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8313,7 +8313,7 @@
 				)
 			)
 		)
-		(property "Value" "A13 ATM <=20A"
+		(property "Value" "A13 ATM <=10A"
 			(at 165.1 140.97 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8821,7 +8821,7 @@
 				)
 			)
 		)
-		(property "Value" "2616-1354"
+		(property "Value" "KF207RB-10.16-4P"
 			(at 332.74 88.9 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8831,7 +8831,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:WAGO_2616-1354"
+		(property "Footprint" "FuseBus:Kefa_KF207RB-10.16-4P"
 			(at 330.2 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -8863,7 +8863,7 @@
 				)
 			)
 		)
-		(property "MPN" "WAGO 2616-1354"
+		(property "MPN" "Kefa KF207RB-10.16-4P"
 			(at 330.2 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -9956,7 +9956,7 @@
 				)
 			)
 		)
-		(property "Value" "A1 ATM <=20A"
+		(property "Value" "A1 ATM <=10A"
 			(at 50.8 171.45 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11160,7 +11160,7 @@
 				)
 			)
 		)
-		(property "Value" "A14 ATM <=20A"
+		(property "Value" "A14 ATM <=10A"
 			(at 165.1 156.21 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11817,7 +11817,7 @@
 				)
 			)
 		)
-		(property "Value" "A9 ATM <=20A"
+		(property "Value" "A9 ATM <=10A"
 			(at 165.1 80.01 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11995,7 +11995,7 @@
 				)
 			)
 		)
-		(property "Value" "A10 ATM <=20A"
+		(property "Value" "A10 ATM <=10A"
 			(at 165.1 95.25 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12325,7 +12325,7 @@
 				)
 			)
 		)
-		(property "Value" "2616-1102/020-000 (12V IN)"
+		(property "Value" "KF207RA-10.16-2P (12V IN)"
 			(at 332.74 58.42 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12335,7 +12335,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:WAGO_2616-1102_020-000"
+		(property "Footprint" "FuseBus:Kefa_KF207RA-10.16-2P"
 			(at 330.2 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -12367,7 +12367,7 @@
 				)
 			)
 		)
-		(property "MPN" "WAGO 2616-1102/020-000"
+		(property "MPN" "Kefa KF207RA-10.16-2P"
 			(at 330.2 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -13226,7 +13226,7 @@
 				)
 			)
 		)
-		(property "Value" "A2 ATM <=20A"
+		(property "Value" "A2 ATM <=10A"
 			(at 50.8 186.69 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13899,7 +13899,7 @@
 				)
 			)
 		)
-		(property "Value" "2604-1110"
+		(property "Value" "DB252-5.0-10P-BK"
 			(at 332.74 162.56 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13909,7 +13909,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:WAGO_2604-1110"
+		(property "Footprint" "FuseBus:Dorabo_DB252-5.0-10P"
 			(at 330.2 147.32 0)
 			(hide yes)
 			(show_name no)
@@ -13941,7 +13941,7 @@
 				)
 			)
 		)
-		(property "MPN" "WAGO 2604-1110"
+		(property "MPN" "Dorabo DB252-5.0-10P-BK"
 			(at 330.2 147.32 0)
 			(hide yes)
 			(show_name no)
@@ -14101,7 +14101,7 @@
 				)
 			)
 		)
-		(property "Value" "A5 ATM <=20A"
+		(property "Value" "A5 ATM <=10A"
 			(at 50.8 232.41 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14457,7 +14457,7 @@
 				)
 			)
 		)
-		(property "Value" "A4 ATM <=20A"
+		(property "Value" "A4 ATM <=10A"
 			(at 50.8 217.17 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14711,7 +14711,7 @@
 				)
 			)
 		)
-		(property "Value" "A7 ATM <=20A"
+		(property "Value" "A7 ATM <=10A"
 			(at 165.1 49.53 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14965,7 +14965,7 @@
 				)
 			)
 		)
-		(property "Value" "A17 ATM <=20A"
+		(property "Value" "A17 ATM <=10A"
 			(at 165.1 201.93 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15447,7 +15447,7 @@
 				)
 			)
 		)
-		(property "Value" "A20 ATM <=20A"
+		(property "Value" "A20 ATM <=10A"
 			(at 165.1 247.65 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16638,7 +16638,7 @@
 				)
 			)
 		)
-		(property "Value" "A16 ATM <=20A"
+		(property "Value" "A16 ATM <=10A"
 			(at 165.1 186.69 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17133,7 +17133,7 @@
 				)
 			)
 		)
-		(property "Value" "A18 ATM <=20A"
+		(property "Value" "A18 ATM <=10A"
 			(at 165.1 217.17 90)
 			(show_name no)
 			(do_not_autoplace no)

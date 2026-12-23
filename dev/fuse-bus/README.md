@@ -1,16 +1,16 @@
-# Fuse-Bus rev B: 28-channel 12 V fuse distribution PCBA
+# Fuse-Bus rev C: 28-channel 12 V fuse distribution PCBA
 
-8 MAXI + 20 ATM fused outputs on one board, WAGO lever terminals on every
+8 MAXI + 20 ATM fused outputs on one board, LCSC-stocked lever terminals on every
 connection, and a "fuse present" LED on every output.
 
 ![top copper and assembly](docs/pcb_top.png)
 
 | | |
 |---|---|
-| Board | 137.0 × 136.5 mm, 4 layers, **2 oz (70 µm) copper on every layer**, 1.6 mm FR4, ENIG |
-| Input | J1, WAGO 2616-1102/020-000, 2 poles, up to 25 mm² (AWG 4) each, left edge |
-| MAXI outputs | 8 × Keystone 3582 SMT holders → J2 (top-left) and J3 (bottom-left), WAGO 2616-1354, 4 poles each |
-| ATM outputs | 20 × Keystone 3588 SMT holders → J4 (top-right) and J5 (bottom-right), WAGO 2604-1110, 10 poles each |
+| Board | 129.6 × 134.8 mm, 4 layers, **2 oz (70 µm) copper on every layer**, 1.6 mm FR4, ENIG |
+| Input | J1, Kefa KF207RA-10.16-2P (LCSC C2975087), 2 poles, up to 16 mm² (AWG 6) each, left edge |
+| MAXI outputs | 8 × Keystone 3582 SMT holders → J2 (top-left) and J3 (bottom-left), Kefa KF207RB-10.16-4P (LCSC C2975094), 4 poles each |
+| ATM outputs | 20 × Keystone 3588 SMT holders → J4 (top-right) and J5 (bottom-right), Dorabo DB252-5.0-10P-BK (LCSC C5454557), 10 poles each |
 | Indicators | 28 × (5.6 kΩ 0402 + green 0603 LED) from each output to GND |
 | Mounting | 4 × M4 plated corner holes (GND) + 1 × M4 non-plated centre hole (nylon only) |
 
@@ -25,14 +25,14 @@ connection, and a "fuse present" LED on every output.
 
 ### Compactness choices (please review)
 
-1. **Terminals overhang the board edge.** The pin rows of every WAGO block sit
-   3.0 mm from the board edge (1.7 mm copper-to-edge). The 2616 blocks overhang
-   by 7.2 mm and the 2604 blocks by 2.2 mm. About 20 of the 2616's 27.8 mm depth
-   still sits on the board, with 6 pins per pole soldered. This saves about 14 mm
-   of height. If you want the blocks fully supported, set `EDGE_PAD` in
-   `tools/layout.py` to `W2616_ENTRY` and regenerate.
+1. **The 10.16 mm Kefa blocks overhang the board edge.** Their front pin row sits
+   3.0 mm from the edge (1.4 mm copper-to-edge), so the 31.9 mm deep body overhangs
+   by 12.1 mm and 19.8 mm sits on the board, with 2 pins per pole soldered. The
+   Dorabo ATM blocks sit fully on the board (0.4 mm inside the edge). If you want the
+   Kefa blocks fully supported, set `EDGE_PAD` in `tools/layout.py` to `KF_ENTRY`
+   and regenerate (adds about 12 mm on three sides).
 2. **The ATM holders are staggered in two rows** so their 5 mm column pitch
-   matches the 2604 terminal pitch exactly. The 3588 is 8.8 mm wide over its
+   matches the 5 mm ATM terminal pitch exactly. The 3588 is 8.8 mm wide over its
    pads, so it can't sit at 5 mm pitch in a single row. The ATM half uses height the MAXI half needs anyway,
    so the stagger costs no board area.
 3. **The MAXI holders are on a 12.4 mm pitch**, Keystone's 6.0 mm minimum
@@ -49,15 +49,15 @@ connection, and a "fuse present" LED on every output.
 
 | Path | Limit | Set by |
 |---|---|---|
-| Input (J1, both poles) | **150 A continuous** | WAGO 2616: 76 A/pole (16 mm²) to 100 A/pole (25 mm²) at ≤ 50 °C ambient, derating to ~60 A/pole at 70 °C. The bus (≥ 30 mm × 4 layers × 70 µm ≈ 8.4 mm²) gives about 190 A at a 20 °C rise by IPC-2221. |
+| Input (J1, both poles) | **100 A continuous** | Kefa KF207: UL 58 A / IEC 67 A per pole, 16 mm² max wire. Two poles in parallel give 116 A (UL) only if the two feed wires share evenly, so plan on 100 A. The board bus itself is good for about 190 A. |
 | Bus at the MAXI/ATM seam (around H5) | ~100 A into the ATM group | Narrowest bus cross-section (outer layers keep a 4.5 mm screw-head clearance) |
 | MAXI channel | **40 A fuse max, 32 A continuous** | Keystone 3582 SMT holder is UL 40 A (the through-hole 3555-2 was 50 A). Each pad feeds the inner layers through a 5 × 4 field of 0.35 mm vias. |
-| ATM channel | **20 A fuse max, 16 A continuous** | Keystone 3588 SMT holder is UL 20 A. Each blade feeds the inner layers through a 3 × 3 via field. 2604 10-pole block derates to about 25 A at 65 °C. The 2.5 mm trace × 4 layers between staggered holders is about 30 A at a 20 °C rise. |
+| ATM channel | **10 A fuse max, 8 A continuous** | Dorabo DB252 terminal is UL 10 A (IEC 17.5 A) and takes 1.5 mm² / AWG 16 wire at most. The 3588 holder (UL 20 A) and the copper would allow 20 A. |
 | ATM group total per side | Keep ≤ 100 A | Bus fingers and the ATM bus strip |
 
 **Protect the feed upstream.** This board has no main fuse. The 12 V battery,
 the DC-DC output and the feed cable need their own fuse (for example ANL or
-MEGA, ≤ 150 A) at the source, sized for the feed cable.
+MEGA, ≤ 100 A) at the source, sized for the feed cable.
 
 ## LED indicator (fuse presence)
 
@@ -92,7 +92,7 @@ missing fuse, a blown fuse, or a dead bus.
 dev/fuse-bus/
   kicad/            KiCad project (made with KiCad 7, opens in 9/10 and upgrades on save)
     fuse_bus.kicad_pro / .kicad_sch / .kicad_pcb
-    FuseBus.pretty/ project footprint library (WAGO and Keystone drawn from datasheets)
+    FuseBus.pretty/ project footprint library (all drawn from datasheets)
     fp-lib-table
     drc_report.txt  0 violations, 0 unconnected
   fab/              Gerbers + Excellon drill (zip), BOM, top pick-and-place
@@ -110,10 +110,14 @@ python3 gen_footprints.py && python3 gen_pcb.py && python3 gen_sch.py && python3
 
 ## Datasheet sources
 
-* WAGO 2616-1354, 2616-1102/020-000 and 2604-1110 dimension drawings and
-  current-capacity curves: wago.com product pages. 2616 pins: Ø1.7 mm, 3 per pole
-  per row at 2.5 mm, rows 15 mm apart, 10.2 mm from the entry face, 2.6 mm from
-  the back. 2604 pins: Ø1.3 mm, rows 8.2 mm apart, 5.2 mm from the entry face.
+* Kefa KF207RA/RB-10.16 (lcsc.com/datasheet/C2975087.pdf, C2975094.pdf): Ø2.0 mm
+  holes, 2 pins per pole 3.6 mm apart, poles alternate between two rows 10.16 mm
+  apart (RA: pole 1 in the back row; RB: pole 1 in the front row). Back row 6.6 mm
+  from the back face, body 31.9 deep × 31.2 tall, P × 10.16 + 1.0 long, first pin
+  3.77 mm from the body end.
+* Dorabo DB252-5.0 (lcsc.com/datasheet/C5454557.pdf): Ø1.4 mm holes, 2 pins per
+  pole in rows 6.0 mm apart, front row 2.6 mm from the entry side, body 11.05 deep
+  × 12.7 tall, N × 5 + 1.5 long, first pin 2.5 mm from the body end.
 * Keystone 3582 (SMT MAXI, "low insertion SMT"): catalog K75 p.46. Housing
   33.7 × 6.4 × 14.1 mm; pads 12.2 × 6.4 mm min, 44.5 mm overall; 6.0 mm min
   spacing between holders; UL 40 A.
@@ -128,9 +132,8 @@ python3 gen_footprints.py && python3 gen_pcb.py && python3 gen_sch.py && python3
 - [ ] SMT holders rely on solder joints for retention. For a vehicle, consider a
       dab of staking adhesive at each housing, and check the 3582's 40 A rating
       covers the MAXI loads.
-- [ ] Check the WAGO footprints against WAGO's own CAD (download from wago.com).
-      Pay attention to the "W pinning" pole order on J1. Both poles are +12 V, so
-      a swap there is harmless.
+- [ ] Check the Kefa / Dorabo footprints against a sample. Which face is the wire
+      entry was read from the side views; confirm it before ordering boards.
 - [ ] Confirm the terminal overhang is acceptable for your mounting/enclosure.
 
 ## 3D models
@@ -139,9 +142,9 @@ python3 gen_footprints.py && python3 gen_pcb.py && python3 gen_sch.py && python3
 `${KIPRJMOD}/FuseBus.3dshapes/...`, so they load wherever the project folder is cloned.
 
 * LED 0603 and R 0402: stock KiCad library models.
-* WAGO 2616-1354, 2616-1102/020-000, 2604-1110, Keystone 3582 with a seated MAXI fuse, and Keystone 3588
+* Kefa KF207RA/RB, Dorabo DB252, Keystone 3582 with a seated MAXI fuse, and Keystone 3588
   with a seated mini fuse: envelope models from `tools/gen_3d.py` (cadquery). Outer size, lever, wire entries and
   fuse height match the datasheets; internal detail is simplified. Good for enclosure clearance, not photo renders.
-* Tallest part: MAXI fuse top at about 36 mm above the board (estimate). WAGO 2616 body is 33.2 mm.
+* Tallest part: MAXI fuse top at about 36 mm above the board (estimate). Kefa body is 31.2 mm.
 
 ![3D view](docs/fuse_bus_3d.png)
