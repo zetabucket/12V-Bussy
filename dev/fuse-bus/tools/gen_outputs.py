@@ -52,6 +52,36 @@ def bom():
     print("bom ->", path)
 
 
+def jlc():
+    """JLCPCB assembly files: BOM (Comment, Designator, Footprint, LCSC Part #) and CPL."""
+    kdir = os.path.join(DEV, "kicad")
+    groups = OrderedDict()
+    for c in N.components():
+        if c["ref"].startswith("H"):
+            continue
+        comment = {"Device:R": N.R_VALUE, "Device:LED": "LED green 0603"}.get(c["symbol"], c["mpn"])
+        key = (comment, c["footprint"].split(":")[1], c["mpn"])
+        groups.setdefault(key, []).append(c["ref"])
+    with open(os.path.join(kdir, "fuse_bus_BOM_JLCPCB.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "Manufacturer Part"])
+        for (comment, fp, mpn), refs in groups.items():
+            refs.sort(key=lambda r: (r[0], int(r[1:])))
+            w.writerow([comment, ",".join(refs), fp, N.LCSC.get(mpn, ""), N.JLC_MPN.get(mpn, mpn)])
+    tmp = "/tmp/fb_allpos.csv"
+    run("kicad-cli", "pcb", "export", "pos", "--side", "front", "--format", "csv", "--units", "mm",
+        "-o", tmp, PCB)
+    with open(tmp) as fi, open(os.path.join(kdir, "fuse_bus_CPL_JLCPCB.csv"), "w", newline="") as fo:
+        w = csv.writer(fo)
+        w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
+        for row in csv.DictReader(fi):
+            if row["Ref"].startswith("H"):
+                continue
+            w.writerow([row["Ref"], f'{float(row["PosX"]):.4f}mm', f'{float(row["PosY"]):.4f}mm',
+                        "Top", f'{float(row["Rot"]):.0f}'])
+    print("jlc ->", kdir)
+
+
 def main():
     if os.path.isdir(FAB):
         shutil.rmtree(FAB)
@@ -67,6 +97,7 @@ def main():
     run("kicad-cli", "pcb", "export", "pos", "--side", "front", "--format", "csv", "--units", "mm",
         "--smd-only", "-o", os.path.join(FAB, "fuse_bus_pos_top.csv"), PCB)
     bom()
+    jlc()
 
     # previews
     views = {

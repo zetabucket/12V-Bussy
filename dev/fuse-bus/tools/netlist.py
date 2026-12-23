@@ -83,6 +83,23 @@ def components():
     return comps
 
 
+# LCSC / JLCPCB part numbers (blank = not stocked at LCSC; use JLC Global
+# Sourcing or hand-solder). Checked on lcsc.com 2026-12-23.
+LCSC = {
+    "Keystone 3555-2": "C3203939",
+    "Keystone 3568": "C5249699",
+    "5.6k 1% 0402 AEC-Q200": "C25908",      # UNI-ROYAL 0402WGF5601TCE, JLC basic part
+    "Kingbright APTD1608LZGCK": "C72043",   # substituted: Everlight 19-217/GHC-YR1S2/3T green 0603, JLC basic
+    "WAGO 2616-1102/020-000": "",
+    "WAGO 2616-1354": "",
+    "WAGO 2604-1110": "",
+}
+JLC_MPN = {
+    "5.6k 1% 0402 AEC-Q200": "UNI-ROYAL 0402WGF5601TCE",
+    "Kingbright APTD1608LZGCK": "Everlight 19-217/GHC-YR1S2/3T",
+}
+
+
 def channel_index(ch):
     for n, row in enumerate(CHANNELS, start=1):
         if row[0] == ch:
