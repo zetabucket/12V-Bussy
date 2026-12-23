@@ -128,3 +128,16 @@ python3 gen_footprints.py && python3 gen_pcb.py && python3 gen_sch.py && python3
 - [ ] Confirm the terminal overhang is acceptable for your mounting/enclosure.
 - [ ] 3D check: KiCad has no models for these parts. Load the WAGO and Keystone
       STEP files to check lever swing and fuse-puller access.
+
+## 3D models
+
+`kicad/FuseBus.3dshapes/` holds a STEP model for every placed part, referenced from the footprints as
+`${KIPRJMOD}/FuseBus.3dshapes/...`, so they load wherever the project folder is cloned.
+
+* LED 0603, R 0402 and Keystone 3568 holder: stock KiCad library models.
+* WAGO 2616-1354, 2616-1102/020-000, 2604-1110, Keystone 3555-2 with a seated MAXI fuse, and a seated
+  mini fuse: envelope models from `tools/gen_3d.py` (cadquery). Outer size, lever, wire entries and
+  fuse height match the datasheets; internal detail is simplified. Good for enclosure clearance, not photo renders.
+* Tallest part: MAXI fuse top at about 36 mm above the board. WAGO 2616 body is 33.2 mm.
+
+![3D view](docs/fuse_bus_3d.png)

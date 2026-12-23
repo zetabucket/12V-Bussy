@@ -173,6 +173,27 @@ def mh_pad():
     return fp
 
 
+MODELS = {
+    "WAGO_2616-1354": ["WAGO_2616-1354.step"],
+    "WAGO_2616-1102_020-000": ["WAGO_2616-1102_020-000.step"],
+    "WAGO_2604-1110": ["WAGO_2604-1110.step"],
+    "Keystone_3555-2_MAXI": ["Keystone_3555-2_MAXI.step"],
+    "Keystone_3568_ATM": ["Keystone_3568_ATM.step", "ATM_mini_fuse.step"],
+    "LED_0603_1608Metric": ["LED_0603_1608Metric.step"],
+    "R_0402_1005Metric": ["R_0402_1005Metric.step"],
+}
+
+
+def set_models(fp):
+    """Point the footprint at the project 3D models (built by gen_3d.py)."""
+    name = str(fp.GetFPID().GetLibItemName())
+    fp.Models().clear()
+    for f in MODELS.get(name, []):
+        m = pcbnew.FP_3DMODEL()
+        m.m_Filename = "${KIPRJMOD}/FuseBus.3dshapes/" + f
+        fp.Models().append(m)
+
+
 def main():
     if os.path.isdir(LIB):
         shutil.rmtree(LIB)
@@ -189,6 +210,7 @@ def main():
         stock("MountingHole.pretty", "MountingHole_4.3mm_M4"),
     ]
     for fp in fps:
+        set_models(fp)
         pcbnew.FootprintSave(LIB, fp)
         print("saved", fp.GetFPID().GetLibItemName())
 
