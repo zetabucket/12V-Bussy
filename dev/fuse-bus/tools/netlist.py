@@ -1,0 +1,90 @@
+"""Component list and connectivity, shared by gen_pcb.py and gen_sch.py."""
+import uuid
+
+NS = uuid.UUID("5f0b6a52-6c1e-4d0e-9b55-0f5e0b05b0a1")
+PROJECT = "fuse_bus"
+ROOT_UUID = str(uuid.uuid5(NS, "root-sheet"))
+
+BUS = "+12V"
+GND = "GND"
+
+R_VALUE = "5.6k"
+LED_VALUE = "Green 2mA (APTD1608LZGCK)"
+
+
+def uid(name):
+    return str(uuid.uuid5(NS, name))
+
+
+# Channel table -------------------------------------------------------------
+# (channel, kind, half, index-in-group, terminal ref, terminal pole)
+CHANNELS = []
+for i in range(4):                               # top-left MAXI, J2 pole 1 at left
+    CHANNELS.append((f"M{i + 1}", "MAXI", "top", i, "J2", i + 1))
+for i in range(4):                               # bottom-left MAXI, J3 rotated 180
+    CHANNELS.append((f"M{i + 5}", "MAXI", "bot", i, "J3", 4 - i))
+for i in range(10):                              # top-right ATM, J4 pole 1 at left
+    CHANNELS.append((f"A{i + 1}", "ATM", "top", i, "J4", i + 1))
+for i in range(10):                              # bottom-right ATM, J5 rotated 180
+    CHANNELS.append((f"A{i + 11}", "ATM", "bot", i, "J5", 10 - i))
+
+
+def out_net(ch):
+    return f"/{ch}"
+
+
+def led_net(ch):
+    return f"/LED_{ch}"
+
+
+def components():
+    """Return list of dicts: ref, value, footprint, symbol, pins {pad: net}."""
+    comps = []
+    comps.append(dict(ref="J1", value="2616-1102/020-000 (12V IN)",
+                      footprint="FuseBus:WAGO_2616-1102_020-000",
+                      symbol="Connector_Generic:Conn_01x02",
+                      pins={"1": BUS, "2": BUS}, mpn="WAGO 2616-1102/020-000"))
+    term = {"J2": ("2616-1354", "WAGO_2616-1354", 4, "Conn_01x04"),
+            "J3": ("2616-1354", "WAGO_2616-1354", 4, "Conn_01x04"),
+            "J4": ("2604-1110", "WAGO_2604-1110", 10, "Conn_01x10"),
+            "J5": ("2604-1110", "WAGO_2604-1110", 10, "Conn_01x10")}
+    for ref, (pn, fpn, n, sym) in term.items():
+        pins = {}
+        for ch, kind, half, idx, tref, pole in CHANNELS:
+            if tref == ref:
+                pins[str(pole)] = out_net(ch)
+        assert len(pins) == n
+        comps.append(dict(ref=ref, value=pn, footprint=f"FuseBus:{fpn}",
+                          symbol=f"Connector_Generic:{sym}", pins=pins, mpn=f"WAGO {pn}"))
+    for n, (ch, kind, half, idx, tref, pole) in enumerate(CHANNELS, start=1):
+        if kind == "MAXI":
+            comps.append(dict(ref=f"F{n}", value=f"{ch} MAXI <=50A",
+                              footprint="FuseBus:Keystone_3555-2_MAXI",
+                              symbol="Device:Fuse", pins={"1": BUS, "2": out_net(ch)},
+                              mpn="Keystone 3555-2"))
+        else:
+            comps.append(dict(ref=f"F{n}", value=f"{ch} ATM <=20A",
+                              footprint="FuseBus:Keystone_3568_ATM",
+                              symbol="Device:Fuse", pins={"1": BUS, "2": out_net(ch)},
+                              mpn="Keystone 3568"))
+        comps.append(dict(ref=f"R{n}", value=R_VALUE, footprint="FuseBus:R_0402_1005Metric",
+                          symbol="Device:R", pins={"1": out_net(ch), "2": led_net(ch)},
+                          mpn="5.6k 1% 0402 AEC-Q200"))
+        comps.append(dict(ref=f"D{n}", value=LED_VALUE, footprint="FuseBus:LED_0603_1608Metric",
+                          symbol="Device:LED", pins={"1": GND, "2": led_net(ch)},
+                          mpn="Kingbright APTD1608LZGCK"))
+    for k in range(1, 5):
+        comps.append(dict(ref=f"H{k}", value="M4 GND", footprint="FuseBus:MountingHole_4.3mm_M4_Pad7.6",
+                          symbol="Mechanical:MountingHole_Pad", pins={"1": GND}, mpn="-"))
+    comps.append(dict(ref="H5", value="M4 (nylon)", footprint="FuseBus:MountingHole_4.3mm_M4",
+                      symbol="Mechanical:MountingHole", pins={}, mpn="-"))
+    for c in comps:
+        c["uuid"] = uid("sym-" + c["ref"])
+    return comps
+
+
+def channel_index(ch):
+    for n, row in enumerate(CHANNELS, start=1):
+        if row[0] == ch:
+            return n
+    raise KeyError(ch)

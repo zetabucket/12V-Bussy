@@ -1,0 +1,333 @@
+"""Generate dev/kicad/fuse_bus.kicad_pcb from layout.py + netlist.py.
+
+Run gen_footprints.py first. Produces a placed, poured, DRC-checked board.
+"""
+import math
+import os
+import sys
+
+import pcbnew
+
+sys.path.insert(0, os.path.dirname(__file__))
+import layout as L  # noqa: E402
+import netlist as N  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+KDIR = os.path.normpath(os.path.join(HERE, "..", "kicad"))
+LIB = os.path.join(KDIR, "FuseBus.pretty")
+OUT = os.path.join(KDIR, "fuse_bus.kicad_pcb")
+
+OX, OY = 50.0, 50.0          # board origin on the KiCad canvas
+mm = pcbnew.FromMM
+CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
+
+ZONE_CLR = 0.35
+GND_W = 0.5
+SIG_W = 0.25
+
+
+def V(x, y):
+    return pcbnew.VECTOR2I(mm(OX + x), mm(OY + y))
+
+
+def my(y):
+    return L.mirror_y(y)
+
+
+class Builder:
+    def __init__(self):
+        self.b = pcbnew.CreateEmptyBoard()
+        self.b.SetCopperLayerCount(L.CU_LAYERS)
+        self.nets = {}
+        self.fps = {}
+        ds = self.b.GetDesignSettings()
+        ds.SetBoardThickness(mm(1.6))
+        nc = ds.m_NetSettings.m_DefaultNetClass
+        nc.SetClearance(mm(0.3))
+        nc.SetTrackWidth(mm(SIG_W))
+        nc.SetViaDiameter(mm(0.6))
+        nc.SetViaDrill(mm(0.3))
+        ds.m_TrackMinWidth = mm(0.2)
+        ds.m_MinClearance = mm(0.2)
+        ds.m_HoleClearance = mm(0.25)
+        ds.m_HoleToHoleMin = mm(0.25)
+        ds.m_CopperEdgeClearance = mm(0.5)
+        ds.m_MinThroughDrill = mm(0.3)
+
+    # ------------------------------------------------------------ helpers
+    def net(self, name):
+        if name not in self.nets:
+            n = pcbnew.NETINFO_ITEM(self.b, name)
+            self.b.Add(n)
+            self.nets[name] = n
+        return self.nets[name]
+
+    def place(self, comp, x, y, rot):
+        lib, name = comp["footprint"].split(":")
+        fp = pcbnew.FootprintLoad(LIB, name)
+        fp.SetReference(comp["ref"])
+        fp.SetValue(comp["value"])
+        fp.SetPath(pcbnew.KIID_PATH(f"/{comp['uuid']}"))
+        fp.SetFPID(pcbnew.LIB_ID("FuseBus", name))
+        self.b.Add(fp)
+        fp.SetOrientationDegrees(rot)
+        fp.SetPosition(V(x, y))
+        for p in fp.Pads():
+            num = p.GetNumber()
+            if num in comp["pins"]:
+                p.SetNet(self.net(comp["pins"][num]))
+            p.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+        if comp["ref"].startswith(("R", "D")):
+            fp.Value().SetVisible(False)
+        if not comp["ref"].startswith(("J", "H")):
+            fp.Reference().SetLayer(pcbnew.F_Fab)
+            fp.Reference().SetTextSize(pcbnew.VECTOR2I(mm(0.6), mm(0.6)))
+            fp.Reference().SetTextThickness(mm(0.09))
+        self.fps[comp["ref"]] = fp
+        return fp
+
+    def pad_pos(self, ref, num):
+        for p in self.fps[ref].Pads():
+            if p.GetNumber() == str(num):
+                v = p.GetPosition()
+                return pcbnew.ToMM(v.x) - OX, pcbnew.ToMM(v.y) - OY
+        raise KeyError((ref, num))
+
+    def track(self, pts, width, net, layer=pcbnew.F_Cu):
+        for a, b in zip(pts, pts[1:]):
+            t = pcbnew.PCB_TRACK(self.b)
+            t.SetStart(V(*a))
+            t.SetEnd(V(*b))
+            t.SetWidth(mm(width))
+            t.SetLayer(layer)
+            t.SetNet(self.net(net))
+            self.b.Add(t)
+
+    def zone(self, pts, net, layers=CU, priority=1, name=""):
+        z = pcbnew.ZONE(self.b)
+        ls = pcbnew.LSET()
+        for l in layers:
+            ls.AddLayer(l)
+        z.SetLayerSet(ls)
+        z.SetNet(self.net(net))
+        z.SetAssignedPriority(priority)
+        z.SetLocalClearance(mm(ZONE_CLR))
+        z.SetMinThickness(mm(0.25))
+        z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
+        z.SetThermalReliefGap(mm(0.3))
+        z.SetThermalReliefSpokeWidth(mm(0.4))
+        z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+        if name:
+            z.SetZoneName(name)
+        o = z.Outline()
+        o.NewOutline()
+        for x, y in pts:
+            o.Append(mm(OX + x), mm(OY + y))
+        self.b.Add(z)
+        return z
+
+    def keepout_circle(self, cx, cy, r, layers):
+        z = pcbnew.ZONE(self.b)
+        z.SetIsRuleArea(True)
+        z.SetDoNotAllowCopperPour(True)
+        z.SetDoNotAllowTracks(True)
+        z.SetDoNotAllowVias(True)
+        z.SetDoNotAllowPads(False)
+        z.SetDoNotAllowFootprints(False)
+        ls = pcbnew.LSET()
+        for l in layers:
+            ls.AddLayer(l)
+        z.SetLayerSet(ls)
+        o = z.Outline()
+        o.NewOutline()
+        for k in range(32):
+            a = 2 * math.pi * k / 32
+            o.Append(mm(OX + cx + r * math.cos(a)), mm(OY + cy + r * math.sin(a)))
+        self.b.Add(z)
+
+    def silk(self, x, y, s, size=0.8, layer=pcbnew.F_SilkS, rot=0, mirror=False):
+        t = pcbnew.PCB_TEXT(self.b)
+        t.SetText(s)
+        t.SetLayer(layer)
+        t.SetPosition(V(x, y))
+        t.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size)))
+        t.SetTextThickness(mm(max(0.12, size * 0.15)))
+        t.SetTextAngleDegrees(rot)
+        t.SetMirrored(mirror)
+        self.b.Add(t)
+
+    def edge(self):
+        w, h = L.BOARD_W, L.BOARD_H
+        for a, b in (((0, 0), (w, 0)), ((w, 0), (w, h)), ((w, h), (0, h)), ((0, h), (0, 0))):
+            s = pcbnew.PCB_SHAPE(self.b, pcbnew.SHAPE_T_SEGMENT)
+            s.SetStart(V(*a))
+            s.SetEnd(V(*b))
+            s.SetLayer(pcbnew.Edge_Cuts)
+            s.SetWidth(mm(0.1))
+            self.b.Add(s)
+
+
+def mirror_pts(pts):
+    return [(x, my(y)) for x, y in reversed(pts)]
+
+
+def build():
+    B = Builder()
+    comps = {c["ref"]: c for c in N.components()}
+    B.edge()
+
+    # ---------------------------------------------------------- terminals
+    B.place(comps["J1"], L.INPUT_FRONT_X, L.Y_C + 7.5, 90)
+    B.place(comps["J2"], L.MAXI_POLE_X[0] - 2.5, L.MAXI_FRONT_Y, 0)
+    B.place(comps["J3"], L.MAXI_POLE_X[3] + 2.5, my(L.MAXI_FRONT_Y), 180)
+    B.place(comps["J4"], L.ATM_COL_X[0], L.ATM_FRONT_Y, 0)
+    B.place(comps["J5"], L.ATM_COL_X[9], my(L.ATM_FRONT_Y), 180)
+
+    # ------------------------------------------------------ mounting holes
+    hi = L.HOLE_INSET
+    for ref, (x, y) in zip(("H1", "H2", "H3", "H4"),
+                           ((hi, hi), (L.BOARD_W - hi, hi), (L.BOARD_W - hi, L.BOARD_H - hi), (hi, L.BOARD_H - hi))):
+        B.place(comps[ref], x, y, 0)
+    B.place(comps["H5"], *L.CENTER_HOLE, 0)
+    B.keepout_circle(*L.CENTER_HOLE, L.HOLE_KEEP_R, [pcbnew.F_Cu, pcbnew.B_Cu])
+    B.keepout_circle(*L.CENTER_HOLE, L.HOLE_D / 2 + 0.75, [pcbnew.In1_Cu, pcbnew.In2_Cu])
+
+    # ------------------------------------------------------------ channels
+    gnd_top = []  # (x,) of LED cathode drops, not needed for routing but kept for silk
+    for n, (ch, kind, half, idx, tref, pole) in enumerate(N.CHANNELS, start=1):
+        top = half == "top"
+        f = comps[f"F{n}"]
+        if kind == "MAXI":
+            hx = L.MAXI_X[idx]
+            px = L.MAXI_POLE_X[idx]
+            if top:
+                B.place(f, hx, L.MAXI_H[3], 90)
+            else:
+                B.place(f, hx, my(L.MAXI_H[3]), 270)
+            led_y, gnd_y = L.MAXI_LED_Y, L.MAXI_GND_Y
+            frac = (led_y - 19.6) / (L.MAXI_HOLDER_TOP - 19.6)
+            xc = px + frac * (hx - px)
+            # output zone
+            pl, pr = px - 7.0, min(px + 7.0, L.GND_X_MID - 0.6)
+            hl, hr = hx - 5.5, hx + 5.5
+            zp = [(pl, 0.5), (pr, 0.5), (pr, 19.6), (hr, L.MAXI_HOLDER_TOP), (hr, 40.0),
+                  (hl, 40.0), (hl, L.MAXI_HOLDER_TOP), (pl, 19.6)]
+        else:
+            c = L.ATM_COL_X[idx]
+            outer = idx % 2 == 0
+            bus_y = L.OUTER_BUS_Y if outer else L.INNER_BUS_Y
+            out_y = L.OUTER_OUT_Y if outer else L.INNER_OUT_Y
+            if top:
+                B.place(f, c - L.K3568_PAIR / 2, bus_y, 90)
+            else:
+                B.place(f, c + L.K3568_PAIR / 2, my(bus_y), 270)
+            led_y, gnd_y = L.ATM_LED_Y, L.ATM_GND_Y
+            xc = c
+            t0 = L.OUTER_TOP
+            if outer:
+                zp = [(c - 2.0, 0.5), (c + 2.0, 0.5), (c + 2.0, t0), (c + 2.9, t0),
+                      (c + 2.9, out_y + 2.2), (c - 2.9, out_y + 2.2), (c - 2.9, t0), (c - 2.0, t0)]
+            else:
+                yw = out_y - 1.9
+                zp = [(c - 2.0, 0.5), (c + 2.0, 0.5), (c + 2.0, t0), (c + 1.25, t0), (c + 1.25, yw),
+                      (c + 2.9, yw), (c + 2.9, out_y + 2.2), (c - 2.9, out_y + 2.2), (c - 2.9, yw),
+                      (c - 1.25, yw), (c - 1.25, t0), (c - 2.0, t0)]
+        if not top:
+            zp = mirror_pts(zp)
+            led_y, gnd_y = my(led_y), my(gnd_y)
+        B.zone(zp, N.out_net(ch), priority=2, name=f"OUT_{ch}")
+
+        # indicator: R (pad1 = output, left) then LED (anode left, cathode right)
+        r = comps[f"R{n}"]
+        d = comps[f"D{n}"]
+        B.place(r, xc - 1.45, led_y, 0)
+        B.place(d, xc + 1.05, led_y, 180)
+        B.track([B.pad_pos(r["ref"], 2), B.pad_pos(d["ref"], 2)], SIG_W, N.led_net(ch))
+        kx, ky = B.pad_pos(d["ref"], 1)
+        B.track([(kx, ky), (kx, gnd_y)], 0.3, N.GND)
+        B.silk(xc - 1.15, gnd_y, ch, size=0.8)
+
+    # ------------------------------------------------------------- GND net
+    hi = L.HOLE_INSET
+    for flip in (False, True):
+        f = my if flip else (lambda y: y)
+        B.track([(L.GND_X_LEFT, f(hi)), (L.GND_X_LEFT, f(L.MAXI_GND_Y)),
+                 (L.GND_X_MID, f(L.MAXI_GND_Y)), (L.GND_X_MID, f(L.ATM_GND_Y)),
+                 (L.GND_X_RIGHT, f(L.ATM_GND_Y)), (L.GND_X_RIGHT, f(hi))], GND_W, N.GND)
+    B.track([(L.GND_X_RIGHT, hi), (L.GND_X_RIGHT, L.BOARD_H - hi)], GND_W, N.GND)
+
+    # ------------------------------------------------------------- +12V bus
+    xa = L.MAXI_TERM_R + 0.1          # MAXI / ATM seam
+    xr = L.ATM_COL_X[-1] + 3.6
+    B.zone([(0.5, 40.5), (xa, 40.5), (xa, my(40.5)), (0.5, my(40.5))], N.BUS, priority=1, name="BUS_MAXI")
+    B.zone([(xa - 1.0, 42.0), (xr, 42.0), (xr, my(42.0)), (xa - 1.0, my(42.0))], N.BUS, priority=1, name="BUS_ATM")
+    B.zone([(0.5, 24.0), (19.5, 24.0), (19.5, my(24.0)), (0.5, my(24.0))], N.BUS, priority=1, name="BUS_IN")
+    for idx in range(0, 10, 2):       # fingers to the outer ATM holders
+        c = L.ATM_COL_X[idx]
+        y = L.OUTER_BUS_Y
+        fz = [(c - 2.9, y - 1.9), (c + 2.9, y - 1.9), (c + 2.9, y + 2.0), (c + 1.25, y + 2.0),
+              (c + 1.25, 42.5), (c - 1.25, 42.5), (c - 1.25, y + 2.0), (c - 2.9, y + 2.0)]
+        B.zone(fz, N.BUS, priority=1, name=f"BUS_FINGER_T{idx}")
+        B.zone(mirror_pts(fz), N.BUS, priority=1, name=f"BUS_FINGER_B{idx}")
+
+    # ------------------------------------------------------------ silkscreen
+    B.silk(10.0, 31.0, "+12V IN", size=1.5, rot=90)
+    B.silk(10.0, my(31.0), "150A MAX", size=1.2, rot=90)
+    B.silk(L.GND_X_LEFT + 4.5, L.HOLE_INSET + 3.2, "GND", size=0.8)
+    cx, cy = (L.ATM_COL_X[0] + L.ATM_COL_X[-1]) / 2, L.Y_C
+    for txt, dy, sz in (("FUSE-BUS  28CH 12V DISTRIBUTION", -6, 2.0),
+                        ("8x MAXI (<=50A)  20x ATM (<=20A)", -2.5, 1.5),
+                        ("INPUT 150A CONT. MAX  |  4L 2oz", 0.5, 1.5),
+                        ("LED ON = FUSE PRESENT & OUTPUT LIVE", 3.5, 1.5),
+                        ("H1-H4 PLATED = GND (CHASSIS)   H5 = NYLON ONLY", 6.5, 1.2),
+                        ("github.com/zetabucket/Fuse-Bus  rev A", 9.5, 1.2)):
+        B.silk(cx, cy + dy, txt, size=sz, layer=pcbnew.B_SilkS, mirror=True)
+    return B
+
+
+def main():
+    B = build()
+    pcbnew.SaveBoard(OUT, B.b)
+    # the filler needs a board loaded from disk (fresh boards lack connectivity data)
+    b = pcbnew.LoadBoard(OUT)
+    b.BuildConnectivity()
+    pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+    pcbnew.SaveBoard(OUT, b)
+    print("saved", OUT)
+    print("board", L.BOARD_W, "x", L.BOARD_H)
+    rpt = os.path.join(KDIR, "drc_report.txt")
+    pcbnew.WriteDRCReport(b, rpt, pcbnew.EDA_UNITS_MILLIMETRES, True)
+    print("drc ->", rpt)
+    add_stackup(OUT)
+
+
+STACKUP = """    (stackup
+      (layer "F.SilkS" (type "Top Silk Screen"))
+      (layer "F.Paste" (type "Top Solder Paste"))
+      (layer "F.Mask" (type "Top Solder Mask") (thickness 0.01))
+      (layer "F.Cu" (type "copper") (thickness 0.07))
+      (layer "dielectric 1" (type "prepreg") (thickness 0.2) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+      (layer "In1.Cu" (type "copper") (thickness 0.07))
+      (layer "dielectric 2" (type "core") (thickness 0.88) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+      (layer "In2.Cu" (type "copper") (thickness 0.07))
+      (layer "dielectric 3" (type "prepreg") (thickness 0.2) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+      (layer "B.Cu" (type "copper") (thickness 0.07))
+      (layer "B.Mask" (type "Bottom Solder Mask") (thickness 0.01))
+      (layer "B.Paste" (type "Bottom Solder Paste"))
+      (layer "B.SilkS" (type "Bottom Silk Screen"))
+      (copper_finish "ENIG")
+      (dielectric_constraints no)
+    )
+"""
+
+
+def add_stackup(path):
+    """4 layers, 2 oz (70 um) copper on every layer, 1.6 mm, ENIG."""
+    s = open(path).read()
+    if "(stackup" not in s:
+        s = s.replace("  (setup\n", "  (setup\n" + STACKUP, 1)
+        open(path, "w").write(s)
+
+
+if __name__ == "__main__":
+    main()
