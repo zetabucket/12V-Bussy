@@ -126,7 +126,7 @@ class Sch:
              f'  (paper "A3")\n\n'
              f'  (title_block\n    (title "Fuse-Bus 28-channel 12 V fuse distribution")\n'
              f'    (date "2026-12-23")\n    (rev "A")\n    (company "RX7 FD EV conversion")\n'
-             f'    (comment 1 "8x MAXI (Keystone 3555-2) + 20x ATM (Keystone 3568), WAGO lever terminals")\n'
+             f'    (comment 1 "8x MAXI (Keystone 3582 SMT) + 20x ATM (Keystone 3588 SMT), WAGO lever terminals")\n'
              f'    (comment 2 "LED on = fuse present and output live. GND via plated mounting holes H1-H4")\n  )\n\n'
              f'  (lib_symbols\n{libsyms}  )\n\n{body}\n'
              f'  (sheet_instances\n    (path "/" (page "1"))\n  )\n)\n')
@@ -214,7 +214,7 @@ def main():
     notes = [
         "RATINGS (see dev/README.md):",
         "Input J1: 2 poles x 25 mm2, board bus 150 A continuous max. Protect the feed upstream.",
-        "MAXI F1-F8: Keystone 3555-2 clips are UL 50 A -> 50 A fuse max, 40 A continuous.",
+        "MAXI F1-F8: Keystone 3582 SMT holders are UL 40 A -> 40 A fuse max, 32 A continuous.",
         "ATM F9-F28: 20 A continuous per channel (2604 terminal derating, 2.5 mm x 4 layer trace).",
         "Indicator: R 5.6k + green LED to GND, ~2 mA at 14.4 V. Lit = fuse present AND output live.",
         "GND for the LEDs comes only through plated mounting holes H1-H4 (bolt to chassis).",

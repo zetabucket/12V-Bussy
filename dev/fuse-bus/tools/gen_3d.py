@@ -1,7 +1,7 @@
 """Build dev/fuse-bus/kicad/FuseBus.3dshapes/*.step.
 
-* LED 0603, R 0402 and Keystone 3568 come from the KiCad 3D library (gitlab.com/kicad).
-* WAGO terminals, the Keystone 3555-2 holder and the MAXI / mini fuses are envelope
+* LED 0603 and R 0402 come from the KiCad 3D library (gitlab.com/kicad).
+* WAGO terminals, the Keystone 3582 / 3588 SMT holders and the MAXI / mini fuses are envelope
   models built here from the datasheet dimensions in layout.py. They are accurate
   for clearance checks (body, lever, wire entry, fuse height), not for pretty renders.
 
@@ -23,14 +23,13 @@ KICAD_3D = "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/"
 STOCK = {
     "LED_0603_1608Metric.step": "LED_SMD.3dshapes/LED_0603_1608Metric.step",
     "R_0402_1005Metric.step": "Resistor_SMD.3dshapes/R_0402_1005Metric.step",
-    "Keystone_3568_ATM.step": "Fuse.3dshapes/Fuseholder_Blade_Mini_Keystone_3568.step",
 }
 
 GREY = cq.Color(0.62, 0.64, 0.66)
 ORANGE = cq.Color(1.0, 0.45, 0.05)
 TIN = cq.Color(0.80, 0.80, 0.82)
 BLACK = cq.Color(0.08, 0.08, 0.08)
-MAXI_RED = cq.Color(0.85, 0.10, 0.10, 0.85)     # 50 A colour code
+MAXI_RED = cq.Color(0.10, 0.75, 0.20, 0.85)     # 40 A colour code (green)
 MINI_YEL = cq.Color(0.95, 0.80, 0.10, 0.85)     # 20 A colour code
 
 
@@ -99,27 +98,37 @@ def wago_2604_1110():
     save(asm, "WAGO_2604-1110.step")
 
 
-def keystone_3555_2():
-    """Base 35.8 x 5.9 x 3.5, two clips to 11.2 mm, MAXI fuse seated (29.2 x 8.5, top at ~36 mm)."""
-    asm = cq.Assembly(name="Keystone_3555-2_MAXI")
-    h = L.K3555_HOLES
-    asm.add(box(-L.K3555_END, h[3] + L.K3555_END, -2.95, 2.95, 0, 3.5), color=BLACK, name="base")
-    for c in ((h[0] + h[1]) / 2, (h[2] + h[3]) / 2):
-        clip = box(c - 5.0, c + 5.0, -2.95, 2.95, 3.5, 11.2).cut(box(c - 4.4, c + 4.4, -0.6, 0.6, 4.0, 12.0))
-        asm.add(clip, color=TIN)
-        for x in (c - 4.2, c + 4.2):
-            asm.add(box(x - 1.2, x + 1.2, -0.3, 0.3, -3.5, 3.6), color=TIN)
-    cx = h[3] / 2
-    asm.add(box(cx - 14.6, cx + 14.6, -4.25, 4.25, 10.5, 35.8), color=MAXI_RED, name="maxi_fuse")
-    save(asm, "Keystone_3555-2_MAXI.step")
+def keystone_3582():
+    """SMT MAXI: housing 33.7 x 6.4 x 14.1, clip feet to 44.5 mm, MAXI fuse seated (top ~36 mm)."""
+    asm = cq.Assembly(name="Keystone_3582_MAXI")
+    bl, bw = L.K3582_BODY_L / 2, L.K3582_BODY_W / 2
+    housing = box(-bl, bl, -bw, bw, 0.4, L.K3582_H)
+    housing = housing.cut(box(-14.9, 14.9, -4.3, 4.3, 3.0, L.K3582_H + 1))   # fuse pocket (open top)
+    asm.add(housing, color=BLACK, name="housing")
+    sp = L.K3582_SPAN / 2
+    for sx in (-1, 1):
+        x_in = L.K3582_PAD_X - L.K3582_PAD_L / 2 + 0.6
+        foot = box(min(sx * x_in, sx * (sp - 0.4)), max(sx * x_in, sx * (sp - 0.4)), -2.3, 2.3, 0, 0.4)
+        asm.add(foot, color=TIN, name=f"foot{sx}")
+    asm.add(box(-14.6, 14.6, -4.25, 4.25, 2.4, 36.0), color=MAXI_RED, name="maxi_fuse")
+    save(asm, "Keystone_3582_MAXI.step")
 
 
-def mini_fuse():
-    """Mini (ATM) fuse body seated in a Keystone 3568, in the 3568 footprint frame."""
-    asm = cq.Assembly(name="ATM_fuse")
-    cx, cyf = L.K3568_AX / 2, L.K3568_PAIR / 2
-    asm.add(box(cx - 5.45, cx + 5.45, cyf - 1.9, cyf + 1.9, 7.4, 16.2), color=MINI_YEL, name="mini_fuse")
-    save(asm, "ATM_mini_fuse.step")
+def keystone_3588():
+    """SMT mini: body 16.0 x 6.6 x 8.3, four gull-wing feet, mini fuse seated (top ~17.8 mm)."""
+    asm = cq.Assembly(name="Keystone_3588_ATM")
+    bl, bw = L.K3588_BODY[0] / 2, L.K3588_BODY[1] / 2
+    body = box(-bl, bl, -bw, bw, 0.3, L.K3588_H)
+    for sx in (-1, 1):                                         # blade slots
+        body = body.cut(box(sx * L.K3588_AX / 2 - 2.0, sx * L.K3588_AX / 2 + 2.0, -0.6, 0.6, 2.0, L.K3588_H + 1))
+    asm.add(body, color=BLACK, name="body")
+    ax, py = L.K3588_AX / 2, L.K3588_PAD_Y
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            y0, y1 = sorted((sy * (bw - 0.3), sy * (py + 1.2)))
+            asm.add(box(sx * ax - 0.6, sx * ax + 0.6, y0, y1, 0, 0.3), color=TIN)
+    asm.add(box(-5.45, 5.45, -1.9, 1.9, L.K3588_H, 17.8), color=MINI_YEL, name="mini_fuse")
+    save(asm, "Keystone_3588_ATM.step")
 
 
 def fetch_stock():
@@ -136,8 +145,8 @@ def main():
     wago_2616_1354()
     wago_2616_1102_020()
     wago_2604_1110()
-    keystone_3555_2()
-    mini_fuse()
+    keystone_3582()
+    keystone_3588()
 
 
 if __name__ == "__main__":

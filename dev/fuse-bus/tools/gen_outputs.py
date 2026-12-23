@@ -20,11 +20,14 @@ FAB = os.path.join(DEV, "fab")
 DOCS = os.path.join(DEV, "docs")
 
 
-def run(*args):
+def run(*args, soft=False):
     r = subprocess.run(args, capture_output=True, text=True)
     if r.returncode:
         print(r.stdout, r.stderr)
+        if soft:
+            return False
         raise SystemExit(r.returncode)
+    return True
 
 
 def bom():
@@ -40,8 +43,8 @@ def bom():
             "WAGO 2616-1102/020-000": "12 V input, 2 poles, up to 25 mm2 / AWG 4",
             "WAGO 2616-1354": "MAXI outputs, 4 poles, up to 25 mm2",
             "WAGO 2604-1110": "ATM outputs, 10 poles, up to 4 mm2 / AWG 12",
-            "Keystone 3555-2": "UL 50 A: limits MAXI fuse to 50 A",
-            "Keystone 3568": "Mini/ATM blade holder",
+            "Keystone 3582": "SMT MAXI holder, UL 40 A: limits MAXI fuse to 40 A",
+            "Keystone 3588": "SMT mini/ATM holder, UL 20 A",
             "Kingbright APTD1608LZGCK": "Any 0603 green LED bright at 2 mA works",
             "5.6k 1% 0402 AEC-Q200": "~2 mA LED current at 14.4 V",
             "-": "M4 hardware; H5 nylon",
@@ -112,10 +115,13 @@ def main():
         run("kicad-cli", "pcb", "export", "svg", "--layers", ls, "--exclude-drawing-sheet",
             "--page-size-mode", "2", *extra, "-o", svg, PCB)
         run("rsvg-convert", "-w", "1800", "-b", "white", svg, "-o", os.path.join(DOCS, f"pcb_{name}.png"))
-    run("kicad-cli", "sch", "export", "pdf", "-o", os.path.join(DOCS, "fuse_bus_schematic.pdf"), SCH)
-    run("kicad-cli", "sch", "export", "svg", "-o", "/tmp/fb_sch", SCH)
-    run("rsvg-convert", "-w", "2400", "-b", "white", "/tmp/fb_sch/fuse_bus.svg", "-o",
-        os.path.join(DOCS, "schematic.png"))
+    # the schematic may have been saved by a newer KiCad than this kicad-cli reads
+    if run("kicad-cli", "sch", "export", "pdf", "-o", os.path.join(DOCS, "fuse_bus_schematic.pdf"), SCH, soft=True):
+        run("kicad-cli", "sch", "export", "svg", "-o", "/tmp/fb_sch", SCH)
+        run("rsvg-convert", "-w", "2400", "-b", "white", "/tmp/fb_sch/fuse_bus.svg", "-o",
+            os.path.join(DOCS, "schematic.png"))
+    else:
+        print("schematic export skipped (newer file format than this kicad-cli)")
     run("kicad-cli", "pcb", "export", "pdf", "--layers", "F.Cu,F.Silkscreen,F.Fab,Edge.Cuts",
         "-o", os.path.join(DOCS, "pcb_top_assembly.pdf"), PCB)
     print("outputs done")

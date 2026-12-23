@@ -9,7 +9,7 @@
 		(date "2026-12-23")
 		(rev "A")
 		(company "RX7 FD EV conversion")
-		(comment 1 "8x MAXI (Keystone 3555-2) + 20x ATM (Keystone 3568), WAGO lever terminals")
+		(comment 1 "8x MAXI (Keystone 3582 SMT) + 20x ATM (Keystone 3588 SMT), WAGO lever terminals")
 		(comment 2 "LED on = fuse present and output live. GND via plated mounting holes H1-H4")
 	)
 	(lib_symbols
@@ -1878,7 +1878,7 @@
 		)
 		(uuid "a7a2d22f-0dcd-5554-890c-52fee274dabf")
 	)
-	(text "MAXI F1-F8: Keystone 3555-2 clips are UL 50 A -> 50 A fuse max, 40 A continuous."
+	(text "MAXI F1-F8: Keystone 3582 SMT holders are UL 40 A -> 40 A fuse max, 32 A continuous."
 		(exclude_from_sim no)
 		(at 234.188 231.394 0)
 		(effects
@@ -3963,7 +3963,7 @@
 				)
 			)
 		)
-		(property "Value" "M4 MAXI <=50A"
+		(property "Value" "M4 MAXI <=40A"
 			(at 50.8 95.25 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3973,7 +3973,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3555-2_MAXI"
+		(property "Footprint" "FuseBus:Keystone_3582_MAXI_SMT"
 			(at 50.8 91.44 90)
 			(hide yes)
 			(show_name no)
@@ -4005,7 +4005,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3555-2"
+		(property "MPN" "Keystone 3582"
 			(at 50.8 91.44 90)
 			(hide yes)
 			(show_name no)
@@ -4214,7 +4214,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3568_ATM"
+		(property "Footprint" "FuseBus:Keystone_3588_ATM_SMT"
 			(at 165.1 106.68 90)
 			(hide yes)
 			(show_name no)
@@ -4246,7 +4246,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3568"
+		(property "MPN" "Keystone 3588"
 			(at 165.1 106.68 90)
 			(hide yes)
 			(show_name no)
@@ -5050,7 +5050,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3568_ATM"
+		(property "Footprint" "FuseBus:Keystone_3588_ATM_SMT"
 			(at 165.1 121.92 90)
 			(hide yes)
 			(show_name no)
@@ -5082,7 +5082,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3568"
+		(property "MPN" "Keystone 3588"
 			(at 165.1 121.92 90)
 			(hide yes)
 			(show_name no)
@@ -5215,7 +5215,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3568_ATM"
+		(property "Footprint" "FuseBus:Keystone_3588_ATM_SMT"
 			(at 165.1 167.64 90)
 			(hide yes)
 			(show_name no)
@@ -5247,7 +5247,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3568"
+		(property "MPN" "Keystone 3588"
 			(at 165.1 167.64 90)
 			(hide yes)
 			(show_name no)
@@ -5294,7 +5294,7 @@
 				)
 			)
 		)
-		(property "Value" "M2 MAXI <=50A"
+		(property "Value" "M2 MAXI <=40A"
 			(at 50.8 64.77 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5304,7 +5304,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3555-2_MAXI"
+		(property "Footprint" "FuseBus:Keystone_3582_MAXI_SMT"
 			(at 50.8 60.96 90)
 			(hide yes)
 			(show_name no)
@@ -5336,7 +5336,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3555-2"
+		(property "MPN" "Keystone 3582"
 			(at 50.8 60.96 90)
 			(hide yes)
 			(show_name no)
@@ -5393,7 +5393,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3568_ATM"
+		(property "Footprint" "FuseBus:Keystone_3588_ATM_SMT"
 			(at 165.1 60.96 90)
 			(hide yes)
 			(show_name no)
@@ -5425,7 +5425,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3568"
+		(property "MPN" "Keystone 3588"
 			(at 165.1 60.96 90)
 			(hide yes)
 			(show_name no)
@@ -5806,7 +5806,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3568_ATM"
+		(property "Footprint" "FuseBus:Keystone_3588_ATM_SMT"
 			(at 50.8 243.84 90)
 			(hide yes)
 			(show_name no)
@@ -5838,7 +5838,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3568"
+		(property "MPN" "Keystone 3588"
 			(at 50.8 243.84 90)
 			(hide yes)
 			(show_name no)
@@ -7145,7 +7145,7 @@
 				)
 			)
 		)
-		(property "Value" "M7 MAXI <=50A"
+		(property "Value" "M7 MAXI <=40A"
 			(at 50.8 140.97 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7155,7 +7155,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3555-2_MAXI"
+		(property "Footprint" "FuseBus:Keystone_3582_MAXI_SMT"
 			(at 50.8 137.16 90)
 			(hide yes)
 			(show_name no)
@@ -7187,7 +7187,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3555-2"
+		(property "MPN" "Keystone 3582"
 			(at 50.8 137.16 90)
 			(hide yes)
 			(show_name no)
@@ -7574,7 +7574,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3568_ATM"
+		(property "Footprint" "FuseBus:Keystone_3588_ATM_SMT"
 			(at 165.1 228.6 90)
 			(hide yes)
 			(show_name no)
@@ -7606,7 +7606,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3568"
+		(property "MPN" "Keystone 3588"
 			(at 165.1 228.6 90)
 			(hide yes)
 			(show_name no)
@@ -7828,7 +7828,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3568_ATM"
+		(property "Footprint" "FuseBus:Keystone_3588_ATM_SMT"
 			(at 50.8 198.12 90)
 			(hide yes)
 			(show_name no)
@@ -7860,7 +7860,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3568"
+		(property "MPN" "Keystone 3588"
 			(at 50.8 198.12 90)
 			(hide yes)
 			(show_name no)
@@ -8323,7 +8323,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3568_ATM"
+		(property "Footprint" "FuseBus:Keystone_3588_ATM_SMT"
 			(at 165.1 137.16 90)
 			(hide yes)
 			(show_name no)
@@ -8355,7 +8355,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3568"
+		(property "MPN" "Keystone 3588"
 			(at 165.1 137.16 90)
 			(hide yes)
 			(show_name no)
@@ -9322,7 +9322,7 @@
 				)
 			)
 		)
-		(property "Value" "M1 MAXI <=50A"
+		(property "Value" "M1 MAXI <=40A"
 			(at 50.8 49.53 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9332,7 +9332,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3555-2_MAXI"
+		(property "Footprint" "FuseBus:Keystone_3582_MAXI_SMT"
 			(at 50.8 45.72 90)
 			(hide yes)
 			(show_name no)
@@ -9364,7 +9364,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3555-2"
+		(property "MPN" "Keystone 3582"
 			(at 50.8 45.72 90)
 			(hide yes)
 			(show_name no)
@@ -9966,7 +9966,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3568_ATM"
+		(property "Footprint" "FuseBus:Keystone_3588_ATM_SMT"
 			(at 50.8 167.64 90)
 			(hide yes)
 			(show_name no)
@@ -9998,7 +9998,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3568"
+		(property "MPN" "Keystone 3588"
 			(at 50.8 167.64 90)
 			(hide yes)
 			(show_name no)
@@ -10134,7 +10134,7 @@
 				)
 			)
 		)
-		(property "Value" "M8 MAXI <=50A"
+		(property "Value" "M8 MAXI <=40A"
 			(at 50.8 156.21 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10144,7 +10144,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3555-2_MAXI"
+		(property "Footprint" "FuseBus:Keystone_3582_MAXI_SMT"
 			(at 50.8 152.4 90)
 			(hide yes)
 			(show_name no)
@@ -10176,7 +10176,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3555-2"
+		(property "MPN" "Keystone 3582"
 			(at 50.8 152.4 90)
 			(hide yes)
 			(show_name no)
@@ -11170,7 +11170,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3568_ATM"
+		(property "Footprint" "FuseBus:Keystone_3588_ATM_SMT"
 			(at 165.1 152.4 90)
 			(hide yes)
 			(show_name no)
@@ -11202,7 +11202,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3568"
+		(property "MPN" "Keystone 3588"
 			(at 165.1 152.4 90)
 			(hide yes)
 			(show_name no)
@@ -11249,7 +11249,7 @@
 				)
 			)
 		)
-		(property "Value" "M3 MAXI <=50A"
+		(property "Value" "M3 MAXI <=40A"
 			(at 50.8 80.01 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11259,7 +11259,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3555-2_MAXI"
+		(property "Footprint" "FuseBus:Keystone_3582_MAXI_SMT"
 			(at 50.8 76.2 90)
 			(hide yes)
 			(show_name no)
@@ -11291,7 +11291,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3555-2"
+		(property "MPN" "Keystone 3582"
 			(at 50.8 76.2 90)
 			(hide yes)
 			(show_name no)
@@ -11500,7 +11500,7 @@
 				)
 			)
 		)
-		(property "Value" "M6 MAXI <=50A"
+		(property "Value" "M6 MAXI <=40A"
 			(at 50.8 125.73 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11510,7 +11510,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3555-2_MAXI"
+		(property "Footprint" "FuseBus:Keystone_3582_MAXI_SMT"
 			(at 50.8 121.92 90)
 			(hide yes)
 			(show_name no)
@@ -11542,7 +11542,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3555-2"
+		(property "MPN" "Keystone 3582"
 			(at 50.8 121.92 90)
 			(hide yes)
 			(show_name no)
@@ -11827,7 +11827,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3568_ATM"
+		(property "Footprint" "FuseBus:Keystone_3588_ATM_SMT"
 			(at 165.1 76.2 90)
 			(hide yes)
 			(show_name no)
@@ -11859,7 +11859,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3568"
+		(property "MPN" "Keystone 3588"
 			(at 165.1 76.2 90)
 			(hide yes)
 			(show_name no)
@@ -12005,7 +12005,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3568_ATM"
+		(property "Footprint" "FuseBus:Keystone_3588_ATM_SMT"
 			(at 165.1 91.44 90)
 			(hide yes)
 			(show_name no)
@@ -12037,7 +12037,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3568"
+		(property "MPN" "Keystone 3588"
 			(at 165.1 91.44 90)
 			(hide yes)
 			(show_name no)
@@ -13236,7 +13236,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3568_ATM"
+		(property "Footprint" "FuseBus:Keystone_3588_ATM_SMT"
 			(at 50.8 182.88 90)
 			(hide yes)
 			(show_name no)
@@ -13268,7 +13268,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3568"
+		(property "MPN" "Keystone 3588"
 			(at 50.8 182.88 90)
 			(hide yes)
 			(show_name no)
@@ -14111,7 +14111,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3568_ATM"
+		(property "Footprint" "FuseBus:Keystone_3588_ATM_SMT"
 			(at 50.8 228.6 90)
 			(hide yes)
 			(show_name no)
@@ -14143,7 +14143,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3568"
+		(property "MPN" "Keystone 3588"
 			(at 50.8 228.6 90)
 			(hide yes)
 			(show_name no)
@@ -14467,7 +14467,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3568_ATM"
+		(property "Footprint" "FuseBus:Keystone_3588_ATM_SMT"
 			(at 50.8 213.36 90)
 			(hide yes)
 			(show_name no)
@@ -14499,7 +14499,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3568"
+		(property "MPN" "Keystone 3588"
 			(at 50.8 213.36 90)
 			(hide yes)
 			(show_name no)
@@ -14721,7 +14721,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3568_ATM"
+		(property "Footprint" "FuseBus:Keystone_3588_ATM_SMT"
 			(at 165.1 45.72 90)
 			(hide yes)
 			(show_name no)
@@ -14753,7 +14753,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3568"
+		(property "MPN" "Keystone 3588"
 			(at 165.1 45.72 90)
 			(hide yes)
 			(show_name no)
@@ -14975,7 +14975,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3568_ATM"
+		(property "Footprint" "FuseBus:Keystone_3588_ATM_SMT"
 			(at 165.1 198.12 90)
 			(hide yes)
 			(show_name no)
@@ -15007,7 +15007,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3568"
+		(property "MPN" "Keystone 3588"
 			(at 165.1 198.12 90)
 			(hide yes)
 			(show_name no)
@@ -15457,7 +15457,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3568_ATM"
+		(property "Footprint" "FuseBus:Keystone_3588_ATM_SMT"
 			(at 165.1 243.84 90)
 			(hide yes)
 			(show_name no)
@@ -15489,7 +15489,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3568"
+		(property "MPN" "Keystone 3588"
 			(at 165.1 243.84 90)
 			(hide yes)
 			(show_name no)
@@ -16387,7 +16387,7 @@
 				)
 			)
 		)
-		(property "Value" "M5 MAXI <=50A"
+		(property "Value" "M5 MAXI <=40A"
 			(at 50.8 110.49 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16397,7 +16397,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3555-2_MAXI"
+		(property "Footprint" "FuseBus:Keystone_3582_MAXI_SMT"
 			(at 50.8 106.68 90)
 			(hide yes)
 			(show_name no)
@@ -16429,7 +16429,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3555-2"
+		(property "MPN" "Keystone 3582"
 			(at 50.8 106.68 90)
 			(hide yes)
 			(show_name no)
@@ -16648,7 +16648,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3568_ATM"
+		(property "Footprint" "FuseBus:Keystone_3588_ATM_SMT"
 			(at 165.1 182.88 90)
 			(hide yes)
 			(show_name no)
@@ -16680,7 +16680,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3568"
+		(property "MPN" "Keystone 3588"
 			(at 165.1 182.88 90)
 			(hide yes)
 			(show_name no)
@@ -17143,7 +17143,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3568_ATM"
+		(property "Footprint" "FuseBus:Keystone_3588_ATM_SMT"
 			(at 165.1 213.36 90)
 			(hide yes)
 			(show_name no)
@@ -17175,7 +17175,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3568"
+		(property "MPN" "Keystone 3588"
 			(at 165.1 213.36 90)
 			(hide yes)
 			(show_name no)

@@ -32,16 +32,29 @@ W2604_RIGHT = 3.8
 W2604_DRILL = 1.3
 
 # ------------------------------------------------------------ fuse holders
-# Keystone 3555-2 (MAXI). Holes along the blade axis at 0, 8.4, 21.1, 29.5.
-K3555_HOLES = (0.0, 8.4, 21.1, 29.5)
-K3555_END = 3.15         # base overhang past first/last hole
+# Keystone 3582 (SMT MAXI, UL 40 A), catalog K75 p46 "Low insertion SMT".
+# Housing 33.7 x 6.4 x 14.1 mm; two clip feet, pads 12.2 x 6.4 min, 44.5 mm
+# overall; 6.0 mm min pad-to-pad spacing between neighbouring holders.
+K3582_SPAN = 44.5        # outer pad end to outer pad end (blade axis)
+K3582_PAD_L = 12.2
+K3582_PAD_W = 6.4
+K3582_BODY_L = 33.7
+K3582_BODY_W = 6.4
+K3582_H = 14.1
+K3582_PAD_X = K3582_SPAN / 2 - K3582_PAD_L / 2      # pad centre from holder centre
 K3555_FUSE_W = 8.8       # MAXI fuse body thickness envelope (8.5 nom + margin)
-# Keystone 3568 (mini / ATM). Two pin pairs 9.92 apart, pins in a pair 3.4 apart.
-K3568_AX = 9.92
-K3568_PAIR = 3.4
-K3568_PRE = 3.14         # body before first hole (along blade axis)
-K3568_POST = 3.14        # body past second hole
-K3568_HALF_W = 3.47      # half body width across the blade axis
+# Keystone 3588 (SMT mini / ATM, UL 20 A), catalog K75 p49. Body 16.0 x 6.6 x
+# 8.3 mm; per blade two gull-wing pads 1.6 x 2.8, blades 9.9 apart, pads 8.8
+# overall across the blade axis.
+K3588_AX = 9.9           # blade-to-blade (pad column) spacing
+K3588_PAD = (1.6, 2.8)   # along / across the blade axis
+K3588_PAD_Y = 3.0        # pad centre off the blade axis
+K3588_BODY = (16.0, 6.6)
+K3588_H = 8.3
+# names kept from the through-hole layout (now 3588 values)
+K3568_AX = K3588_AX
+K3568_PRE = (K3588_BODY[0] - K3588_AX) / 2           # body before first terminal
+K3568_POST = K3568_PRE
 
 # ---------------------------------------------------------------- floorplan
 GAP = 0.3                # body-to-body gap
@@ -53,18 +66,17 @@ MAXI_BACK_Y = MAXI_FRONT_Y + W2616_ROW
 MAXI_BODY_Y = MAXI_BACK_Y + W2616_BACK              # 20.6
 MAXI_LED_Y = MAXI_BODY_Y + 1.0                       # parts row centre
 MAXI_GND_Y = MAXI_BODY_Y + 2.2                       # GND trace centre
-MAXI_HOLDER_TOP = MAXI_BODY_Y + BAND + GAP           # 23.6
-MAXI_H_OUT2 = MAXI_HOLDER_TOP + K3555_END            # outer output hole
-MAXI_H = [MAXI_H_OUT2 + h for h in K3555_HOLES]      # y of 4 holes, top row
-MAXI_HOLDER_BOT = MAXI_H[3] + K3555_END
-Y_C = MAXI_HOLDER_BOT + 0.25                         # bus centre line
+MAXI_HOLDER_TOP = MAXI_BODY_Y + BAND + GAP           # 23.6, outer (load) pad end
+MAXI_C = MAXI_HOLDER_TOP + K3582_SPAN / 2            # holder centre, top row
+MAXI_HOLDER_BOT = MAXI_HOLDER_TOP + K3582_SPAN       # inner (line) pad end
+Y_C = MAXI_HOLDER_BOT + 0.15                         # bus centre line (line pads 0.3 apart, same net)
 BOARD_H = 2 * Y_C
 
 INPUT_FRONT_X = EDGE_PAD                             # 2616-1102 front row
 INPUT_BACK_X = INPUT_FRONT_X + W2616_ROW
 INPUT_BODY_X = INPUT_BACK_X + W2616_BACK             # 20.6
 
-MAXI_PITCH = 12.0
+MAXI_PITCH = K3582_PAD_W + 6.0                       # 12.4, Keystone min spacing
 MAXI_X0 = INPUT_BODY_X + 0.5 + K3555_FUSE_W / 2      # first holder centre
 MAXI_X = [MAXI_X0 + i * MAXI_PITCH for i in range(4)]
 
@@ -84,7 +96,9 @@ HOLE_KEEP_R = 4.5        # M4 head/washer keep-out radius (outer layers)
 # The 2616 body is asymmetric (4.4 mm / 2.1 mm past the pins), so the bottom
 # terminal (rotated 180 deg) reaches further right than the top one.
 MAXI_TERM_R_BOT = MAXI_POLE_X[3] + W2616_PIN_DX + W2616_LEFT
-ATM_COL0 = max(MAXI_TERM_R, MAXI_TERM_R_BOT) + 0.6 + max(W2604_LEFT, W2604_RIGHT)
+# first ATM column also clears the GND jog (GND_X_MID) with the 3588's outer pads
+ATM_COL0 = max(MAXI_TERM_R, MAXI_TERM_R_BOT) + 0.6 + max(W2604_LEFT, W2604_RIGHT,
+                                                        K3588_PAD_Y + K3588_PAD[1] / 2 + 0.3)
 ATM_TERM_L = ATM_COL0 - W2604_LEFT
 ATM_COL_X = [ATM_COL0 + i * W2604_PITCH for i in range(10)]
 ATM_TERM_R = ATM_COL_X[-1] + W2604_RIGHT

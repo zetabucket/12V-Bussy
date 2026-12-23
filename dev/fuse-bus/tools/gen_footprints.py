@@ -1,9 +1,9 @@
 """Build the project footprint library dev/kicad/FuseBus.pretty.
 
 WAGO footprints are drawn from the WAGO dimension drawings (see dev/README.md).
-Keystone, LED, resistor and mounting-hole footprints are copied from the stock
-KiCad libraries so the project is self-contained; the MAXI holder gets a
-courtyard that covers the fuse body, not just the clips.
+The SMT Keystone fuse holders (3582 MAXI, 3588 mini) are drawn from the
+Keystone catalog mounting details. LED, resistor and mounting-hole footprints
+are copied from the stock KiCad libraries so the project is self-contained.
 """
 import os
 import shutil
@@ -126,36 +126,74 @@ def wago_2604(poles=10):
     return fp
 
 
-def keystone_3555_2():
-    fp = pcbnew.FootprintLoad(os.path.join(STOCK, "Fuse.pretty"), "Fuseholder_Keystone_3555-2")
-    fp.SetFPID(pcbnew.LIB_ID("FuseBus", "Keystone_3555-2_MAXI"))
-    fp.SetDescription("Keystone 3555-2 MAXI blade fuse holder (UL 50 A). Courtyard covers "
-                      "the 8.5 mm MAXI fuse body. Pad 1 = line, pad 2 = load.")
-    for item in list(fp.GraphicalItems()):
-        if item.GetLayer() in (pcbnew.F_CrtYd,):
-            fp.Remove(item)
-        elif item.GetLayer() == pcbnew.F_SilkS:
-            # drop the end caps so facing top/bottom rows can sit 0.5 mm apart
-            s, e = item.GetStart0(), item.GetEnd0()
-            if s.x == e.x:
-                fp.Remove(item)
-    hw = L.K3555_FUSE_W / 2
-    x0, x1 = -L.K3555_END, L.K3555_HOLES[3] + L.K3555_END
-    rect(fp, pcbnew.F_CrtYd, x0 - 0.25, -hw - 0.2, x1 + 0.25, hw + 0.2, 0.05)
-    # MAXI fuse body (29.2 mm wide) centred on the holder
-    c = L.K3555_HOLES[3] / 2
-    rect(fp, pcbnew.F_Fab, c - 14.6, -hw + 0.15, c + 14.6, hw - 0.15, 0.1)
-    for p in fp.Pads():
-        p.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+def smd_pad(fp, num, x, y, w, h):
+    p = pcbnew.PAD(fp)
+    p.SetNumber(str(num))
+    p.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
+    p.SetShape(pcbnew.PAD_SHAPE_ROUNDRECT)
+    p.SetRoundRectRadiusRatio(0.08)
+    p.SetSize(V(w, h))
+    p.SetLayerSet(pcbnew.PAD.SMDMask())
+    p.SetPos0(V(x, y))
+    p.SetPosition(V(x, y))
+    p.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+    fp.Add(p)
+
+
+def smt_holder(name, descr, ref_y):
+    fp = pcbnew.FOOTPRINT(None)
+    fp.SetFPID(pcbnew.LIB_ID("FuseBus", name))
+    fp.SetDescription(descr)
+    fp.SetAttributes(pcbnew.FP_SMD)
+    fp.SetReference("F**")
+    fp.Reference().SetPos0(V(0, ref_y))
+    fp.Reference().SetLayer(pcbnew.F_Fab)
+    fp.Value().SetPos0(V(0, ref_y + 1.2))
+    fp.Value().SetLayer(pcbnew.F_Fab)
     return fp
 
 
-def keystone_3568():
-    fp = pcbnew.FootprintLoad(os.path.join(STOCK, "Fuse.pretty"), "Fuseholder_Blade_Mini_Keystone_3568")
-    fp.SetFPID(pcbnew.LIB_ID("FuseBus", "Keystone_3568_ATM"))
-    fp.SetDescription("Keystone 3568 mini (ATM) blade fuse holder. Pad 1 = line, pad 2 = load.")
-    for p in fp.Pads():
-        p.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+def keystone_3582():
+    """SMT MAXI holder. Origin = holder centre, blade axis = x. Pad 1 (line) at -x."""
+    fp = smt_holder("Keystone_3582_MAXI_SMT",
+                    "Keystone 3582 SMT MAXI blade fuse holder (UL 40 A), catalog K75 p46. "
+                    "Pads 12.2 x 6.4 per Keystone mounting detail. Pad 1 = line, pad 2 = load. "
+                    "Current reaches the inner layers through the via fields placed by gen_pcb.py.", 0)
+    for num, sx in ((1, -1), (2, 1)):
+        smd_pad(fp, num, sx * L.K3582_PAD_X, 0, L.K3582_PAD_L, L.K3582_PAD_W)
+    bl, bw = L.K3582_BODY_L / 2, L.K3582_BODY_W / 2
+    rect(fp, pcbnew.F_Fab, -bl, -bw, bl, bw, 0.1)
+    hw = L.K3555_FUSE_W / 2               # MAXI fuse body above the housing
+    rect(fp, pcbnew.F_Fab, -14.6, -hw + 0.15, 14.6, hw - 0.15, 0.1)
+    # silk: housing sides only, between the pads
+    for y in (-bw - 0.15, bw + 0.15):
+        s = pcbnew.FP_SHAPE(fp, pcbnew.SHAPE_T_SEGMENT)
+        x = L.K3582_PAD_X - L.K3582_PAD_L / 2 - 0.4
+        s.SetStart0(V(-x, y))
+        s.SetEnd0(V(x, y))
+        s.SetLayer(pcbnew.F_SilkS)
+        s.SetWidth(mm(0.12))
+        fp.Add(s)
+    sp = L.K3582_SPAN / 2
+    rect(fp, pcbnew.F_CrtYd, -sp, -hw - 0.2, sp, hw + 0.2, 0.05)
+    return fp
+
+
+def keystone_3588():
+    """SMT mini (ATM) holder. Origin = holder centre, blade axis = x. Pad 1 (line) at -x."""
+    fp = smt_holder("Keystone_3588_ATM_SMT",
+                    "Keystone 3588 SMT vertical-entry mini (ATM) blade fuse holder (UL 20 A), "
+                    "catalog K75 p49. Two gull-wing pads per blade. Pad 1 = line, pad 2 = load.", 0)
+    ax = L.K3588_AX / 2
+    for num, sx in ((1, -1), (2, 1)):
+        for sy in (-1, 1):
+            smd_pad(fp, num, sx * ax, sy * L.K3588_PAD_Y, *L.K3588_PAD)
+    bl, bw = L.K3588_BODY[0] / 2, L.K3588_BODY[1] / 2
+    rect(fp, pcbnew.F_Fab, -bl, -bw, bl, bw, 0.1)
+    rect(fp, pcbnew.F_Fab, -5.45, -1.9, 5.45, 1.9, 0.1)        # mini fuse body
+    # no silk: outer/inner rows sit 0.4 mm apart, the Fab outline shows the body
+    py = L.K3588_PAD_Y + L.K3588_PAD[1] / 2
+    rect(fp, pcbnew.F_CrtYd, -bl - 0.15, -py - 0.15, bl + 0.15, py + 0.15, 0.05)
     return fp
 
 
@@ -177,8 +215,8 @@ MODELS = {
     "WAGO_2616-1354": ["WAGO_2616-1354.step"],
     "WAGO_2616-1102_020-000": ["WAGO_2616-1102_020-000.step"],
     "WAGO_2604-1110": ["WAGO_2604-1110.step"],
-    "Keystone_3555-2_MAXI": ["Keystone_3555-2_MAXI.step"],
-    "Keystone_3568_ATM": ["Keystone_3568_ATM.step", "ATM_mini_fuse.step"],
+    "Keystone_3582_MAXI_SMT": ["Keystone_3582_MAXI.step"],
+    "Keystone_3588_ATM_SMT": ["Keystone_3588_ATM.step"],
     "LED_0603_1608Metric": ["LED_0603_1608Metric.step"],
     "R_0402_1005Metric": ["R_0402_1005Metric.step"],
 }
@@ -202,8 +240,8 @@ def main():
         wago_2616_1354(4),
         wago_2616_1102_020(),
         wago_2604(10),
-        keystone_3555_2(),
-        keystone_3568(),
+        keystone_3582(),
+        keystone_3588(),
         stock("LED_SMD.pretty", "LED_0603_1608Metric"),
         stock("Resistor_SMD.pretty", "R_0402_1005Metric"),
         mh_pad(),

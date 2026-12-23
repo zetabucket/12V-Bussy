@@ -58,15 +58,15 @@ def components():
                           symbol=f"Connector_Generic:{sym}", pins=pins, mpn=f"WAGO {pn}"))
     for n, (ch, kind, half, idx, tref, pole) in enumerate(CHANNELS, start=1):
         if kind == "MAXI":
-            comps.append(dict(ref=f"F{n}", value=f"{ch} MAXI <=50A",
-                              footprint="FuseBus:Keystone_3555-2_MAXI",
+            comps.append(dict(ref=f"F{n}", value=f"{ch} MAXI <=40A",
+                              footprint="FuseBus:Keystone_3582_MAXI_SMT",
                               symbol="Device:Fuse", pins={"1": BUS, "2": out_net(ch)},
-                              mpn="Keystone 3555-2"))
+                              mpn="Keystone 3582"))
         else:
             comps.append(dict(ref=f"F{n}", value=f"{ch} ATM <=20A",
-                              footprint="FuseBus:Keystone_3568_ATM",
+                              footprint="FuseBus:Keystone_3588_ATM_SMT",
                               symbol="Device:Fuse", pins={"1": BUS, "2": out_net(ch)},
-                              mpn="Keystone 3568"))
+                              mpn="Keystone 3588"))
         comps.append(dict(ref=f"R{n}", value=R_VALUE, footprint="FuseBus:R_0402_1005Metric",
                           symbol="Device:R", pins={"1": out_net(ch), "2": led_net(ch)},
                           mpn="5.6k 1% 0402 AEC-Q200"))
@@ -86,8 +86,8 @@ def components():
 # LCSC / JLCPCB part numbers (blank = not stocked at LCSC; use JLC Global
 # Sourcing or hand-solder). Checked on lcsc.com 2026-12-23.
 LCSC = {
-    "Keystone 3555-2": "C3203939",
-    "Keystone 3568": "C5249699",
+    "Keystone 3582": "",                    # not stocked at LCSC (new part): JLC global sourcing or hand-solder
+    "Keystone 3588": "C3206309",
     "5.6k 1% 0402 AEC-Q200": "C25908",      # UNI-ROYAL 0402WGF5601TCE, JLC basic part
     "Kingbright APTD1608LZGCK": "C72043",   # substituted: Everlight 19-217/GHC-YR1S2/3T green 0603, JLC basic
     "WAGO 2616-1102/020-000": "",

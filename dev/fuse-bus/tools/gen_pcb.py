@@ -24,6 +24,7 @@ CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
 ZONE_CLR = 0.35
 GND_W = 0.5
 SIG_W = 0.25
+VIA_D, VIA_DRILL = 0.65, 0.35     # stitching vias for the SMT fuse holder pads
 
 
 def V(x, y):
@@ -102,6 +103,20 @@ class Builder:
             t.SetLayer(layer)
             t.SetNet(self.net(net))
             self.b.Add(t)
+
+    def via(self, x, y, net, dia=VIA_D, drill=VIA_DRILL):
+        v = pcbnew.PCB_VIA(self.b)
+        v.SetPosition(V(x, y))
+        v.SetWidth(mm(dia))
+        v.SetDrill(mm(drill))
+        v.SetNet(self.net(net))
+        self.b.Add(v)
+
+    def via_field(self, cx, cy, nx, ny, pitch, net):
+        """nx x ny via grid centred on (cx, cy): carries SMT pad current to In1/In2/B.Cu."""
+        for i in range(nx):
+            for j in range(ny):
+                self.via(cx + (i - (nx - 1) / 2) * pitch, cy + (j - (ny - 1) / 2) * pitch, net)
 
     def zone(self, pts, net, layers=CU, priority=1, name=""):
         z = pcbnew.ZONE(self.b)
@@ -200,27 +215,36 @@ def build():
         if kind == "MAXI":
             hx = L.MAXI_X[idx]
             px = L.MAXI_POLE_X[idx]
-            if top:
-                B.place(f, hx, L.MAXI_H[3], 90)
-            else:
-                B.place(f, hx, my(L.MAXI_H[3]), 270)
+            mc = L.MAXI_C if top else my(L.MAXI_C)
+            B.place(f, hx, mc, 90 if top else 270)
+            # 4 x 5 via fields beside each pad's inner end, under the housing
+            sgn = 1 if top else -1                     # direction towards the board centre
+            vin = L.K3582_PAD_X - L.K3582_PAD_L / 2 - 0.45 - 1.8   # field centre off holder centre
+            B.via_field(hx, mc - sgn * vin, 5, 4, 1.2, N.out_net(ch))
+            B.via_field(hx, mc + sgn * vin, 5, 4, 1.2, N.BUS)
             led_y, gnd_y = L.MAXI_LED_Y, L.MAXI_GND_Y
             frac = (led_y - 19.6) / (L.MAXI_HOLDER_TOP - 19.6)
             xc = px + frac * (hx - px)
             # output zone
             pl, pr = px - 7.0, min(px + 7.0, L.GND_X_MID - 0.6)
-            hl, hr = hx - 5.5, hx + 5.5
-            zp = [(pl, 0.5), (pr, 0.5), (pr, 19.6), (hr, L.MAXI_HOLDER_TOP), (hr, 40.0),
-                  (hl, 40.0), (hl, L.MAXI_HOLDER_TOP), (pl, 19.6)]
+            hl, hr = hx - 5.6, hx + 5.6
+            zb = L.MAXI_C - 0.6
+            zp = [(pl, 0.5), (pr, 0.5), (pr, 19.6), (hr, L.MAXI_HOLDER_TOP), (hr, zb),
+                  (hl, zb), (hl, L.MAXI_HOLDER_TOP), (pl, 19.6)]
         else:
             c = L.ATM_COL_X[idx]
             outer = idx % 2 == 0
             bus_y = L.OUTER_BUS_Y if outer else L.INNER_BUS_Y
             out_y = L.OUTER_OUT_Y if outer else L.INNER_OUT_Y
+            hc = (bus_y + out_y) / 2
             if top:
-                B.place(f, c - L.K3568_PAIR / 2, bus_y, 90)
+                B.place(f, c, hc, 90)
+                B.via_field(c, out_y, 3, 3, 1.0, N.out_net(ch))
+                B.via_field(c, bus_y, 3, 3, 1.0, N.BUS)
             else:
-                B.place(f, c + L.K3568_PAIR / 2, my(bus_y), 270)
+                B.place(f, c, my(hc), 270)
+                B.via_field(c, my(out_y), 3, 3, 1.0, N.out_net(ch))
+                B.via_field(c, my(bus_y), 3, 3, 1.0, N.BUS)
             led_y, gnd_y = L.ATM_LED_Y, L.ATM_GND_Y
             xc = c
             t0 = L.OUTER_TOP
@@ -259,7 +283,8 @@ def build():
     # ------------------------------------------------------------- +12V bus
     xa = L.MAXI_TERM_R + 0.1          # MAXI / ATM seam
     xr = L.ATM_COL_X[-1] + 3.6
-    B.zone([(0.5, 40.5), (xa, 40.5), (xa, my(40.5)), (0.5, my(40.5))], N.BUS, priority=1, name="BUS_MAXI")
+    yb = L.MAXI_C + 0.6
+    B.zone([(0.5, yb), (xa, yb), (xa, my(yb)), (0.5, my(yb))], N.BUS, priority=1, name="BUS_MAXI")
     B.zone([(xa - 1.0, 42.0), (xr, 42.0), (xr, my(42.0)), (xa - 1.0, my(42.0))], N.BUS, priority=1, name="BUS_ATM")
     B.zone([(0.5, 24.0), (19.5, 24.0), (19.5, my(24.0)), (0.5, my(24.0))], N.BUS, priority=1, name="BUS_IN")
     for idx in range(0, 10, 2):       # fingers to the outer ATM holders
@@ -276,11 +301,11 @@ def build():
     B.silk(L.GND_X_LEFT + 4.5, L.HOLE_INSET + 3.2, "GND", size=0.8)
     cx, cy = (L.ATM_COL_X[0] + L.ATM_COL_X[-1]) / 2, L.Y_C
     for txt, dy, sz in (("FUSE-BUS  28CH 12V DISTRIBUTION", -6, 2.0),
-                        ("8x MAXI (<=50A)  20x ATM (<=20A)", -2.5, 1.5),
+                        ("8x MAXI (<=40A)  20x ATM (<=20A)", -2.5, 1.5),
                         ("INPUT 150A CONT. MAX  |  4L 2oz", 0.5, 1.5),
                         ("LED ON = FUSE PRESENT & OUTPUT LIVE", 3.5, 1.5),
                         ("H1-H4 PLATED = GND (CHASSIS)   H5 = NYLON ONLY", 6.5, 1.2),
-                        ("github.com/zetabucket/Fuse-Bus  rev A", 9.5, 1.2)):
+                        ("github.com/zetabucket/Fuse-Bus  rev B", 9.5, 1.2)):
         B.silk(cx, cy + dy, txt, size=sz, layer=pcbnew.B_SilkS, mirror=True)
     return B
 

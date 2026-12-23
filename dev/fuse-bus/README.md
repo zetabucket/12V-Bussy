@@ -1,4 +1,4 @@
-# Fuse-Bus rev A: 28-channel 12 V fuse distribution PCBA
+# Fuse-Bus rev B: 28-channel 12 V fuse distribution PCBA
 
 8 MAXI + 20 ATM fused outputs on one board, WAGO lever terminals on every
 connection, and a "fuse present" LED on every output.
@@ -7,10 +7,10 @@ connection, and a "fuse present" LED on every output.
 
 | | |
 |---|---|
-| Board | 135.5 × 119.3 mm, 4 layers, **2 oz (70 µm) copper on every layer**, 1.6 mm FR4, ENIG |
+| Board | 137.0 × 136.5 mm, 4 layers, **2 oz (70 µm) copper on every layer**, 1.6 mm FR4, ENIG |
 | Input | J1, WAGO 2616-1102/020-000, 2 poles, up to 25 mm² (AWG 4) each, left edge |
-| MAXI outputs | 8 × Keystone 3555-2 holders → J2 (top-left) and J3 (bottom-left), WAGO 2616-1354, 4 poles each |
-| ATM outputs | 20 × Keystone 3568 holders → J4 (top-right) and J5 (bottom-right), WAGO 2604-1110, 10 poles each |
+| MAXI outputs | 8 × Keystone 3582 SMT holders → J2 (top-left) and J3 (bottom-left), WAGO 2616-1354, 4 poles each |
+| ATM outputs | 20 × Keystone 3588 SMT holders → J4 (top-right) and J5 (bottom-right), WAGO 2604-1110, 10 poles each |
 | Indicators | 28 × (5.6 kΩ 0402 + green 0603 LED) from each output to GND |
 | Mounting | 4 × M4 plated corner holes (GND) + 1 × M4 non-plated centre hole (nylon only) |
 
@@ -32,11 +32,12 @@ connection, and a "fuse present" LED on every output.
    of height. If you want the blocks fully supported, set `EDGE_PAD` in
    `tools/layout.py` to `W2616_ENTRY` and regenerate.
 2. **The ATM holders are staggered in two rows** so their 5 mm column pitch
-   matches the 2604 terminal pitch exactly. The 6.9 mm wide holder can't sit at
-   5 mm pitch in a single row. The ATM half uses height the MAXI half needs anyway,
+   matches the 2604 terminal pitch exactly. The 3588 is 8.8 mm wide over its
+   pads, so it can't sit at 5 mm pitch in a single row. The ATM half uses height the MAXI half needs anyway,
    so the stagger costs no board area.
-3. **The MAXI holders are on a 12 mm pitch.** That leaves 3.2 mm between 8.8 mm
-   fuse bodies, enough for a fuse puller. The terminal is centred over them, so
+3. **The MAXI holders are on a 12.4 mm pitch**, Keystone's 6.0 mm minimum
+   pad-to-pad spacing for the 3582. That leaves 3.6 mm between 8.8 mm fuse
+   bodies, enough for a fuse puller. The terminal is centred over them, so
    the outputs fan out by ±4.5 mm at most.
 4. **The LEDs sit in a 2.7 mm band** just inside each terminal block, one per
    column, labelled M1…M8 and A1…A20. They stay visible when every fuse is fitted.
@@ -50,8 +51,8 @@ connection, and a "fuse present" LED on every output.
 |---|---|---|
 | Input (J1, both poles) | **150 A continuous** | WAGO 2616: 76 A/pole (16 mm²) to 100 A/pole (25 mm²) at ≤ 50 °C ambient, derating to ~60 A/pole at 70 °C. The bus (≥ 30 mm × 4 layers × 70 µm ≈ 8.4 mm²) gives about 190 A at a 20 °C rise by IPC-2221. |
 | Bus at the MAXI/ATM seam (around H5) | ~100 A into the ATM group | Narrowest bus cross-section (outer layers keep a 4.5 mm screw-head clearance) |
-| MAXI channel | **50 A fuse max, 40 A continuous** | Keystone 3555 clip is UL 50 A. Copper and terminal are good past that. |
-| ATM channel | **20 A continuous (25 A fuse max)** | 2604 10-pole block derates to about 25 A at 65 °C. The 2.5 mm trace × 4 layers between staggered holders is about 30 A at a 20 °C rise. |
+| MAXI channel | **40 A fuse max, 32 A continuous** | Keystone 3582 SMT holder is UL 40 A (the through-hole 3555-2 was 50 A). Each pad feeds the inner layers through a 5 × 4 field of 0.35 mm vias. |
+| ATM channel | **20 A fuse max, 16 A continuous** | Keystone 3588 SMT holder is UL 20 A. Each blade feeds the inner layers through a 3 × 3 via field. 2604 10-pole block derates to about 25 A at 65 °C. The 2.5 mm trace × 4 layers between staggered holders is about 30 A at a 20 °C rise. |
 | ATM group total per side | Keep ≤ 100 A | Bus fingers and the ATM bus strip |
 
 **Protect the feed upstream.** This board has no main fuse. The 12 V battery,
@@ -91,7 +92,7 @@ missing fuse, a blown fuse, or a dead bus.
 dev/fuse-bus/
   kicad/            KiCad project (made with KiCad 7, opens in 9/10 and upgrades on save)
     fuse_bus.kicad_pro / .kicad_sch / .kicad_pcb
-    FuseBus.pretty/ project footprint library (WAGO drawn from datasheets, Keystone from KiCad stock)
+    FuseBus.pretty/ project footprint library (WAGO and Keystone drawn from datasheets)
     fp-lib-table
     drc_report.txt  0 violations, 0 unconnected
   fab/              Gerbers + Excellon drill (zip), BOM, top pick-and-place
@@ -113,31 +114,34 @@ python3 gen_footprints.py && python3 gen_pcb.py && python3 gen_sch.py && python3
   current-capacity curves: wago.com product pages. 2616 pins: Ø1.7 mm, 3 per pole
   per row at 2.5 mm, rows 15 mm apart, 10.2 mm from the entry face, 2.6 mm from
   the back. 2604 pins: Ø1.3 mm, rows 8.2 mm apart, 5.2 mm from the entry face.
-* Keystone 3555-2: catalog M65 p.40. Holes Ø3.9 mm at 0 / 8.4 / 21.1 / 29.5 mm,
-  base 35.8 × 5.9 mm, UL 50 A.
-* Keystone 3568: KiCad stock footprint `Fuseholder_Blade_Mini_Keystone_3568`.
-  **Check against the Keystone drawing before ordering.** I couldn't open that
-  datasheet from here, so its current rating is unconfirmed too.
+* Keystone 3582 (SMT MAXI, "low insertion SMT"): catalog K75 p.46. Housing
+  33.7 × 6.4 × 14.1 mm; pads 12.2 × 6.4 mm min, 44.5 mm overall; 6.0 mm min
+  spacing between holders; UL 40 A.
+* Keystone 3588 (SMT vertical-entry mini): catalog K75 p.49. Body 16.0 mm long,
+  8.3 mm tall; two 1.6 × 2.8 mm pads per blade, blades 9.9 mm apart, pads
+  8.8 mm overall across; UL 20 A.
 
 ## Open items before fab
 
-- [ ] Check the 3568 footprint and current rating against the Keystone datasheet.
+- [ ] Check the 3582 / 3588 pad patterns against Keystone's own drawings (the catalog
+      page is small; the dimensions were read from it). Order one of each first.
+- [ ] SMT holders rely on solder joints for retention. For a vehicle, consider a
+      dab of staking adhesive at each housing, and check the 3582's 40 A rating
+      covers the MAXI loads.
 - [ ] Check the WAGO footprints against WAGO's own CAD (download from wago.com).
       Pay attention to the "W pinning" pole order on J1. Both poles are +12 V, so
       a swap there is harmless.
 - [ ] Confirm the terminal overhang is acceptable for your mounting/enclosure.
-- [ ] 3D check: KiCad has no models for these parts. Load the WAGO and Keystone
-      STEP files to check lever swing and fuse-puller access.
 
 ## 3D models
 
 `kicad/FuseBus.3dshapes/` holds a STEP model for every placed part, referenced from the footprints as
 `${KIPRJMOD}/FuseBus.3dshapes/...`, so they load wherever the project folder is cloned.
 
-* LED 0603, R 0402 and Keystone 3568 holder: stock KiCad library models.
-* WAGO 2616-1354, 2616-1102/020-000, 2604-1110, Keystone 3555-2 with a seated MAXI fuse, and a seated
-  mini fuse: envelope models from `tools/gen_3d.py` (cadquery). Outer size, lever, wire entries and
+* LED 0603 and R 0402: stock KiCad library models.
+* WAGO 2616-1354, 2616-1102/020-000, 2604-1110, Keystone 3582 with a seated MAXI fuse, and Keystone 3588
+  with a seated mini fuse: envelope models from `tools/gen_3d.py` (cadquery). Outer size, lever, wire entries and
   fuse height match the datasheets; internal detail is simplified. Good for enclosure clearance, not photo renders.
-* Tallest part: MAXI fuse top at about 36 mm above the board. WAGO 2616 body is 33.2 mm.
+* Tallest part: MAXI fuse top at about 36 mm above the board (estimate). WAGO 2616 body is 33.2 mm.
 
 ![3D view](docs/fuse_bus_3d.png)
