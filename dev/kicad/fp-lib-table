@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "FuseBus")(type "KiCad")(uri "${KIPRJMOD}/FuseBus.pretty")(options "")(descr "Fuse-Bus project footprints"))
+)

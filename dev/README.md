@@ -1,0 +1,130 @@
+# Fuse-Bus rev A: 28-channel 12 V fuse distribution PCBA
+
+8 MAXI + 20 ATM fused outputs on one board, WAGO lever terminals on every
+connection, and a "fuse present" LED on every output.
+
+![top copper and assembly](docs/pcb_top.png)
+
+| | |
+|---|---|
+| Board | 135.5 × 119.3 mm, 4 layers, **2 oz (70 µm) copper on every layer**, 1.6 mm FR4, ENIG |
+| Input | J1, WAGO 2616-1102/020-000, 2 poles, up to 25 mm² (AWG 4) each, left edge |
+| MAXI outputs | 8 × Keystone 3555-2 holders → J2 (top-left) and J3 (bottom-left), WAGO 2616-1354, 4 poles each |
+| ATM outputs | 20 × Keystone 3568 holders → J4 (top-right) and J5 (bottom-right), WAGO 2604-1110, 10 poles each |
+| Indicators | 28 × (5.6 kΩ 0402 + green 0603 LED) from each output to GND |
+| Mounting | 4 × M4 plated corner holes (GND) + 1 × M4 non-plated centre hole (nylon only) |
+
+## Layout rules followed
+
+* Input on the left edge, MAXI 4 top-left + 4 bottom-left, ATM 10 top-right + 10 bottom-right.
+* Every fuse straddles a central +12 V bus strip that runs the full width on all
+  four layers. Top-row fuses have their line clip at the bottom, bottom-row fuses
+  at the top, so the bus is one solid pour.
+* Each output is its own pour on all four layers, straight from the holder's load
+  clip to its terminal pole.
+
+### Compactness choices (please review)
+
+1. **Terminals overhang the board edge.** The pin rows of every WAGO block sit
+   3.0 mm from the board edge (1.7 mm copper-to-edge). The 2616 blocks overhang
+   by 7.2 mm and the 2604 blocks by 2.2 mm. About 20 of the 2616's 27.8 mm depth
+   still sits on the board, with 6 pins per pole soldered. This saves about 14 mm
+   of height. If you want the blocks fully supported, set `EDGE_PAD` in
+   `tools/layout.py` to `W2616_ENTRY` and regenerate.
+2. **The ATM holders are staggered in two rows** so their 5 mm column pitch
+   matches the 2604 terminal pitch exactly. The 6.9 mm wide holder can't sit at
+   5 mm pitch in a single row. The ATM half uses height the MAXI half needs anyway,
+   so the stagger costs no board area.
+3. **The MAXI holders are on a 12 mm pitch.** That leaves 3.2 mm between 8.8 mm
+   fuse bodies, enough for a fuse puller. The terminal is centred over them, so
+   the outputs fan out by ±4.5 mm at most.
+4. **The LEDs sit in a 2.7 mm band** just inside each terminal block, one per
+   column, labelled M1…M8 and A1…A20. They stay visible when every fuse is fitted.
+5. **The centre hole H5** sits in the gap between the MAXI and ATM groups,
+   on the bus centre line. It is about 4.5 mm right of true centre because the
+   MAXI fuse bodies occupy the true centre.
+
+## Ratings and limits
+
+| Path | Limit | Set by |
+|---|---|---|
+| Input (J1, both poles) | **150 A continuous** | WAGO 2616: 76 A/pole (16 mm²) to 100 A/pole (25 mm²) at ≤ 50 °C ambient, derating to ~60 A/pole at 70 °C. The bus (≥ 30 mm × 4 layers × 70 µm ≈ 8.4 mm²) gives about 190 A at a 20 °C rise by IPC-2221. |
+| Bus at the MAXI/ATM seam (around H5) | ~100 A into the ATM group | Narrowest bus cross-section (outer layers keep a 4.5 mm screw-head clearance) |
+| MAXI channel | **50 A fuse max, 40 A continuous** | Keystone 3555 clip is UL 50 A. Copper and terminal are good past that. |
+| ATM channel | **20 A continuous (25 A fuse max)** | 2604 10-pole block derates to about 25 A at 65 °C. The 2.5 mm trace × 4 layers between staggered holders is about 30 A at a 20 °C rise. |
+| ATM group total per side | Keep ≤ 100 A | Bus fingers and the ATM bus strip |
+
+**Protect the feed upstream.** This board has no main fuse. The 12 V battery,
+the DC-DC output and the feed cable need their own fuse (for example ANL or
+MEGA, ≤ 150 A) at the source, sized for the feed cable.
+
+## LED indicator (fuse presence)
+
+`output → 5.6 kΩ → LED → GND`, ≈ 2 mA at 14.4 V, 25 mW in the 0402 resistor.
+The LED is lit only when the fuse is present and intact. It stays dark for a
+missing fuse, a blown fuse, or a dead bus.
+
+* **The LEDs' GND comes only through plated corner holes H1–H4.** Bolt at least
+  one corner to chassis ground with metal hardware, or put a ring terminal from a
+  GND wire under a corner screw. On nylon standoffs the LEDs never light. All
+  four holes are tied together on the board.
+* **Reverse polarity:** with the input reversed, each LED sees about −12 V,
+  which is more than the usual 5 V reverse rating. The current is limited to
+  microamps, so most LEDs survive, but it isn't guaranteed. If the upstream
+  reverse-polarity protection doesn't cover this board (see
+  `safety/reverse_polarity_zombieverter_dingopdm.md` in the project), a 1N4148WS
+  in series with each LED fixes it.
+
+## Safety notes
+
+* This is the LV 12 V system, not HV, but a 12 V battery can deliver kA into a
+  short. Keep H5 nylon: its screw sits in the +12 V bus pour.
+* If any output feeds safety loads (contactor coils, HVIL / watchdog relay, BMS,
+  VCU), decide on purpose which fuse those share, and keep them on dedicated
+  channels so a blown accessory fuse can't take them out. A fuse board fails
+  "open" by design. Make sure open is the safe state for every load on it
+  (contactors drop, inverter disabled).
+
+## Files
+
+```
+dev/
+  kicad/            KiCad project (made with KiCad 7, opens in 9/10 and upgrades on save)
+    fuse_bus.kicad_pro / .kicad_sch / .kicad_pcb
+    FuseBus.pretty/ project footprint library (WAGO drawn from datasheets, Keystone from KiCad stock)
+    fp-lib-table
+    drc_report.txt  0 violations, 0 unconnected
+  fab/              Gerbers + Excellon drill (zip), BOM, top pick-and-place
+  docs/             PNG previews of each copper layer, schematic PDF/PNG, assembly PDF
+  tools/            Python generators; layout.py is the single source of truth
+```
+
+Regenerate everything after editing `tools/layout.py`:
+
+```
+cd dev/tools
+python3 gen_footprints.py && python3 gen_pcb.py && python3 gen_sch.py && python3 gen_outputs.py
+```
+(Needs KiCad's `pcbnew` Python module and `kicad-cli` on the path.)
+
+## Datasheet sources
+
+* WAGO 2616-1354, 2616-1102/020-000 and 2604-1110 dimension drawings and
+  current-capacity curves: wago.com product pages. 2616 pins: Ø1.7 mm, 3 per pole
+  per row at 2.5 mm, rows 15 mm apart, 10.2 mm from the entry face, 2.6 mm from
+  the back. 2604 pins: Ø1.3 mm, rows 8.2 mm apart, 5.2 mm from the entry face.
+* Keystone 3555-2: catalog M65 p.40. Holes Ø3.9 mm at 0 / 8.4 / 21.1 / 29.5 mm,
+  base 35.8 × 5.9 mm, UL 50 A.
+* Keystone 3568: KiCad stock footprint `Fuseholder_Blade_Mini_Keystone_3568`.
+  **Check against the Keystone drawing before ordering.** I couldn't open that
+  datasheet from here, so its current rating is unconfirmed too.
+
+## Open items before fab
+
+- [ ] Check the 3568 footprint and current rating against the Keystone datasheet.
+- [ ] Check the WAGO footprints against WAGO's own CAD (download from wago.com).
+      Pay attention to the "W pinning" pole order on J1. Both poles are +12 V, so
+      a swap there is harmless.
+- [ ] Confirm the terminal overhang is acceptable for your mounting/enclosure.
+- [ ] 3D check: KiCad has no models for these parts. Load the WAGO and Keystone
+      STEP files to check lever swing and fuse-puller access.

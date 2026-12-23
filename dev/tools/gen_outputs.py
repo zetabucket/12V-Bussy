@@ -1,0 +1,94 @@
+"""Fab outputs: Gerbers + drill, BOM, pick-and-place, PDF/PNG previews.
+
+Usage: python3 gen_outputs.py   (after gen_pcb.py and gen_sch.py)
+"""
+import csv
+import os
+import shutil
+import subprocess
+import sys
+from collections import OrderedDict
+
+sys.path.insert(0, os.path.dirname(__file__))
+import netlist as N  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DEV = os.path.normpath(os.path.join(HERE, ".."))
+PCB = os.path.join(DEV, "kicad", "fuse_bus.kicad_pcb")
+SCH = os.path.join(DEV, "kicad", "fuse_bus.kicad_sch")
+FAB = os.path.join(DEV, "fab")
+DOCS = os.path.join(DEV, "docs")
+
+
+def run(*args):
+    r = subprocess.run(args, capture_output=True, text=True)
+    if r.returncode:
+        print(r.stdout, r.stderr)
+        raise SystemExit(r.returncode)
+
+
+def bom():
+    groups = OrderedDict()
+    for c in N.components():
+        key = (c["mpn"], c["footprint"].split(":")[1])
+        groups.setdefault(key, []).append(c)
+    path = os.path.join(FAB, "fuse_bus_BOM.csv")
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["Qty", "References", "MPN / description", "Footprint", "Notes"])
+        notes = {
+            "WAGO 2616-1102/020-000": "12 V input, 2 poles, up to 25 mm2 / AWG 4",
+            "WAGO 2616-1354": "MAXI outputs, 4 poles, up to 25 mm2",
+            "WAGO 2604-1110": "ATM outputs, 10 poles, up to 4 mm2 / AWG 12",
+            "Keystone 3555-2": "UL 50 A: limits MAXI fuse to 50 A",
+            "Keystone 3568": "Mini/ATM blade holder",
+            "Kingbright APTD1608LZGCK": "Any 0603 green LED bright at 2 mA works",
+            "5.6k 1% 0402 AEC-Q200": "~2 mA LED current at 14.4 V",
+            "-": "M4 hardware; H5 nylon",
+        }
+        for (mpn, fp), cs in groups.items():
+            refs = sorted((c["ref"] for c in cs), key=lambda r: (r[0], int(r[1:])))
+            w.writerow([len(cs), " ".join(refs), mpn, fp, notes.get(mpn, "")])
+    print("bom ->", path)
+
+
+def main():
+    if os.path.isdir(FAB):
+        shutil.rmtree(FAB)
+    os.makedirs(os.path.join(FAB, "gerbers"))
+    os.makedirs(DOCS, exist_ok=True)
+    g = os.path.join(FAB, "gerbers")
+    layers = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
+    run("kicad-cli", "pcb", "export", "gerbers", "--layers", layers, "--subtract-soldermask",
+        "--use-drill-file-origin", "-o", g + "/", PCB)
+    run("kicad-cli", "pcb", "export", "drill", "--format", "excellon", "--excellon-separate-th",
+        "--generate-map", "--map-format", "pdf", "-o", g + "/", PCB)
+    shutil.make_archive(os.path.join(FAB, "fuse_bus_gerbers"), "zip", g)
+    run("kicad-cli", "pcb", "export", "pos", "--side", "front", "--format", "csv", "--units", "mm",
+        "--smd-only", "-o", os.path.join(FAB, "fuse_bus_pos_top.csv"), PCB)
+    bom()
+
+    # previews
+    views = {
+        "top": "F.Cu,F.Silkscreen,F.Fab,Edge.Cuts",
+        "inner1": "In1.Cu,Edge.Cuts",
+        "inner2": "In2.Cu,Edge.Cuts",
+        "bottom": "B.Cu,B.Silkscreen,Edge.Cuts",
+    }
+    for name, ls in views.items():
+        svg = os.path.join("/tmp", f"fb_{name}.svg")
+        extra = ["--mirror"] if name == "bottom" else []
+        run("kicad-cli", "pcb", "export", "svg", "--layers", ls, "--exclude-drawing-sheet",
+            "--page-size-mode", "2", *extra, "-o", svg, PCB)
+        run("rsvg-convert", "-w", "1800", "-b", "white", svg, "-o", os.path.join(DOCS, f"pcb_{name}.png"))
+    run("kicad-cli", "sch", "export", "pdf", "-o", os.path.join(DOCS, "fuse_bus_schematic.pdf"), SCH)
+    run("kicad-cli", "sch", "export", "svg", "-o", "/tmp/fb_sch", SCH)
+    run("rsvg-convert", "-w", "2400", "-b", "white", "/tmp/fb_sch/fuse_bus.svg", "-o",
+        os.path.join(DOCS, "schematic.png"))
+    run("kicad-cli", "pcb", "export", "pdf", "--layers", "F.Cu,F.Silkscreen,F.Fab,Edge.Cuts",
+        "-o", os.path.join(DOCS, "pcb_top_assembly.pdf"), PCB)
+    print("outputs done")
+
+
+if __name__ == "__main__":
+    main()
