@@ -126,7 +126,7 @@ class Sch:
              f'  (paper "A3")\n\n'
              f'  (title_block\n    (title "Fuse-Bus 28-channel 12 V fuse distribution")\n'
              f'    (date "2026-12-23")\n    (rev "A")\n    (company "RX7 FD EV conversion")\n'
-             f'    (comment 1 "8x MAXI (XFCN XF-507P-A THT) + 20x ATM (Keystone 3588 SMT), LCSC lever terminals (Kefa KF207 / Dorabo DB252)")\n'
+             f'    (comment 1 "8x MAXI (XFCN XF-507P-A THT) + 20x ATM (XFCN XF-508PVS-B-B-R SMT), LCSC lever terminals (Kefa KF207 / Dorabo DB252)")\n'
              f'    (comment 2 "LED on = fuse present and output live. GND via plated mounting holes H1-H4")\n  )\n\n'
              f'  (lib_symbols\n{libsyms}  )\n\n{body}\n'
              f'  (sheet_instances\n    (path "/" (page "1"))\n  )\n)\n')

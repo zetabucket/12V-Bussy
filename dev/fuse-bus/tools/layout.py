@@ -10,7 +10,7 @@ Datasheet sources for every dimension are listed in dev/README.md.
 
 # ---------------------------------------------------------------- stack-up
 CU_LAYERS = 4            # 4 layers, 2 oz (70 um) on every layer
-EDGE_PAD = 3.0           # terminal pin row centre to board edge (overhang design)
+EDGE_PAD = 3.0           # Dorabo front pin row to board edge (body 0.4 inside the edge)
 
 # --------------------------------------------------------------- terminals
 # Kefa KF207RA/RB-10.16 (LCSC C2975087 2P "RA", C2975094 4P "RB"): 10.16 mm
@@ -56,41 +56,60 @@ XF507_PIN_OUT = XF507_PIN_IN + 7.3   # outer pin (14.15)
 XF507_DRILL = 4.2
 XF507_PAD = 6.0          # 0.9 mm annular ring
 K3555_FUSE_W = 8.8       # MAXI fuse body thickness envelope (8.5 nom + margin)
-# Keystone 3588 (SMT mini / ATM, UL 20 A), catalog K75 p49. Body 16.0 x 6.6 x
-# 8.3 mm; per blade two gull-wing pads 1.6 x 2.8, blades 9.9 apart, pads 8.8
-# overall across the blade axis.
-K3588_AX = 9.9           # blade-to-blade (pad column) spacing
-K3588_PAD = (1.6, 2.8)   # along / across the blade axis
-K3588_PAD_Y = 3.0        # pad centre off the blade axis
-K3588_BODY = (16.0, 6.6)
-K3588_H = 8.3
-# names kept from the through-hole layout (now 3588 values)
+# XFCN XF-508PVS-B-B-R (LCSC C42419935): SMT vertical-entry mini (ATM) blade fuse holder,
+# 30 A @ 500 V AC (maker's rating), nylon 6T UL94V-0, tin-over-nickel brass clips. Body
+# 16.00 x 6.73 x 7.37 mm. Mounting detail: per blade two 2.0 x 3.0 mm pads, blades 9.92
+# apart, pads 8.00 overall across the blade axis. Datasheet: lcsc.com/datasheet/C42419935.pdf
+# (drawing rev A1 2024-07-19). Constant names kept from the Keystone 3588 it replaced.
+K3588_AX = 9.92          # blade-to-blade (pad column) spacing
+K3588_PAD = (2.0, 3.0)   # along / across the blade axis
+K3588_PAD_Y = 8.0 / 2 - 3.0 / 2   # pad centre off the blade axis (2.5)
+K3588_BODY = (16.0, 6.73)
+K3588_H = 7.37
+# names kept from the through-hole layout (now XF-508PVS values)
 K3568_AX = K3588_AX
 K3568_PRE = (K3588_BODY[0] - K3588_AX) / 2           # body before first terminal
 K3568_POST = K3568_PRE
 
+# Kefa front pin row to board edge: the 15.14 mm entry overhang plus 0.4 mm, so the
+# whole body sits on the board (no overhang).
+KF_EDGE = KF_ENTRY + 0.4
+
+# Corner holes
+HOLE_D = 4.3
+HOLE_INSET = 4.5         # hole centre from the OUTER board edge
+# Outboard strip on every side (outside the terminal bodies): big output numbers next
+# to the terminal faces and the GND ring tying the four corner holes together, so no
+# GND track crosses the +12 V bus. Layout coordinates below are the inner frame; the
+# board edge sits MARGIN outside it.
+MARGIN = 4.5
+NUM_OUT = -1.5           # number row centre, outside the inner frame edge
+RING_OUT = -MARGIN + 1.0 # GND ring centre (1.0 mm track, 0.5 mm to the edge)
+HOLE_C = HOLE_INSET - MARGIN   # hole centre in inner-frame coordinates
+HOLE_KEEP_R = 4.5        # M4 head/washer keep-out radius (outer layers)
+
 # ---------------------------------------------------------------- floorplan
 GAP = 0.3                # body-to-body gap
-BAND = 2.7               # LED + resistor + GND trace band height
+BAND = 3.4               # output-number row + LED + resistor band height
 
 # MAXI side (sets board height)
-MAXI_FRONT_Y = EDGE_PAD
+MAXI_FRONT_Y = KF_EDGE
 MAXI_BACK_Y = MAXI_FRONT_Y + KF_ROW
 MAXI_BODY_Y = MAXI_BACK_Y + KF_BACK                  # 19.76
-MAXI_LED_Y = MAXI_BODY_Y + 1.0                       # parts row centre
-MAXI_GND_Y = MAXI_BODY_Y + 2.2                       # GND trace centre
+MAXI_NUM_Y = MAXI_BODY_Y + 0.9                       # output number row
+MAXI_LED_Y = MAXI_BODY_Y + 2.6                       # parts row centre
+MAXI_GND_Y = MAXI_BODY_Y + 3.8                       # GND trace centre
 MAXI_HOLDER_TOP = MAXI_BODY_Y + BAND + GAP           # 23.6, outer (load) end of the base
 MAXI_C = MAXI_HOLDER_TOP + XF507_L / 2               # holder centre, top row
 MAXI_HOLDER_BOT = MAXI_HOLDER_TOP + XF507_L          # inner (line) end of the base
 Y_C = MAXI_HOLDER_BOT + 0.15                         # bus centre line (bases 0.3 apart)
 BOARD_H = 2 * Y_C
 
-INPUT_FRONT_X = EDGE_PAD                             # 2616-1102 front row
-INPUT_BACK_X = INPUT_FRONT_X + KF_ROW
-INPUT_BODY_X = INPUT_BACK_X + KF_BACK                # 19.76
-
 MAXI_PITCH = 12.0                                    # fuse 8.5 thick: 3.5 mm finger gap
-MAXI_X0 = INPUT_BODY_X + 0.5 + K3555_FUSE_W / 2      # first holder centre
+# Input is on the right edge now, so the MAXI group starts at the left edge: its
+# terminal clears the corner hole's screw-head keep-out by 0.3 mm.
+MAXI_X0 = (HOLE_C + HOLE_KEEP_R + 0.3 + KF_MID + max(KF_LEFT, KF_RIGHT)
+           + 1.5 * (KF_PITCH - MAXI_PITCH))           # first holder centre
 MAXI_X = [MAXI_X0 + i * MAXI_PITCH for i in range(4)]
 
 # MAXI terminal centred over the holders (pole centres; fan-out +-3.4 / +-1.1)
@@ -100,16 +119,12 @@ MAXI_POLE_X = [_maxi_mean + (i - 1.5) * MAXI_POLE_PITCH for i in range(4)]
 MAXI_TERM_L = MAXI_POLE_X[0] - KF_MID - KF_LEFT
 MAXI_TERM_R = MAXI_POLE_X[3] + KF_MID + KF_RIGHT
 
-# Corner holes
-HOLE_D = 4.3
-HOLE_INSET = 4.5
-HOLE_KEEP_R = 4.5        # M4 head/washer keep-out radius (outer layers)
 
 # ATM side
 # The bottom MAXI terminal is rotated 180 deg, so its left/right margins swap.
 MAXI_TERM_R_BOT = MAXI_POLE_X[3] + KF_MID + KF_LEFT
 # First ATM column: clear the MAXI terminals and the GND jog (GND_X_MID) with the
-# 3588's outer pads, and clear the last MAXI holder's courtyard.
+# ATM holder's outer pads, and clear the last MAXI holder's courtyard.
 ATM_COL0 = max(max(MAXI_TERM_R, MAXI_TERM_R_BOT) + 0.6 + max(DB_LEFT, DB_RIGHT,
                                                              K3588_PAD_Y + K3588_PAD[1] / 2 + 0.3),
                MAXI_X[3] + K3555_FUSE_W / 2 + 0.2 + K3588_PAD_Y + K3588_PAD[1] / 2 + 0.3)
@@ -119,8 +134,9 @@ ATM_TERM_R = ATM_COL_X[-1] + max(DB_LEFT, DB_RIGHT)
 ATM_FRONT_Y = EDGE_PAD
 ATM_BACK_Y = ATM_FRONT_Y + DB_ROW
 ATM_BODY_Y = ATM_BACK_Y + DB_BACK                    # 11.45
-ATM_LED_Y = ATM_BODY_Y + 1.0
-ATM_GND_Y = ATM_BODY_Y + 2.2
+ATM_NUM_Y = ATM_BODY_Y + 0.9
+ATM_LED_Y = ATM_BODY_Y + 2.6
+ATM_GND_Y = ATM_BODY_Y + 3.8
 OUTER_TOP = ATM_BODY_Y + BAND + GAP
 OUTER_OUT_Y = OUTER_TOP + K3568_PRE                  # output pin pair
 OUTER_BUS_Y = OUTER_OUT_Y + K3568_AX                 # bus pin pair
@@ -130,9 +146,16 @@ INNER_OUT_Y = INNER_TOP + K3568_PRE
 INNER_BUS_Y = INNER_OUT_Y + K3568_AX
 INNER_BOT = INNER_BUS_Y + K3568_POST
 
-BOARD_W = ATM_TERM_R + 2 * HOLE_INSET + 0.4
-GND_X_LEFT = HOLE_INSET
-GND_X_RIGHT = BOARD_W - HOLE_INSET
+BOARD_W = ATM_TERM_R + 0.3 + HOLE_KEEP_R - HOLE_C   # right hole keep-out clears J4/J5
+# Input terminal on the right edge, centred on the bus line in the gap between the
+# top and bottom ATM rows (front pin row KF_EDGE in from the edge, back row inboard).
+INPUT_FRONT_X = BOARD_W - KF_EDGE
+INPUT_BACK_X = INPUT_FRONT_X - KF_ROW
+INPUT_BODY_X = INPUT_BACK_X - KF_BACK                # inboard face
+GND_X_LEFT = RING_OUT
+GND_X_RIGHT = BOARD_W - RING_OUT
+OUTER_W = BOARD_W + 2 * MARGIN
+OUTER_H = BOARD_H + 2 * MARGIN
 GND_X_MID = MAXI_TERM_R_BOT + 0.3                       # jog between the two terminals
 
 CENTER_HOLE = (MAXI_X[3] + K3555_FUSE_W / 2 + HOLE_KEEP_R + 0.4, Y_C)
@@ -145,7 +168,7 @@ def mirror_y(y):
 
 def summary():
     return {
-        "board_w": round(BOARD_W, 2), "board_h": round(BOARD_H, 2),
+        "board_w": round(OUTER_W, 2), "board_h": round(OUTER_H, 2),
         "y_c": round(Y_C, 2), "maxi_x": [round(v, 2) for v in MAXI_X],
         "maxi_pole_x": [round(v, 2) for v in MAXI_POLE_X],
         "maxi_term": (round(MAXI_TERM_L, 2), round(MAXI_TERM_R, 2)),
