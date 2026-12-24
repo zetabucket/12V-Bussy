@@ -7,9 +7,9 @@ connection, and a "fuse present" LED on every output.
 
 | | |
 |---|---|
-| Board | 129.6 × 134.8 mm, 4 layers, **2 oz (70 µm) copper on every layer**, 1.6 mm FR4, ENIG |
+| Board | 128.4 × 117.4 mm, 4 layers, **2 oz (70 µm) copper on every layer**, 1.6 mm FR4, ENIG |
 | Input | J1, Kefa KF207RA-10.16-2P (LCSC C2975087), 2 poles, up to 16 mm² (AWG 6) each, left edge |
-| MAXI outputs | 8 × Keystone 3582 SMT holders → J2 (top-left) and J3 (bottom-left), Kefa KF207RB-10.16-4P (LCSC C2975094), 4 poles each |
+| MAXI outputs | 8 × XFCN XF-507P-A through-hole holders (LCSC C5249802) → J2 (top-left) and J3 (bottom-left), Kefa KF207RB-10.16-4P (LCSC C2975094), 4 poles each |
 | ATM outputs | 20 × Keystone 3588 SMT holders → J4 (top-right) and J5 (bottom-right), Dorabo DB252-5.0-10P-BK (LCSC C5454557), 10 poles each |
 | Indicators | 28 × (5.6 kΩ 0402 + green 0603 LED) from each output to GND |
 | Mounting | 4 × M4 plated corner holes (GND) + 1 × M4 non-plated centre hole (nylon only) |
@@ -39,9 +39,10 @@ Change `VERSION` in `tools/gen_pcb.py` to bump it.
    matches the 5 mm ATM terminal pitch exactly. The 3588 is 8.8 mm wide over its
    pads, so it can't sit at 5 mm pitch in a single row. The ATM half uses height the MAXI half needs anyway,
    so the stagger costs no board area.
-3. **The MAXI holders are on a 12.4 mm pitch**, Keystone's 6.0 mm minimum
-   pad-to-pad spacing for the 3582. That leaves 3.6 mm between 8.8 mm fuse
-   bodies, enough for a fuse puller. The terminal is centred over them, so
+3. **The MAXI holders are on a 12.0 mm pitch.** That leaves 3.2 mm between 8.8 mm
+   fuse envelopes (3.5 mm between real 8.5 mm fuses), enough for a fuse puller.
+   The XF-507P-A is 35.8 mm long against the 3582's 44.5 mm span, which took
+   17.4 mm off the board height. The terminal is centred over them, so
    the outputs fan out by ±4.5 mm at most.
 4. **The LEDs sit in a 2.7 mm band** just inside each terminal block, one per
    column, labelled M1…M8 and A1…A20. They stay visible when every fuse is fitted.
@@ -55,7 +56,7 @@ Change `VERSION` in `tools/gen_pcb.py` to bump it.
 |---|---|---|
 | Input (J1, both poles) | **100 A continuous** | Kefa KF207: UL 58 A / IEC 67 A per pole, 16 mm² max wire. Two poles in parallel give 116 A (UL) only if the two feed wires share evenly, so plan on 100 A. The board bus itself is good for about 190 A. |
 | Bus at the MAXI/ATM seam (around H5) | ~100 A into the ATM group | Narrowest bus cross-section (outer layers keep a 4.5 mm screw-head clearance) |
-| MAXI channel | **40 A fuse max, 32 A continuous** | Keystone 3582 SMT holder is UL 40 A (the through-hole 3555-2 was 50 A). Each pad feeds the inner layers through a 5 × 4 field of 0.35 mm vias. |
+| MAXI channel | **40 A fuse max, 32 A continuous** | XFCN XF-507P-A holder is rated 50 A by the maker, with no UL listing, so it is held to 40 A. Its four Ø4.2 mm plated pins tie all four copper layers directly. |
 | ATM channel | **10 A fuse max, 8 A continuous** | Dorabo DB252 terminal is UL 10 A (IEC 17.5 A) and takes 1.5 mm² / AWG 16 wire at most. The 3588 holder (UL 20 A) and the copper would allow 20 A. |
 | ATM group total per side | Keep ≤ 100 A | Bus fingers and the ATM bus strip |
 
@@ -122,20 +123,21 @@ python3 gen_footprints.py && python3 gen_pcb.py && python3 gen_sch.py && python3
 * Dorabo DB252-5.0 (lcsc.com/datasheet/C5454557.pdf): Ø1.4 mm holes, 2 pins per
   pole in rows 6.0 mm apart, front row 2.6 mm from the entry side, body 11.05 deep
   × 12.7 tall, N × 5 + 1.5 long, first pin 2.5 mm from the body end.
-* Keystone 3582 (SMT MAXI, "low insertion SMT"): catalog K75 p.46. Housing
-  33.7 × 6.4 × 14.1 mm; pads 12.2 × 6.4 mm min, 44.5 mm overall; 6.0 mm min
-  spacing between holders; UL 40 A.
+* XFCN XF-507P-A (through-hole MAXI, lcsc.com/datasheet/C5249802.pdf, drawing rev A1
+  2025-08-22): base 35.8 × 6.1 mm, 11.4 mm tall, pins 3.3 mm below the board. Four
+  Ø4.2 mm holes in line, 7.3 / 13.7 / 7.3 mm apart (two per clip); 50 A @ 500 V AC
+  (maker rating); PBT UL94V-0 housing, tinned brass clips.
 * Keystone 3588 (SMT vertical-entry mini): catalog K75 p.49. Body 16.0 mm long,
   8.3 mm tall; two 1.6 × 2.8 mm pads per blade, blades 9.9 mm apart, pads
   8.8 mm overall across; UL 20 A.
 
 ## Open items before fab
 
-- [ ] Check the 3582 / 3588 pad patterns against Keystone's own drawings (the catalog
-      page is small; the dimensions were read from it). Order one of each first.
-- [ ] SMT holders rely on solder joints for retention. For a vehicle, consider a
-      dab of staking adhesive at each housing, and check the 3582's 40 A rating
-      covers the MAXI loads.
+- [ ] Check the 3588 pad pattern against Keystone's own drawing (the catalog page is
+      small; the dimensions were read from it). Order one first.
+- [ ] Test-fit one XF-507P-A sample with a MAXI fuse seated before ordering boards.
+- [ ] The 3588 SMT holders rely on solder joints for retention. For a vehicle, consider a
+      dab of staking adhesive at each housing.
 - [ ] Check the Kefa / Dorabo footprints against a sample. Which face is the wire
       entry was read from the side views; confirm it before ordering boards.
 - [ ] Confirm the terminal overhang is acceptable for your mounting/enclosure.
@@ -146,9 +148,9 @@ python3 gen_footprints.py && python3 gen_pcb.py && python3 gen_sch.py && python3
 `${KIPRJMOD}/FuseBus.3dshapes/...`, so they load wherever the project folder is cloned.
 
 * LED 0603 and R 0402: stock KiCad library models.
-* Kefa KF207RA/RB, Dorabo DB252, Keystone 3582 with a seated MAXI fuse, and Keystone 3588
+* Kefa KF207RA/RB, Dorabo DB252, XFCN XF-507P-A with a seated MAXI fuse, and Keystone 3588
   with a seated mini fuse: envelope models from `tools/gen_3d.py` (cadquery). Outer size, lever, wire entries and
   fuse height match the datasheets; internal detail is simplified. Good for enclosure clearance, not photo renders.
-* Tallest part: MAXI fuse top at about 36 mm above the board (estimate). Kefa body is 31.2 mm.
+* Tallest part: MAXI fuse top at about 34 mm above the board (estimate). Kefa body is 31.2 mm.
 
 ![3D view](docs/fuse_bus_3d.png)

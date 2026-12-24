@@ -1,7 +1,7 @@
 """Build dev/fuse-bus/kicad/FuseBus.3dshapes/*.step.
 
 * LED 0603 and R 0402 come from the KiCad 3D library (gitlab.com/kicad).
-* Kefa / Dorabo terminals, the Keystone 3582 / 3588 SMT holders and the MAXI / mini fuses are envelope
+* Kefa / Dorabo terminals, the XFCN XF-507P-A MAXI holder, the Keystone 3588 SMT holder and the MAXI / mini fuses are envelope
   models built here from the datasheet dimensions in layout.py. They are accurate
   for clearance checks (body, lever, wire entry, fuse height), not for pretty renders.
 
@@ -35,6 +35,8 @@ MINI_YEL = cq.Color(0.95, 0.80, 0.10, 0.85)     # 20 A colour code
 
 def box(x0, x1, yf0, yf1, z0, z1):
     """Axis box given in footprint coordinates (y down); converted to model Y = -y."""
+    x0, x1 = sorted((x0, x1))
+    yf0, yf1 = sorted((yf0, yf1))
     return (cq.Workplane("XY")
             .box(x1 - x0, yf1 - yf0, z1 - z0, centered=False)
             .translate((x0, -yf1, z0)))
@@ -101,20 +103,21 @@ def db252(poles=10):
     save(asm, name + ".step")
 
 
-def keystone_3582():
-    """SMT MAXI: housing 33.7 x 6.4 x 14.1, clip feet to 44.5 mm, MAXI fuse seated (top ~36 mm)."""
-    asm = cq.Assembly(name="Keystone_3582_MAXI")
-    bl, bw = L.K3582_BODY_L / 2, L.K3582_BODY_W / 2
-    housing = box(-bl, bl, -bw, bw, 0.4, L.K3582_H)
-    housing = housing.cut(box(-14.9, 14.9, -4.3, 4.3, 3.0, L.K3582_H + 1))   # fuse pocket (open top)
-    asm.add(housing, color=BLACK, name="housing")
-    sp = L.K3582_SPAN / 2
+def xf507p_a():
+    """Through-hole MAXI: base 35.8 x 6.1 x 1.8, two clip towers 10 x 4.6 to 11.4 mm,
+    pins 3.3 below the board, MAXI fuse seated (blades in the clips, top ~34 mm)."""
+    asm = cq.Assembly(name="XFCN_XF-507P-A_MAXI")
+    bl, bw = L.XF507_L / 2, L.XF507_W / 2
+    base = box(-bl, bl, -bw, bw, 0, 1.8)
     for sx in (-1, 1):
-        x_in = L.K3582_PAD_X - L.K3582_PAD_L / 2 + 0.6
-        foot = box(min(sx * x_in, sx * (sp - 0.4)), max(sx * x_in, sx * (sp - 0.4)), -2.3, 2.3, 0, 0.4)
-        asm.add(foot, color=TIN, name=f"foot{sx}")
-    asm.add(box(-14.6, 14.6, -4.25, 4.25, 2.4, 36.0), color=MAXI_RED, name="maxi_fuse")
-    save(asm, "Keystone_3582_MAXI.step")
+        base = base.union(box(sx * 5.5, sx * 15.5, -2.3, 2.3, 0, L.XF507_H))
+        base = base.cut(box(sx * 6.5, sx * 14.5, -1.0, 1.0, 2.5, L.XF507_H + 1))   # blade slot
+    asm.add(base, color=BLACK, name="housing")
+    for sx in (-1, 1):
+        for px in (L.XF507_PIN_IN, L.XF507_PIN_OUT):
+            asm.add(box(sx * px - 1.0, sx * px + 1.0, -0.4, 0.4, -3.3, 0.2), color=TIN)
+    asm.add(box(-14.6, 14.6, -4.25, 4.25, 3.0, 34.0), color=MAXI_RED, name="maxi_fuse")
+    save(asm, "XFCN_XF-507P-A_MAXI.step")
 
 
 def keystone_3588():
@@ -148,7 +151,7 @@ def main():
     kf207(2, "A")
     kf207(4, "B")
     db252(10)
-    keystone_3582()
+    xf507p_a()
     keystone_3588()
 
 

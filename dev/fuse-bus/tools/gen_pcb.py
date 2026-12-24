@@ -260,11 +260,7 @@ def build():
             px = L.MAXI_POLE_X[idx]
             mc = L.MAXI_C if top else my(L.MAXI_C)
             B.place(f, hx, mc, 90 if top else 270)
-            # 4 x 5 via fields beside each pad's inner end, under the housing
-            sgn = 1 if top else -1                     # direction towards the board centre
-            vin = L.K3582_PAD_X - L.K3582_PAD_L / 2 - 0.45 - 1.8   # field centre off holder centre
-            B.via_field(hx, mc - sgn * vin, 5, 4, 1.2, N.out_net(ch))
-            B.via_field(hx, mc + sgn * vin, 5, 4, 1.2, N.BUS)
+            # through-hole pins tie all four copper layers: no via fields needed
             led_y, gnd_y = L.MAXI_LED_Y, L.MAXI_GND_Y
             yf = L.MAXI_BODY_Y - 1.0                   # funnel start, just inside the terminal body
             frac = (led_y - yf) / (L.MAXI_HOLDER_TOP - yf)
@@ -272,7 +268,7 @@ def build():
             # output zone
             hw = L.KF_PITCH / 2 - 0.55
             pl, pr = px - hw, min(px + hw, L.GND_X_MID - 0.6)
-            hl, hr = hx - 5.6, hx + 5.6
+            hl, hr = hx - (L.MAXI_PITCH / 2 - 0.6), hx + (L.MAXI_PITCH / 2 - 0.6)
             zb = L.MAXI_C - 0.6
             zp = [(pl, 0.5), (pr, 0.5), (pr, yf), (hr, L.MAXI_HOLDER_TOP), (hr, zb),
                   (hl, zb), (hl, L.MAXI_HOLDER_TOP), (pl, yf)]

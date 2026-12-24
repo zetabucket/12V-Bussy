@@ -59,9 +59,9 @@ def components():
     for n, (ch, kind, half, idx, tref, pole) in enumerate(CHANNELS, start=1):
         if kind == "MAXI":
             comps.append(dict(ref=f"F{n}", value=f"{ch} MAXI <=40A",
-                              footprint="FuseBus:Keystone_3582_MAXI_SMT",
+                              footprint="FuseBus:XFCN_XF-507P-A_MAXI",
                               symbol="Device:Fuse", pins={"1": BUS, "2": out_net(ch)},
-                              mpn="Keystone 3582"))
+                              mpn="XFCN XF-507P-A"))
         else:
             comps.append(dict(ref=f"F{n}", value=f"{ch} ATM <=10A",
                               footprint="FuseBus:Keystone_3588_ATM_SMT",
@@ -86,7 +86,7 @@ def components():
 # LCSC / JLCPCB part numbers (blank = not stocked at LCSC; use JLC Global
 # Sourcing or hand-solder). Checked on lcsc.com 2026-12-23.
 LCSC = {
-    "Keystone 3582": "",                    # not stocked at LCSC (new part): JLC global sourcing or hand-solder
+    "XFCN XF-507P-A": "C5249802",
     "Keystone 3588": "C3206309",
     "5.6k 1% 0402 AEC-Q200": "C25908",      # UNI-ROYAL 0402WGF5601TCE, JLC basic part
     "Kingbright APTD1608LZGCK": "C72043",   # substituted: Everlight 19-217/GHC-YR1S2/3T green 0603, JLC basic

@@ -44,16 +44,17 @@ DB_PAD = 2.2
 DB_H = 12.7
 
 # ------------------------------------------------------------ fuse holders
-# Keystone 3582 (SMT MAXI, UL 40 A), catalog K75 p46 "Low insertion SMT".
-# Housing 33.7 x 6.4 x 14.1 mm; two clip feet, pads 12.2 x 6.4 min, 44.5 mm
-# overall; 6.0 mm min pad-to-pad spacing between neighbouring holders.
-K3582_SPAN = 44.5        # outer pad end to outer pad end (blade axis)
-K3582_PAD_L = 12.2
-K3582_PAD_W = 6.4
-K3582_BODY_L = 33.7
-K3582_BODY_W = 6.4
-K3582_H = 14.1
-K3582_PAD_X = K3582_SPAN / 2 - K3582_PAD_L / 2      # pad centre from holder centre
+# XFCN XF-507P-A (LCSC C5249802): through-hole MAXI blade fuse holder, 50 A @ 500 V AC
+# (maker's rating), PBT UL94V-0, brass tin-over-nickel. Base 35.8 x 6.1, 11.4 tall above
+# the board, pins 3.3 long. Four pins on one line, 7.3 / 13.7 / 7.3 apart (two per clip),
+# PCB holes 4.2 mm. Datasheet: lcsc.com/datasheet/C5249802.pdf (drawing rev A1 2025-08-22).
+XF507_L = 35.8           # base length (blade axis)
+XF507_W = 6.1            # base width
+XF507_H = 11.4
+XF507_PIN_IN = 13.7 / 2  # inner pin of each clip from holder centre
+XF507_PIN_OUT = XF507_PIN_IN + 7.3   # outer pin (14.15)
+XF507_DRILL = 4.2
+XF507_PAD = 6.0          # 0.9 mm annular ring
 K3555_FUSE_W = 8.8       # MAXI fuse body thickness envelope (8.5 nom + margin)
 # Keystone 3588 (SMT mini / ATM, UL 20 A), catalog K75 p49. Body 16.0 x 6.6 x
 # 8.3 mm; per blade two gull-wing pads 1.6 x 2.8, blades 9.9 apart, pads 8.8
@@ -78,17 +79,17 @@ MAXI_BACK_Y = MAXI_FRONT_Y + KF_ROW
 MAXI_BODY_Y = MAXI_BACK_Y + KF_BACK                  # 19.76
 MAXI_LED_Y = MAXI_BODY_Y + 1.0                       # parts row centre
 MAXI_GND_Y = MAXI_BODY_Y + 2.2                       # GND trace centre
-MAXI_HOLDER_TOP = MAXI_BODY_Y + BAND + GAP           # 23.6, outer (load) pad end
-MAXI_C = MAXI_HOLDER_TOP + K3582_SPAN / 2            # holder centre, top row
-MAXI_HOLDER_BOT = MAXI_HOLDER_TOP + K3582_SPAN       # inner (line) pad end
-Y_C = MAXI_HOLDER_BOT + 0.15                         # bus centre line (line pads 0.3 apart, same net)
+MAXI_HOLDER_TOP = MAXI_BODY_Y + BAND + GAP           # 23.6, outer (load) end of the base
+MAXI_C = MAXI_HOLDER_TOP + XF507_L / 2               # holder centre, top row
+MAXI_HOLDER_BOT = MAXI_HOLDER_TOP + XF507_L          # inner (line) end of the base
+Y_C = MAXI_HOLDER_BOT + 0.15                         # bus centre line (bases 0.3 apart)
 BOARD_H = 2 * Y_C
 
 INPUT_FRONT_X = EDGE_PAD                             # 2616-1102 front row
 INPUT_BACK_X = INPUT_FRONT_X + KF_ROW
 INPUT_BODY_X = INPUT_BACK_X + KF_BACK                # 19.76
 
-MAXI_PITCH = K3582_PAD_W + 6.0                       # 12.4, Keystone min spacing
+MAXI_PITCH = 12.0                                    # fuse 8.5 thick: 3.5 mm finger gap
 MAXI_X0 = INPUT_BODY_X + 0.5 + K3555_FUSE_W / 2      # first holder centre
 MAXI_X = [MAXI_X0 + i * MAXI_PITCH for i in range(4)]
 
