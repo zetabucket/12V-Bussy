@@ -1,4 +1,4 @@
-# Fuse-Bus (SNBussy v0.6): 28-channel 12 V fuse distribution PCBA
+# Fuse-Bus (SNBussy v0.6): 28-channel 12-36 V fuse distribution PCBA
 
 8 MAXI + 20 ATM fused outputs on one board, LCSC-stocked lever terminals on every
 connection, and a "fuse present" LED on every output.
@@ -69,7 +69,7 @@ Change `VERSION` in `tools/gen_pcb.py` to bump it.
 | ATM channel | **10 A fuse max, 8 A continuous** | Dorabo DB252 terminal is UL 10 A (IEC 17.5 A) and takes 1.5 mm² / AWG 16 wire at most. The XF-508PVS holder (30 A maker rating) and the copper would allow 20 A. |
 | ATM group total per side | Keep ≤ 100 A | Bus fingers and the ATM bus strip |
 
-**Protect the feed upstream.** This board has no main fuse. The 12 V battery,
+**Protect the feed upstream.** This board has no main fuse. The battery,
 the DC-DC output and the feed cable need their own fuse (for example ANL or
 MEGA, ≤ 100 A) at the source, sized for the feed cable.
 
@@ -92,7 +92,7 @@ missing fuse, a blown fuse, or a dead bus.
   one corner to chassis ground with metal hardware, or put a ring terminal from a
   GND wire under a corner screw. On nylon standoffs the LEDs never light. All
   four holes are tied together on the board.
-* **Reverse polarity:** with the input reversed, each LED sees about −12 V,
+* **Reverse polarity:** with the input reversed, each LED sees about −12 V to −36 V,
   which is more than the usual 5 V reverse rating. The current is limited to
   microamps, so most LEDs survive, but it isn't guaranteed. If the upstream
   reverse-polarity protection doesn't cover this board (see
@@ -101,7 +101,7 @@ missing fuse, a blown fuse, or a dead bus.
 
 ## Safety notes
 
-* This is the LV 12 V system, not HV, but a 12 V battery can deliver kA into a
+* This is an LV 12-36 V system, not HV, but a 12 V or 24 V battery can deliver kA into a
   short. Keep H5 nylon: its screw sits in the +12 V bus pour.
 * If any output feeds safety loads (contactor coils, HVIL / watchdog relay, BMS,
   VCU), decide on purpose which fuse those share, and keep them on dedicated

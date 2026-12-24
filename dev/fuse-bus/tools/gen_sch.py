@@ -124,7 +124,7 @@ class Sch:
         body = "".join(self.items)
         s = (f'(kicad_sch (version 20230121) (generator eeschema)\n\n  (uuid {N.ROOT_UUID})\n\n'
              f'  (paper "A3")\n\n'
-             f'  (title_block\n    (title "Fuse-Bus 28-channel 12 V fuse distribution")\n'
+             f'  (title_block\n    (title "Fuse-Bus 28-channel 12-36 V fuse distribution")\n'
              f'    (date "2026-12-23")\n    (rev "A")\n    (company "RX7 FD EV conversion")\n'
              f'    (comment 1 "8x MAXI (XFCN XF-507P-A THT) + 20x ATM (XFCN XF-508PVS-B-B-R SMT), LCSC lever terminals (Kefa KF207 / Dorabo DB252)")\n'
              f'    (comment 2 "LED on = fuse present and output live. GND via plated mounting holes H1-H4")\n  )\n\n'

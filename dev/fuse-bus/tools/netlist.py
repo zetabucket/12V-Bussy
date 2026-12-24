@@ -40,7 +40,7 @@ def led_net(ch):
 def components():
     """Return list of dicts: ref, value, footprint, symbol, pins {pad: net}."""
     comps = []
-    comps.append(dict(ref="J1", value="TM86260206-2000 M8 (12V IN)",
+    comps.append(dict(ref="J1", value="TM86260206-2000 M8 (12-36V IN)",
                       footprint="FuseBus:XFCN_TM86260206-2000_M8",
                       symbol="Connector_Generic:Conn_01x02",
                       pins={"1": BUS, "2": BUS}, mpn="XFCN TM86260206-2000"))

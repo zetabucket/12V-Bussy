@@ -1,5 +1,5 @@
 Qty,References,MPN / description,Footprint,Notes
-1,J1,XFCN TM86260206-2000,XFCN_TM86260206-2000_M8,"12 V input, M8 stud solder terminal (ring lug), 300 A terminal rating, board limited to 100 A. M8 torque 3.0 N*m"
+1,J1,XFCN TM86260206-2000,XFCN_TM86260206-2000_M8,"12-36 V input, M8 stud solder terminal (ring lug), 300 A terminal rating, board limited to 100 A. M8 torque 3.0 N*m"
 2,J2 J3,Kefa KF207RB-10.16-4P,Kefa_KF207RB-10.16-4P,"MAXI outputs, 4 poles, up to 16 mm2 / AWG 6, UL 58 A per pole"
 2,J4 J5,Dorabo DB252-5.0-10P-BK,Dorabo_DB252-5.0-10P,"ATM outputs, 10 poles, up to 1.5 mm2 / AWG 16, UL 10 A"
 8,F1 F2 F3 F4 F5 F6 F7 F8,XFCN XF-507P-A,XFCN_XF-507P-A_MAXI,"Through-hole MAXI holder, 50 A maker rating (not UL); MAXI fuse held to 40 A"

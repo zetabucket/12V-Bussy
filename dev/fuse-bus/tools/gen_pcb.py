@@ -179,6 +179,21 @@ class Builder:
         t.SetMirrored(mirror)
         self.b.Add(t)
 
+    def silk_line(self, a, b, w=0.2, layer=pcbnew.F_SilkS):
+        sh = pcbnew.PCB_SHAPE(self.b, pcbnew.SHAPE_T_SEGMENT)
+        sh.SetStart(V(*a))
+        sh.SetEnd(V(*b))
+        sh.SetLayer(layer)
+        sh.SetWidth(mm(w))
+        self.b.Add(sh)
+
+    def gnd_symbol(self, x, y, d=1):
+        """Earth/ground symbol: stem from (x, y), bars stepping away in direction d (+1 = +y)."""
+        self.silk_line((x, y), (x, y + d * 1.4))
+        for k, hw in enumerate((1.5, 1.0, 0.5)):
+            yy = y + d * (1.4 + 0.7 * k)
+            self.silk_line((x - hw, yy), (x + hw, yy))
+
     def edge(self):
         m = L.MARGIN
         x0, y0, w, h = -m, -m, L.BOARD_W + m, L.BOARD_H + m
@@ -254,6 +269,10 @@ def build():
     for ref, (x, y) in zip(("H1", "H2", "H3", "H4"),
                            ((hi, hi), (L.BOARD_W - hi, hi), (L.BOARD_W - hi, L.BOARD_H - hi), (hi, L.BOARD_H - hi))):
         B.place(comps[ref], x, y, 0)
+        down = y < L.BOARD_H / 2                       # symbol on the board side of the hole
+        # bottom holes carry their reference text above them: step the symbol inboard of it
+        sx = x if down else x + (2.6 if x < L.BOARD_W / 2 else -2.6)
+        B.gnd_symbol(sx, y + (4.4 if down else -4.4), 1 if down else -1)
     B.place(comps["H5"], *L.CENTER_HOLE, 0)
     B.keepout_circle(*L.CENTER_HOLE, L.HOLE_KEEP_R, [pcbnew.F_Cu, pcbnew.B_Cu])
     B.keepout_circle(*L.CENTER_HOLE, L.HOLE_D / 2 + 0.75, [pcbnew.In1_Cu, pcbnew.In2_Cu])
@@ -379,7 +398,7 @@ def build():
 
     # ------------------------------------------------------------ silkscreen
     ytop = L.Y_C - max(L.TM_W / 2, L.INPUT_HALF_Y) - 0.3   # top of J1's silk outline
-    B.silk(L.INPUT_X, ytop - 5.1, "+12V IN  M8", size=1.2)
+    B.silk(L.INPUT_X, ytop - 5.1, "+12-36V IN  M8", size=1.2)
     B.silk(L.INPUT_X, ytop - 3.1, "100A NOM / 200A HEATSINK", size=1.0)
     B.silk(L.INPUT_X, ytop - 1.1, "MAX TORQUE 3.0 Nm", size=1.0)
     # outboard output numbers, readable from the wire side of each terminal
@@ -387,14 +406,14 @@ def build():
         x = L.MAXI_POLE_X[idx] if kind == "MAXI" else L.ATM_COL_X[idx]
         y = L.NUM_OUT if half == "top" else my(L.NUM_OUT)
         B.silk(x, y, ch, size=2.0 if kind == "MAXI" else 1.6)
-    B.silk(L.BOARD_W - L.NUM_OUT, L.Y_C, "+12V", size=1.6, rot=90)
+    B.silk(L.BOARD_W - L.NUM_OUT, L.Y_C, "+12-36V", size=1.6, rot=90)
     # info block, version and logo on the TOP side, in the column between H5's screw-head
     # keep-out and J1 (the back stays plain for the heatsink pad)
     x0 = L.CENTER_HOLE[0] + L.HOLE_KEEP_R + 0.5
     x1 = L.INPUT_BODY_X - 0.8
     cx = (x0 + x1) / 2
     y = L.Y_C - 21.0
-    for txt, sz in (("FUSE-BUS  28CH 12V", 1.3),
+    for txt, sz in (("FUSE-BUS  28CH 12-36V", 1.3),
                     ("8x MAXI (<=40A)", 1.1),
                     ("20x ATM (<=10A)", 1.1),
                     ("100A NOM / 200A HEATSINKED", 0.9),
