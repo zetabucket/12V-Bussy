@@ -71,17 +71,31 @@ def jlc():
         for (comment, fp, mpn), refs in groups.items():
             refs.sort(key=lambda r: (r[0], int(r[1:])))
             w.writerow([comment, ",".join(refs), fp, N.LCSC.get(mpn, ""), N.JLC_MPN.get(mpn, mpn)])
-    tmp = "/tmp/fb_allpos.csv"
-    run("kicad-cli", "pcb", "export", "pos", "--side", "front", "--format", "csv", "--units", "mm",
-        "--use-drill-file-origin", "-o", tmp, PCB)
-    with open(tmp) as fi, open(os.path.join(kdir, "fuse_bus_CPL_JLCPCB.csv"), "w", newline="") as fo:
+    # CPL straight from the board: JLC places each part by its body centre, so use the centre
+    # of the pads rather than the footprint anchor (the terminal blocks are anchored on pin 1,
+    # which would put them 17-23 mm off). Coordinates are relative to the aux (drill/place)
+    # origin at the board's bottom-left corner, Y up, the same frame as the gerbers.
+    import pcbnew
+    b = pcbnew.LoadBoard(PCB)
+    org = b.GetDesignSettings().GetAuxOrigin()
+    rows = []
+    for fp in b.GetFootprints():
+        ref = fp.GetReference()
+        if ref.startswith("H"):
+            continue
+        xs = [p.GetPosition().x for p in fp.Pads()]
+        ys = [p.GetPosition().y for p in fp.Pads()]
+        cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+        x = pcbnew.ToMM(cx - org.x)
+        y = pcbnew.ToMM(org.y - cy)
+        rot = round(fp.GetOrientationDegrees()) % 360
+        rows.append((ref, x, y, rot))
+    rows.sort(key=lambda r: (r[0][0], int(r[0][1:])))
+    with open(os.path.join(kdir, "fuse_bus_CPL_JLCPCB.csv"), "w", newline="") as fo:
         w = csv.writer(fo)
         w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
-        for row in csv.DictReader(fi):
-            if row["Ref"].startswith("H"):
-                continue
-            w.writerow([row["Ref"], f'{float(row["PosX"]):.4f}mm', f'{float(row["PosY"]):.4f}mm',
-                        "Top", f'{round(float(row["Rot"])) % 360}'])
+        for ref, x, y, rot in rows:
+            w.writerow([ref, f"{x:.4f}mm", f"{y:.4f}mm", "Top", rot])
     print("jlc ->", kdir)
 
 
