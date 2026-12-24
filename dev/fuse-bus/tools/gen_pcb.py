@@ -253,7 +253,7 @@ def build():
     B.keepout_circle(*L.CENTER_HOLE, L.HOLE_D / 2 + 0.75, [pcbnew.In1_Cu, pcbnew.In2_Cu])
 
     # ------------------------------------------------------------ channels
-    cath = {}                    # (kind, top) -> LED cathode drop x, for the GND collectors
+    ring_x = []                  # (top, x) where each LED GND path meets the ring
     gnd_top = []  # (x,) of LED cathode drops, not needed for routing but kept for silk
     for n, (ch, kind, half, idx, tref, pole) in enumerate(N.CHANNELS, start=1):
         top = half == "top"
@@ -275,6 +275,16 @@ def build():
             zb = L.MAXI_C - 0.6
             zp = [(pl, 0.5), (pr, 0.5), (pr, yf), (hr, L.MAXI_HOLDER_TOP), (hr, zb),
                   (hl, zb), (hl, L.MAXI_HOLDER_TOP), (pl, yf)]
+            # LED GND path: up the gap on this channel's left, between this pole's pads and
+            # the previous pole's (M1: outside its pour, past H1/H4), out to the GND ring.
+            if idx == 0:
+                gx_led = (pl + frac * (hl - pl)) - 1.0
+                gx_t = gx_led
+            else:
+                ppx, phx = L.MAXI_POLE_X[idx - 1], L.MAXI_X[idx - 1]
+                gx_led = (xc + ppx + frac * (phx - ppx)) / 2
+                gx_t = (px + ppx) / 2
+            gpath = [(gx_led, led_y), (gx_t, yf), (gx_t, L.RING_OUT)]
         else:
             c = L.ATM_COL_X[idx]
             outer = idx % 2 == 0
@@ -291,6 +301,7 @@ def build():
                 B.via_field(c, my(bus_y), 3, 3, 1.0, N.BUS)
             led_y, gnd_y = L.ATM_LED_Y, L.ATM_GND_Y
             xc = c
+            gpath = None                               # built after the LED is placed
             t0 = L.OUTER_TOP
             if outer:
                 zp = [(c - 2.0, 0.5), (c + 2.0, 0.5), (c + 2.0, t0), (c + 2.9, t0),
@@ -303,17 +314,25 @@ def build():
         if not top:
             zp = mirror_pts(zp)
             led_y, gnd_y = my(led_y), my(gnd_y)
+            gpath = gpath and [(x, my(y)) for x, y in gpath]
         B.zone(zp, N.out_net(ch), priority=2, name=f"OUT_{ch}")
 
-        # indicator: R (pad1 = output, left) then LED (anode left, cathode right)
+        # indicator: LED (cathode left, towards the GND gap) then R (pad1 = output, right)
         r = comps[f"R{n}"]
         d = comps[f"D{n}"]
-        B.place(r, xc - 1.45, led_y, 0)
-        B.place(d, xc + 1.05, led_y, 180)
+        B.place(r, xc + 1.45, led_y, 180)
+        B.place(d, xc - 1.05, led_y, 0)
         B.track([B.pad_pos(r["ref"], 2), B.pad_pos(d["ref"], 2)], SIG_W, N.led_net(ch))
         kx, ky = B.pad_pos(d["ref"], 1)
-        B.track([(kx, ky), (kx, gnd_y)], 0.3, N.GND)
-        cath.setdefault((kind, top), []).append(kx)
+        if gpath is None:
+            # ATM: 5 mm pitch leaves no room beside the LED row, so step towards the
+            # terminal first, then into the gap between this column's pads and the last's.
+            sg = -1 if top else 1
+            gx, yj = c - L.DB_PITCH / 2, ky + sg * 0.85
+            ring = L.RING_OUT if top else my(L.RING_OUT)
+            gpath = [(kx, yj), (gx, yj), (gx, ring)]
+        B.track([(kx, ky)] + gpath, SIG_W, N.GND)
+        ring_x.append((top, gpath[-1][0]))
         num_y = (L.MAXI_NUM_Y if kind == "MAXI" else L.ATM_NUM_Y)
         B.silk(px if kind == "MAXI" else c, num_y if top else my(num_y), ch, size=1.2)
 
@@ -323,18 +342,12 @@ def build():
     # so no GND track crosses the +12 V bus or the input terminal.
     r0, r1 = L.RING_OUT, L.BOARD_H - L.RING_OUT
     xl, xr_ = L.GND_X_LEFT, L.GND_X_RIGHT
-    jl = sorted([r0, r1, L.MAXI_GND_Y, my(L.MAXI_GND_Y)])     # junctions on the left side
-    jr = sorted([r0, r1, L.ATM_GND_Y, my(L.ATM_GND_Y)])       # junctions on the right side
-    B.track([(xl, r0), (xr_, r0)], RING_W, N.GND)
-    B.track([(xl, r1), (xr_, r1)], RING_W, N.GND)
-    for a_, b_ in zip(jl, jl[1:]):
-        B.track([(xl, a_), (xl, b_)], RING_W, N.GND)
-    for a_, b_ in zip(jr, jr[1:]):
-        B.track([(xr_, a_), (xr_, b_)], RING_W, N.GND)
-    for top in (True, False):
-        f = (lambda y: y) if top else my
-        B.track([(xl, f(L.MAXI_GND_Y)), (max(cath[("MAXI", top)]), f(L.MAXI_GND_Y))], GND_W, N.GND)
-        B.track([(min(cath[("ATM", top)]), f(L.ATM_GND_Y)), (xr_, f(L.ATM_GND_Y))], GND_W, N.GND)
+    for top, yr in ((True, r0), (False, r1)):        # split at every junction (no T mid-segment)
+        xs = sorted({xl, xr_} | {x for t, x in ring_x if t == top})
+        for a_, b_ in zip(xs, xs[1:]):
+            B.track([(a_, yr), (b_, yr)], RING_W, N.GND)
+    B.track([(xl, r0), (xl, r1)], RING_W, N.GND)
+    B.track([(xr_, r0), (xr_, r1)], RING_W, N.GND)
 
     # ------------------------------------------------------------- +12V bus
     xa = L.MAXI_TERM_R + 0.1          # MAXI / ATM seam

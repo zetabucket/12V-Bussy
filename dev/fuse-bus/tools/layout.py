@@ -90,7 +90,7 @@ HOLE_KEEP_R = 4.5        # M4 head/washer keep-out radius (outer layers)
 
 # ---------------------------------------------------------------- floorplan
 GAP = 0.3                # body-to-body gap
-BAND = 4.3               # output-number row + LED + resistor + GND trace band height
+BAND = 3.4               # output-number row + LED + resistor band height
 
 # MAXI side (sets board height)
 MAXI_FRONT_Y = KF_EDGE
