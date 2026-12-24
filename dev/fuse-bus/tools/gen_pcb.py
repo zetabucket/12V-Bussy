@@ -29,6 +29,7 @@ SIG_W = 0.25
 VERSION = "SNBussy v0.6"
 ATM_FW = 1.9      # half-width of an ATM strip in the fan (keeps 0.6 mm square to the next fan)
 ATM_LED_DX, ATM_LED_DY, ATM_R_DY = 1.45, 1.2, 3.7    # ATM LED / R centres from column, body edge
+MAXI_LED_DX, MAXI_R_DX, MAXI_IND_DY = 0.45, 1.7, 1.92  # MAXI LED / R from strip edge, body edge
 ATM_SW = 2.0      # half-width of a strip / bus finger passing between two staggered holders
 SPOKE_W = {                     # thermal spoke width per footprint (mm)
     "XFCN_XF-507P-A_MAXI": 2.0,     # 40 A per clip, 2 pins
@@ -387,8 +388,16 @@ def build():
         r = comps[f"R{n}"]
         d = comps[f"D{n}"]
         if kind == "MAXI":
-            B.place(r, xc + 1.03, led_y, 180)      # 0603 resistor
-            B.place(d, xc - 1.5, led_y, 0)         # 0402 LED
+            # MAXI: the 3.35 mm between the terminal and holder courtyards is too short to
+            # stand LED + R in line, so both stand upright side by side at the strip's left
+            # edge (cathode and R pad 2 knocked out; R pad 1 is the output and stays in the pour)
+            yc = L.MAXI_BODY_Y + MAXI_IND_DY
+            for comp, x in ((d, el + MAXI_LED_DX), (r, el + MAXI_R_DX)):
+                # LED pad 1 (cathode) and R pad 1 (output) towards the terminal
+                B.place(comp, x, yc if top else my(yc), 90)
+                if (B.pad_pos(comp["ref"], 1)[1] < (yc if top else my(yc))) != top:
+                    B.fps[comp["ref"]].SetOrientationDegrees(270)
+                B.fps[comp["ref"]].Reference().SetVisible(False)
         else:
             # ATM: LED and R stand in line with the strip along its right edge (cathode
             # towards the terminal), so the pour notch is a 1.5 mm bite at the edge and the
@@ -407,6 +416,8 @@ def build():
                 B.fps[comp["ref"]].Reference().SetVisible(False)
         B.track([B.pad_pos(r["ref"], 2), B.pad_pos(d["ref"], 2)], SIG_W, N.led_net(ch))
         kx, ky = B.pad_pos(d["ref"], 1)
+        if kind == "MAXI":
+            gpath = [(gpath[0][0], ky)] + gpath[1:]
         if gpath is None:
             # ATM: 5 mm pitch leaves no room beside the LED row, so step towards the
             # terminal first, then into the gap between this column's pads and the last's.
@@ -416,7 +427,7 @@ def build():
         B.track([(kx, ky)] + gpath, SIG_W, N.GND)
         ring_x.append((top, gpath[-1][0]))
         num_y = (L.MAXI_NUM_Y if kind == "MAXI" else L.ATM_NUM_Y)
-        B.silk(px if kind == "MAXI" else c - 0.7, num_y if top else my(num_y), ch, size=1.2)
+        B.silk(px + 1.5 if kind == "MAXI" else c - 0.7, num_y if top else my(num_y), ch, size=1.2)
 
     # ------------------------------------------------------------- GND net
     # Perimeter ring in the outboard strip joins H1-H4; each LED band's GND collector runs

@@ -210,6 +210,9 @@ these short, wide pours.
   strip, cathode towards the terminal, with the GND return in the gap on the strip's right.
   The F.Cu strip at the LED row grew from 0.7 to 2.3 mm; the refdes silk for these 40 parts
   is hidden (no room at 5 mm pitch).
+- **MAXI LEDs:** the LED and resistor stand upright side by side at the strip's left edge.
+  The 3.35 mm between the KF207 and XF-507 courtyards is too short to stand them in line, so
+  the F.Cu strip at the LED row grew only from 6.6-7.0 to 7.2-7.6 mm (inner layers 10.2 mm).
 - **Thermal reliefs:** the MAXI holder, KF207 and DB252 pins use 4-spoke reliefs (2.0 / 1.5 /
   1.0 mm spokes) so solder can fill the barrels on 2 oz × 4 layers. J1 stays solid for its
   300 A path, so it needs preheat or a high-power iron.
