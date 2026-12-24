@@ -8,7 +8,7 @@ connection, and a "fuse present" LED on every output.
 | | |
 |---|---|
 | Board | 115.3 × 152.9 mm, 4 layers, **2 oz (70 µm) copper on every layer**, 1.6 mm FR4, ENIG |
-| Input | J1, Würth REDCUBE WP-BUCF 7461090 M8 press-fit power terminal, or its solder copy Sinhoo BUCF-2080-01 (LCSC C25168758). One M8 ring lug, right edge, centred between the two ATM rows |
+| Input | J1, XFCN TM86260206-2000 M8 solder power terminal (LCSC C45384762). One M8 ring lug, right edge, centred between the two ATM rows |
 | MAXI outputs | 8 × XFCN XF-507P-A through-hole holders (LCSC C5249802) → J2 (top-left) and J3 (bottom-left), Kefa KF207RB-10.16-4P (LCSC C2975094), 4 poles each |
 | ATM outputs | 20 × XFCN XF-508PVS-B-B-R SMT holders (LCSC C42419935) → J4 (top-right) and J5 (bottom-right), Dorabo DB252-5.0-10P-BK (LCSC C5454557), 10 poles each |
 | Indicators | 28 × (5.6 kΩ 0402 + green 0603 LED) from each output to GND |
@@ -63,7 +63,7 @@ Change `VERSION` in `tools/gen_pcb.py` to bump it.
 
 | Path | Limit | Set by |
 |---|---|---|
-| Input (J1) | **100 A continuous** | Set by the board copper and the seam at H5, not by J1. The Würth terminal is rated 350 A max at 20 °C (Würth notes the real limit depends on the PCB, lug and cable). Use a ring lug and cable sized for the upstream fuse. M8 lug torque **9 N·m**: hold the 16 mm cube with a wrench while torquing so the load does not go into the pins. |
+| Input (J1) | **100 A continuous** | Set by the board copper and the seam at H5, not by J1. The XFCN terminal is rated 300 A. Use a ring lug and cable sized for the upstream fuse. XFCN specifies only **3.0 N·m** on the clinched M8 nut, well under a normal M8 torque, so use a spring washer and do not over-torque. |
 | Bus at the MAXI/ATM seam (around H5) | ~100 A into the MAXI group | Narrowest bus cross-section (outer layers keep a 4.5 mm screw-head clearance) |
 | MAXI channel | **40 A fuse max, 32 A continuous** | XFCN XF-507P-A holder is rated 50 A by the maker, with no UL listing, so it is held to 40 A. Its four Ø4.2 mm plated pins tie all four copper layers directly. |
 | ATM channel | **10 A fuse max, 8 A continuous** | Dorabo DB252 terminal is UL 10 A (IEC 17.5 A) and takes 1.5 mm² / AWG 16 wire at most. The XF-508PVS holder (30 A maker rating) and the copper would allow 20 A. |
@@ -124,13 +124,11 @@ python3 gen_footprints.py && python3 gen_pcb.py && python3 gen_sch.py && python3
 
 ## Datasheet sources
 
-* Würth 7461090 (we-online.com/components/products/datasheet/7461090.pdf, rev 001.003):
-  16 × 16 mm brass cube, tin, 13.5 mm tall, M8 through thread, 20 press-fit pins 3.5 mm
-  long on the perimeter of a 12.7 mm square at 2.54 mm. PCB hole for HAL: drill
-  Ø1.60 −0.03, finished Ø1.45 ±0.05, 25–60 µm Cu (chemical tin: Ø1.475 ±0.05).
-  PCB 1.6–3.2 mm. 350 A max, 9 N·m, 40 N/pin insertion. The footprint uses a 1.45 mm
-  finished hole and 2.1 mm pads. The Sinhoo BUCF-2080-01 (LCSC C25168758) has the same
-  body and pin pattern per its drawing, with solder pins (no pin size given).
+* XFCN TM86260206-2000 (lcsc.com/datasheet/C45384762.pdf, rev A1 2025-02-19): U-shaped
+  H62 brass strap 3.0 mm thick, tin over nickel, 26.0 across the legs × 20.6 deep × 20.0
+  tall, clinched M8 nut. Each leg ends in 3 tabs 4.75 wide × 4.0 long at 7.63 mm pitch.
+  Maker PCB layout: 2 rows of slots 23.0 mm apart, slot 5.25 × 3.5 mm. 300 A, 3.0 N·m.
+  The footprint uses 3.5 × 5.25 mm plated slots with 5.6 × 7.0 mm pads.
 * Kefa KF207RB-10.16 (lcsc.com/datasheet/C2975094.pdf): Ø2.0 mm
   holes, 2 pins per pole 3.6 mm apart, poles alternate between two rows 10.16 mm
   apart (RB: pole 1 in the front row). Back row 6.6 mm
@@ -162,9 +160,9 @@ python3 gen_footprints.py && python3 gen_pcb.py && python3 gen_sch.py && python3
 `${KIPRJMOD}/FuseBus.3dshapes/...`, so they load wherever the project folder is cloned.
 
 * LED 0603 and R 0402: stock KiCad library models.
-* Würth REDCUBE M8 input, Kefa KF207RB, Dorabo DB252, XFCN XF-507P-A with a seated MAXI fuse, and XFCN XF-508PVS-B-B-R
+* XFCN M8 input terminal, Kefa KF207RB, Dorabo DB252, XFCN XF-507P-A with a seated MAXI fuse, and XFCN XF-508PVS-B-B-R
   with a seated mini fuse: envelope models from `tools/gen_3d.py` (cadquery). Outer size, lever, wire entries and
   fuse height match the datasheets; internal detail is simplified. Good for enclosure clearance, not photo renders.
-* Tallest part: MAXI fuse top at about 34 mm above the board (estimate). Kefa body is 31.2 mm, input terminal 13.5 mm.
+* Tallest part: MAXI fuse top at about 34 mm above the board (estimate). Kefa body is 31.2 mm, input terminal 20 mm.
 
 ![3D view](docs/fuse_bus_3d.png)

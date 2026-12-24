@@ -40,10 +40,10 @@ def led_net(ch):
 def components():
     """Return list of dicts: ref, value, footprint, symbol, pins {pad: net}."""
     comps = []
-    comps.append(dict(ref="J1", value="REDCUBE M8 7461090 (12V IN)",
-                      footprint="FuseBus:Wurth_REDCUBE_WP-BUCF_7461090_M8",
+    comps.append(dict(ref="J1", value="TM86260206-2000 M8 (12V IN)",
+                      footprint="FuseBus:XFCN_TM86260206-2000_M8",
                       symbol="Connector_Generic:Conn_01x02",
-                      pins={"1": BUS, "2": BUS}, mpn="Wurth 7461090 / Sinhoo BUCF-2080-01"))
+                      pins={"1": BUS, "2": BUS}, mpn="XFCN TM86260206-2000"))
     term = {"J2": ("KF207RB-10.16-4P", "Kefa_KF207RB-10.16-4P", 4, "Conn_01x04", "Kefa"),
             "J3": ("KF207RB-10.16-4P", "Kefa_KF207RB-10.16-4P", 4, "Conn_01x04", "Kefa"),
             "J4": ("DB252-5.0-10P-BK", "Dorabo_DB252-5.0-10P", 10, "Conn_01x10", "Dorabo"),
@@ -90,7 +90,7 @@ LCSC = {
     "XFCN XF-508PVS-B-B-R": "C42419935",
     "5.6k 1% 0402 AEC-Q200": "C25908",      # UNI-ROYAL 0402WGF5601TCE, JLC basic part
     "Kingbright APTD1608LZGCK": "C72043",   # substituted: Everlight 19-217/GHC-YR1S2/3T green 0603, JLC basic
-    "Wurth 7461090 / Sinhoo BUCF-2080-01": "C25168758",
+    "XFCN TM86260206-2000": "C45384762",
     "Kefa KF207RB-10.16-4P": "C2975094",
     "Dorabo DB252-5.0-10P-BK": "C5454557",
 }

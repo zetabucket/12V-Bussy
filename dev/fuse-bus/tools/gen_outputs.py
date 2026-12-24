@@ -40,7 +40,7 @@ def bom():
         w = csv.writer(f)
         w.writerow(["Qty", "References", "MPN / description", "Footprint", "Notes"])
         notes = {
-            "Wurth 7461090 / Sinhoo BUCF-2080-01": "12 V input, M8 stud terminal (ring lug), 350 A max terminal rating, board limited to 100 A. Wurth part is PRESS-FIT: not soldered by JLC, press in after assembly",
+            "XFCN TM86260206-2000": "12 V input, M8 stud solder terminal (ring lug), 300 A terminal rating, board limited to 100 A. M8 torque 3.0 N*m",
             "Kefa KF207RB-10.16-4P": "MAXI outputs, 4 poles, up to 16 mm2 / AWG 6, UL 58 A per pole",
             "Dorabo DB252-5.0-10P-BK": "ATM outputs, 10 poles, up to 1.5 mm2 / AWG 16, UL 10 A",
             "XFCN XF-507P-A": "Through-hole MAXI holder, 50 A maker rating (not UL); MAXI fuse held to 40 A",

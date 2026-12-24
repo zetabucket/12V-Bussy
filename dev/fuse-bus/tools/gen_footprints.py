@@ -1,6 +1,6 @@
 """Build the project footprint library dev/kicad/FuseBus.pretty.
 
-Terminal footprints are drawn from the Kefa / Dorabo LCSC datasheets and the Wurth 7461090 drawing (see README.md).
+Terminal footprints are drawn from the Kefa / Dorabo LCSC datasheets and the XFCN TM86260206-2000 drawing (see README.md).
 The XFCN XF-507P-A MAXI holder is drawn from the XFCN drawing; the SMT XFCN
 XF-508PVS-B-B-R mini holder from its XFCN mounting detail. LED, resistor and mounting-hole footprints
 are copied from the stock KiCad libraries so the project is self-contained.
@@ -95,34 +95,38 @@ def kf207(poles, variant):
     return fp
 
 
-def redcube_m8():
-    """Wurth REDCUBE WP-BUCF 7461090 / Sinhoo BUCF-2080-01 M8 threaded power terminal.
-    Origin at the thread centre. 20 pins on a 12.7 mm square at 2.54 mm pitch. Pads are
-    numbered 1 (left and top sides) and 2 (right and bottom sides) so the two-pin
-    connector symbol already in the schematic maps onto them; both carry +12V."""
-    name = "Wurth_REDCUBE_WP-BUCF_7461090_M8"
-    fp = new_fp(name, "Wurth REDCUBE WP-BUCF 7461090 press-fit M8 power terminal (Sinhoo BUCF-2080-01 "
-                "solder version, LCSC C25168758). 16 x 16 mm, 20 pins 2.54 mm on 12.7 mm square. "
-                f"Finished hole {L.RC_HOLE} mm +/-0.05 (HAL; drill 1.60 -0.03). 350 A max, 9 N*m. "
-                "Datasheet we-online.com 7461090")
-    h = L.RC_SPAN / 2
-    n = round(L.RC_SPAN / L.RC_PITCH)
-    seen = set()
-    for i in range(n + 1):
-        for j in range(n + 1):
-            if i in (0, n) or j in (0, n):
-                x, y = -h + i * L.RC_PITCH, -h + j * L.RC_PITCH
-                key = (round(x, 3), round(y, 3))
-                if key in seen:
-                    continue
-                seen.add(key)
-                num = 1 if (i == 0 or (j == 0 and i < n)) else 2
-                tht_pad(fp, num, x, y, L.RC_HOLE, L.RC_PAD)
-    assert len(seen) == 20
-    b = L.RC_BODY / 2
-    rect(fp, pcbnew.F_Fab, -b, -b, b, b, 0.1)
-    rect(fp, pcbnew.F_CrtYd, -b - 0.25, -b - 0.25, b + 0.25, b + 0.25, 0.05)
-    rect(fp, pcbnew.F_SilkS, -b - 0.15, -b - 0.15, b + 0.15, b + 0.15, 0.15)
+def oval_pad(fp, num, x, y, drill, size):
+    p = pcbnew.PAD(fp)
+    p.SetNumber(str(num))
+    p.SetAttribute(pcbnew.PAD_ATTRIB_PTH)
+    p.SetShape(pcbnew.PAD_SHAPE_OVAL)
+    p.SetSize(V(*size))
+    p.SetDrillShape(pcbnew.PAD_DRILL_SHAPE_OBLONG)
+    p.SetDrillSize(V(*drill))
+    p.SetLayerSet(pcbnew.PAD.PTHMask())
+    p.SetPos0(V(x, y))
+    p.SetPosition(V(x, y))
+    p.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+    fp.Add(p)
+
+
+def tm8626():
+    """XFCN TM86260206-2000 M8 PCB solder terminal (LCSC C45384762). Origin at the stud
+    centre. Two legs at x = +/-11.5, each with 3 tabs at 7.63 mm pitch in plated slots.
+    Pads: 1 = left leg, 2 = right leg, both +12V (fits the two-pin schematic symbol)."""
+    name = "XFCN_TM86260206-2000_M8"
+    fp = new_fp(name, "XFCN TM86260206-2000 M8 PCB solder power terminal, 300 A, 6 tabs "
+                f"4.75 x 3.0 mm in {L.TM_SLOT[0]} x {L.TM_SLOT[1]} mm plated slots, rows {L.TM_ROW} mm "
+                "apart, 7.63 mm pitch. Datasheet lcsc.com C45384762")
+    for num, x in ((1, -L.TM_ROW / 2), (2, L.TM_ROW / 2)):
+        for k in (-1, 0, 1):
+            oval_pad(fp, num, x, k * L.TM_PITCH, L.TM_SLOT, L.TM_PAD)
+    w, d = L.TM_W / 2, L.TM_D / 2
+    rect(fp, pcbnew.F_Fab, -w, -d, w, d, 0.1)
+    pw = max(w, L.TM_ROW / 2 + L.TM_PAD[0] / 2)       # pads stick out past the strap
+    pd = max(d, L.TM_PITCH + L.TM_PAD[1] / 2)
+    rect(fp, pcbnew.F_CrtYd, -pw - 0.25, -pd - 0.25, pw + 0.25, pd + 0.25, 0.05)
+    rect(fp, pcbnew.F_SilkS, -pw - 0.3, -pd - 0.3, pw + 0.3, pd + 0.3, 0.15)
     c = pcbnew.FP_SHAPE(fp, pcbnew.SHAPE_T_CIRCLE)
     c.SetCenter0(V(0, 0))
     c.SetEnd0(V(4.0, 0))
@@ -245,7 +249,7 @@ def mh_pad():
 
 
 MODELS = {
-    "Wurth_REDCUBE_WP-BUCF_7461090_M8": ["Wurth_REDCUBE_WP-BUCF_7461090_M8.step"],
+    "XFCN_TM86260206-2000_M8": ["XFCN_TM86260206-2000_M8.step"],
     "Kefa_KF207RB-10.16-4P": ["Kefa_KF207RB-10.16-4P.step"],
     "Dorabo_DB252-5.0-10P": ["Dorabo_DB252-5.0-10P.step"],
     "XFCN_XF-507P-A_MAXI": ["XFCN_XF-507P-A_MAXI.step"],
@@ -270,7 +274,7 @@ def main():
         shutil.rmtree(LIB)
     os.makedirs(LIB)
     fps = [
-        redcube_m8(),
+        tm8626(),
         kf207(4, "B"),
         db252(10),
         xf507p_a(),

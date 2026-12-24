@@ -368,7 +368,7 @@ def build():
         B.zone(mirror_pts(fz), N.BUS, priority=1, name=f"BUS_FINGER_B{idx}")
 
     # ------------------------------------------------------------ silkscreen
-    B.silk(L.INPUT_X - 2.0, L.Y_C - L.RC_BODY / 2 - 1.6, "+12V IN  M8  100A MAX", size=1.2)
+    B.silk(L.INPUT_X - 2.0, L.Y_C - (L.TM_PITCH + L.TM_PAD[1] / 2) - 1.4, "+12V IN  M8  100A MAX", size=1.2)
     # outboard output numbers, readable from the wire side of each terminal
     for (ch, kind, half, idx, tref, pole) in N.CHANNELS:
         x = L.MAXI_POLE_X[idx] if kind == "MAXI" else L.ATM_COL_X[idx]
@@ -382,7 +382,7 @@ def build():
                         ("INPUT 100A CONT. MAX  |  4L 2oz", 0.5, 1.5),
                         ("LED ON = FUSE PRESENT & OUTPUT LIVE", 3.5, 1.5),
                         ("H1-H4 PLATED = GND (CHASSIS)   H5 = NYLON ONLY", 6.5, 1.2),
-                        ("github.com/zetabucket/Fuse-Bus", 9.5, 1.2)):
+                        ("github.com/zetabucket/Fuse-Bus", -9.5, 1.2)):
         B.silk(cx, cy + dy, txt, size=sz, layer=pcbnew.B_SilkS, mirror=True)
     # version mark: sad fumo + version text, side by side (bottom side, reads correctly from below)
     B.silk(cx - 9.5, L.Y_C + 21.0, VERSION, size=2.0, layer=pcbnew.B_SilkS, mirror=True)
