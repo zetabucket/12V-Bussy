@@ -27,6 +27,12 @@ RING_W = 1.0
 SIG_W = 0.25
 VERSION = "SNBussy v0.6"
 VIA_D, VIA_DRILL = 0.65, 0.35     # stitching vias for the SMT fuse holder pads
+# Thermal via grid in the +12 V bus: ties all four 2 oz layers together and carries heat
+# through to a back-side heatsink (insulating pad). Tented both sides.
+TV_D, TV_DRILL, TV_PITCH = 0.6, 0.3, 2.5
+TV_EDGE = 0.45                    # via ring to the edge of the filled pour, every layer
+TV_PAD_CLR = 0.6                  # via ring to any pad (no via-in-pad, no wicking)
+TV_VIA_CLR = 0.9                  # centre to centre against existing vias
 
 
 def V(x, y):
@@ -398,13 +404,69 @@ def main():
     b = pcbnew.LoadBoard(OUT)
     b.BuildConnectivity()
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+    n = thermal_vias(b)
+    pcbnew.ZONE_FILLER(b).Fill(b.Zones())
     pcbnew.SaveBoard(OUT, b)
-    print("saved", OUT)
+    print("saved", OUT, "| thermal vias:", n)
     print("board", L.OUTER_W, "x", L.OUTER_H)
     rpt = os.path.join(KDIR, "drc_report.txt")
     pcbnew.WriteDRCReport(b, rpt, pcbnew.EDA_UNITS_MILLIMETRES, True)
     print("drc ->", rpt)
     add_stackup(OUT)
+
+
+def thermal_vias(b):
+    """Grid of tented vias wherever the +12 V pour is solid on all four layers."""
+    import math
+    net = b.FindNet(N.BUS)
+    zones = [z for z in b.Zones() if not z.GetIsRuleArea() and z.GetNetname() == N.BUS]
+    rules = [z for z in b.Zones() if z.GetIsRuleArea() and z.GetDoNotAllowVias()]
+    pads = [p for fp in b.GetFootprints() for p in fp.Pads()]
+    holes = [(fp.GetPosition(), fp) for fp in b.GetFootprints()]
+    old = [v.GetPosition() for v in b.GetTracks() if v.GetClass() == "PCB_VIA"]
+    r = TV_D / 2 + TV_EDGE
+    ring = [(r * math.cos(k * math.pi / 6), r * math.sin(k * math.pi / 6)) for k in range(12)] + [(0, 0)]
+
+    def solid(x, y):
+        for layer in CU:
+            polys = [z.GetFilledPolysList(layer) for z in zones if z.IsOnLayer(layer)]
+            for dx, dy in ring:
+                pt = pcbnew.VECTOR2I(mm(OX + x + dx), mm(OY + y + dy))
+                if not any(p.Contains(pt) for p in polys):
+                    return False
+        return True
+
+    def clear(x, y):
+        pt = pcbnew.VECTOR2I(mm(OX + x), mm(OY + y))
+        for z in rules:
+            if z.Outline().Contains(pt):
+                return False
+        for p in pads:
+            bb = p.GetBoundingBox()
+            bb.Inflate(mm(TV_PAD_CLR + TV_D / 2))
+            if bb.Contains(pt):
+                return False
+        for q in old:
+            if math.hypot((q.x - pt.x) / 1e6, (q.y - pt.y) / 1e6) < TV_VIA_CLR:
+                return False
+        return True
+
+    n = 0
+    nx, ny = int(L.BOARD_W / TV_PITCH), int(L.BOARD_H / TV_PITCH)
+    x0 = (L.BOARD_W - (nx - 1) * TV_PITCH) / 2
+    y0 = (L.BOARD_H - (ny - 1) * TV_PITCH) / 2
+    for i in range(nx):
+        for j in range(ny):
+            x, y = x0 + i * TV_PITCH, y0 + j * TV_PITCH
+            if clear(x, y) and solid(x, y):
+                v = pcbnew.PCB_VIA(b)
+                v.SetPosition(pcbnew.VECTOR2I(mm(OX + x), mm(OY + y)))
+                v.SetWidth(mm(TV_D))
+                v.SetDrill(mm(TV_DRILL))
+                v.SetNet(net)
+                b.Add(v)
+                n += 1
+    return n
 
 
 STACKUP = """    (stackup
