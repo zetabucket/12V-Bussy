@@ -1,8 +1,8 @@
 """Build the project footprint library dev/kicad/FuseBus.pretty.
 
 Terminal footprints are drawn from the Kefa / Dorabo LCSC datasheets (see README.md).
-The SMT Keystone fuse holders (3582 MAXI, 3588 mini) are drawn from the
-Keystone catalog mounting details. LED, resistor and mounting-hole footprints
+The XFCN XF-507P-A MAXI holder is drawn from the XFCN drawing; the SMT Keystone
+3588 mini holder from the Keystone catalog mounting detail. LED, resistor and mounting-hole footprints
 are copied from the stock KiCad libraries so the project is self-contained.
 """
 import os
@@ -140,29 +140,34 @@ def smt_holder(name, descr, ref_y):
     return fp
 
 
-def keystone_3582():
-    """SMT MAXI holder. Origin = holder centre, blade axis = x. Pad 1 (line) at -x."""
-    fp = smt_holder("Keystone_3582_MAXI_SMT",
-                    "Keystone 3582 SMT MAXI blade fuse holder (UL 40 A), catalog K75 p46. "
-                    "Pads 12.2 x 6.4 per Keystone mounting detail. Pad 1 = line, pad 2 = load. "
-                    "Current reaches the inner layers through the via fields placed by gen_pcb.py.", 0)
+def xf507p_a():
+    """XFCN XF-507P-A through-hole MAXI holder. Origin = holder centre, blade axis = x.
+    Pad 1 (line) = the two pins at -x, pad 2 (load) = the two pins at +x."""
+    fp = new_fp("XFCN_XF-507P-A_MAXI",
+                "XFCN XF-507P-A through-hole MAXI blade fuse holder, 50 A (maker rating), LCSC C5249802. "
+                f"Four {L.XF507_DRILL} mm holes 7.3 / 13.7 / 7.3 per XFCN drawing rev A1. "
+                "Pad 1 = line, pad 2 = load.", ref="F")
     for num, sx in ((1, -1), (2, 1)):
-        smd_pad(fp, num, sx * L.K3582_PAD_X, 0, L.K3582_PAD_L, L.K3582_PAD_W)
-    bl, bw = L.K3582_BODY_L / 2, L.K3582_BODY_W / 2
+        for px in (L.XF507_PIN_IN, L.XF507_PIN_OUT):
+            tht_pad(fp, num, sx * px, 0, L.XF507_DRILL, L.XF507_PAD)
+    bl, bw = L.XF507_L / 2, L.XF507_W / 2
     rect(fp, pcbnew.F_Fab, -bl, -bw, bl, bw, 0.1)
-    hw = L.K3555_FUSE_W / 2               # MAXI fuse body above the housing
+    hw = L.K3555_FUSE_W / 2               # MAXI fuse body above the holder
     rect(fp, pcbnew.F_Fab, -14.6, -hw + 0.15, 14.6, hw - 0.15, 0.1)
-    # silk: housing sides only, between the pads
-    for y in (-bw - 0.15, bw + 0.15):
-        s = pcbnew.FP_SHAPE(fp, pcbnew.SHAPE_T_SEGMENT)
-        x = L.K3582_PAD_X - L.K3582_PAD_L / 2 - 0.4
-        s.SetStart0(V(-x, y))
-        s.SetEnd0(V(x, y))
-        s.SetLayer(pcbnew.F_SilkS)
-        s.SetWidth(mm(0.12))
-        fp.Add(s)
-    sp = L.K3582_SPAN / 2
-    rect(fp, pcbnew.F_CrtYd, -sp, -hw - 0.2, sp, hw + 0.2, 0.05)
+    # silk: load end of the base only (sides run between pads; the line ends of the top and
+    # bottom holders sit 0.3 mm apart at the bus centre line)
+    for sx in (1,):
+        s_ = pcbnew.FP_SHAPE(fp, pcbnew.SHAPE_T_SEGMENT)
+        s_.SetStart0(V(sx * (bl + 0.15), -bw - 0.15))
+        s_.SetEnd0(V(sx * (bl + 0.15), bw + 0.15))
+        s_.SetLayer(pcbnew.F_SilkS)
+        s_.SetWidth(mm(0.12))
+        fp.Add(s_)
+    rect(fp, pcbnew.F_CrtYd, -bl - 0.1, -hw - 0.2, bl + 0.1, hw + 0.2, 0.05)
+    fp.Reference().SetPos0(V(0, 0))
+    fp.Reference().SetLayer(pcbnew.F_Fab)
+    fp.Value().SetPos0(V(0, 1.2))
+    fp.Value().SetLayer(pcbnew.F_Fab)
     return fp
 
 
@@ -202,7 +207,7 @@ MODELS = {
     "Kefa_KF207RA-10.16-2P": ["Kefa_KF207RA-10.16-2P.step"],
     "Kefa_KF207RB-10.16-4P": ["Kefa_KF207RB-10.16-4P.step"],
     "Dorabo_DB252-5.0-10P": ["Dorabo_DB252-5.0-10P.step"],
-    "Keystone_3582_MAXI_SMT": ["Keystone_3582_MAXI.step"],
+    "XFCN_XF-507P-A_MAXI": ["XFCN_XF-507P-A_MAXI.step"],
     "Keystone_3588_ATM_SMT": ["Keystone_3588_ATM.step"],
     "LED_0603_1608Metric": ["LED_0603_1608Metric.step"],
     "R_0402_1005Metric": ["R_0402_1005Metric.step"],
@@ -227,7 +232,7 @@ def main():
         kf207(2, "A"),
         kf207(4, "B"),
         db252(10),
-        keystone_3582(),
+        xf507p_a(),
         keystone_3588(),
         stock("LED_SMD.pretty", "LED_0603_1608Metric"),
         stock("Resistor_SMD.pretty", "R_0402_1005Metric"),

@@ -43,7 +43,7 @@ def bom():
             "Kefa KF207RA-10.16-2P": "12 V input, 2 poles, up to 16 mm2 / AWG 6, UL 58 A per pole",
             "Kefa KF207RB-10.16-4P": "MAXI outputs, 4 poles, up to 16 mm2 / AWG 6, UL 58 A per pole",
             "Dorabo DB252-5.0-10P-BK": "ATM outputs, 10 poles, up to 1.5 mm2 / AWG 16, UL 10 A",
-            "Keystone 3582": "SMT MAXI holder, UL 40 A: limits MAXI fuse to 40 A",
+            "XFCN XF-507P-A": "Through-hole MAXI holder, 50 A maker rating (not UL); MAXI fuse held to 40 A",
             "Keystone 3588": "SMT mini/ATM holder, UL 20 A",
             "Kingbright APTD1608LZGCK": "Any 0603 green LED bright at 2 mA works",
             "5.6k 1% 0402 AEC-Q200": "~2 mA LED current at 14.4 V",

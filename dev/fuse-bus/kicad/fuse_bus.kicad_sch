@@ -9,7 +9,7 @@
 		(date "2026-12-23")
 		(rev "A")
 		(company "RX7 FD EV conversion")
-		(comment 1 "8x MAXI (Keystone 3582 SMT) + 20x ATM (Keystone 3588 SMT), LCSC lever terminals (Kefa KF207 / Dorabo DB252)")
+		(comment 1 "8x MAXI (XFCN XF-507P-A THT) + 20x ATM (Keystone 3588 SMT), LCSC lever terminals (Kefa KF207 / Dorabo DB252)")
 		(comment 2 "LED on = fuse present and output live. GND via plated mounting holes H1-H4")
 	)
 	(lib_symbols
@@ -1878,7 +1878,7 @@
 		)
 		(uuid "a7a2d22f-0dcd-5554-890c-52fee274dabf")
 	)
-	(text "MAXI F1-F8: Keystone 3582 SMT holders are UL 40 A -> 40 A fuse max, 32 A continuous."
+	(text "MAXI F1-F8: XFCN XF-507P-A holders (50 A maker rating, derated) -> 40 A fuse max, 32 A continuous."
 		(exclude_from_sim no)
 		(at 234.188 231.394 0)
 		(effects
@@ -3973,7 +3973,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3582_MAXI_SMT"
+		(property "Footprint" "FuseBus:XFCN_XF-507P-A_MAXI"
 			(at 50.8 91.44 90)
 			(hide yes)
 			(show_name no)
@@ -4005,7 +4005,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3582"
+		(property "MPN" "XFCN XF-507P-A"
 			(at 50.8 91.44 90)
 			(hide yes)
 			(show_name no)
@@ -5304,7 +5304,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3582_MAXI_SMT"
+		(property "Footprint" "FuseBus:XFCN_XF-507P-A_MAXI"
 			(at 50.8 60.96 90)
 			(hide yes)
 			(show_name no)
@@ -5336,7 +5336,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3582"
+		(property "MPN" "XFCN XF-507P-A"
 			(at 50.8 60.96 90)
 			(hide yes)
 			(show_name no)
@@ -7155,7 +7155,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3582_MAXI_SMT"
+		(property "Footprint" "FuseBus:XFCN_XF-507P-A_MAXI"
 			(at 50.8 137.16 90)
 			(hide yes)
 			(show_name no)
@@ -7187,7 +7187,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3582"
+		(property "MPN" "XFCN XF-507P-A"
 			(at 50.8 137.16 90)
 			(hide yes)
 			(show_name no)
@@ -9332,7 +9332,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3582_MAXI_SMT"
+		(property "Footprint" "FuseBus:XFCN_XF-507P-A_MAXI"
 			(at 50.8 45.72 90)
 			(hide yes)
 			(show_name no)
@@ -9364,7 +9364,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3582"
+		(property "MPN" "XFCN XF-507P-A"
 			(at 50.8 45.72 90)
 			(hide yes)
 			(show_name no)
@@ -10144,7 +10144,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3582_MAXI_SMT"
+		(property "Footprint" "FuseBus:XFCN_XF-507P-A_MAXI"
 			(at 50.8 152.4 90)
 			(hide yes)
 			(show_name no)
@@ -10176,7 +10176,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3582"
+		(property "MPN" "XFCN XF-507P-A"
 			(at 50.8 152.4 90)
 			(hide yes)
 			(show_name no)
@@ -11259,7 +11259,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3582_MAXI_SMT"
+		(property "Footprint" "FuseBus:XFCN_XF-507P-A_MAXI"
 			(at 50.8 76.2 90)
 			(hide yes)
 			(show_name no)
@@ -11291,7 +11291,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3582"
+		(property "MPN" "XFCN XF-507P-A"
 			(at 50.8 76.2 90)
 			(hide yes)
 			(show_name no)
@@ -11510,7 +11510,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3582_MAXI_SMT"
+		(property "Footprint" "FuseBus:XFCN_XF-507P-A_MAXI"
 			(at 50.8 121.92 90)
 			(hide yes)
 			(show_name no)
@@ -11542,7 +11542,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3582"
+		(property "MPN" "XFCN XF-507P-A"
 			(at 50.8 121.92 90)
 			(hide yes)
 			(show_name no)
@@ -16397,7 +16397,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Keystone_3582_MAXI_SMT"
+		(property "Footprint" "FuseBus:XFCN_XF-507P-A_MAXI"
 			(at 50.8 106.68 90)
 			(hide yes)
 			(show_name no)
@@ -16429,7 +16429,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3582"
+		(property "MPN" "XFCN XF-507P-A"
 			(at 50.8 106.68 90)
 			(hide yes)
 			(show_name no)
