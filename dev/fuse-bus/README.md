@@ -12,7 +12,7 @@ connection, and a "fuse present" LED on every output.
 | MAXI outputs | 8 × XFCN XF-507P-A through-hole holders (LCSC C5249802) → J2 (top-left) and J3 (bottom-left), Kefa KF207RB-10.16-4P (LCSC C2975094), 4 poles each |
 | ATM outputs | 20 × XFCN XF-508PVS-B-B-R SMT holders (LCSC C42419935) → J4 (top-right) and J5 (bottom-right), Dorabo DB252-5.0-10P-BK (LCSC C5454557), 10 poles each |
 | Indicators | 28 × (5.6 kΩ 0402 + green 0603 LED) from each output to GND |
-| Mounting | 4 × M4 plated corner holes (GND), joined by a 1.0 mm GND ring around the perimeter, + 1 × M4 non-plated centre hole (12 mm copper-free ring on the outer layers; metal M4 OK with a washer ≤ 10 mm OD) |
+| Mounting | 4 × M3 plated corner holes (Ø3.2 mm) (GND), joined by a 1.0 mm GND ring around the perimeter, + 1 × M3 non-plated centre hole (Ø3.2 mm) (12 mm copper-free ring on the outer layers; metal M3 OK with a washer ≤ 10 mm OD) |
 
 The bottom silkscreen carries the version mark "SNBussy v0.6" next to a sad-fumo
 logo traced from a photo (`tools/fumo_art.py`, vector copy in `docs/sad_fumo.svg`).
@@ -103,7 +103,7 @@ missing fuse, a blown fuse, or a dead bus.
 
 * This is an LV 12-36 V system, not HV, but a 12 V or 24 V battery can deliver kA into a
   short. H5 sits in the +12 V bus pour with a 12 mm copper-free ring on both
-  outer layers (1.5 mm from the hole wall on the inner layers). A metal M4 is fine
+  outer layers (1.5 mm from the hole wall on the inner layers). A metal M3 is fine
   with a standard washer (≤ 10 mm OD) or standoff (≤ 10 mm across); never a fender
   washer, which would reach the live bus copper under the solder mask.
 * If any output feeds safety loads (contactor coils, HVIL / watchdog relay, BMS,

@@ -241,10 +241,11 @@ def stock(lib, name, new=None):
 
 
 def mh_pad():
-    """M4 plated hole with a 7.6 mm ring so it stays 0.7 mm off the board edge."""
-    fp = stock("MountingHole.pretty", "MountingHole_4.3mm_M4_Pad", "MountingHole_4.3mm_M4_Pad7.6")
+    """M3 plated hole with a 7.6 mm ring (washer/standoff contact for the GND path)."""
+    fp = stock("MountingHole.pretty", "MountingHole_3.2mm_M3_Pad", "MountingHole_3.2mm_M3_Pad7.6")
     for p in fp.Pads():
         p.SetSize(V(7.6, 7.6))
+    fp.Reference().SetLayer(pcbnew.F_Fab)       # no room for silk text beside the ring
     return fp
 
 
@@ -282,7 +283,7 @@ def main():
         stock("LED_SMD.pretty", "LED_0603_1608Metric"),
         stock("Resistor_SMD.pretty", "R_0402_1005Metric"),
         mh_pad(),
-        stock("MountingHole.pretty", "MountingHole_4.3mm_M4"),
+        stock("MountingHole.pretty", "MountingHole_3.2mm_M3"),
     ]
     for fp in fps:
         set_models(fp)

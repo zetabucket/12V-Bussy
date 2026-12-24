@@ -270,9 +270,7 @@ def build():
                            ((hi, hi), (L.BOARD_W - hi, hi), (L.BOARD_W - hi, L.BOARD_H - hi), (hi, L.BOARD_H - hi))):
         B.place(comps[ref], x, y, 0)
         down = y < L.BOARD_H / 2                       # symbol on the board side of the hole
-        # bottom holes carry their reference text above them: step the symbol inboard of it
-        sx = x if down else x + (2.6 if x < L.BOARD_W / 2 else -2.6)
-        B.gnd_symbol(sx, y + (4.4 if down else -4.4), 1 if down else -1)
+        B.gnd_symbol(x, y + (4.4 if down else -4.4), 1 if down else -1)
     B.place(comps["H5"], *L.CENTER_HOLE, 0)
     B.keepout_circle(*L.CENTER_HOLE, L.H5_KEEP_R, [pcbnew.F_Cu, pcbnew.B_Cu])
     B.keepout_circle(*L.CENTER_HOLE, L.H5_KEEP_IN, [pcbnew.In1_Cu, pcbnew.In2_Cu])

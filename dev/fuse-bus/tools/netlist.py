@@ -74,9 +74,9 @@ def components():
                           symbol="Device:LED", pins={"1": GND, "2": led_net(ch)},
                           mpn="Kingbright APTD1608LZGCK"))
     for k in range(1, 5):
-        comps.append(dict(ref=f"H{k}", value="M4 GND", footprint="FuseBus:MountingHole_4.3mm_M4_Pad7.6",
+        comps.append(dict(ref=f"H{k}", value="M3 GND", footprint="FuseBus:MountingHole_3.2mm_M3_Pad7.6",
                           symbol="Mechanical:MountingHole_Pad", pins={"1": GND}, mpn="-"))
-    comps.append(dict(ref="H5", value="M4", footprint="FuseBus:MountingHole_4.3mm_M4",
+    comps.append(dict(ref="H5", value="M3", footprint="FuseBus:MountingHole_3.2mm_M3",
                       symbol="Mechanical:MountingHole", pins={}, mpn="-"))
     for c in comps:
         c["uuid"] = uid("sym-" + c["ref"])

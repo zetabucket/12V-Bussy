@@ -5472,7 +5472,7 @@
 				)
 			)
 		)
-		(property "Value" "M4"
+		(property "Value" "M3"
 			(at 360.68 68.58 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5482,7 +5482,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:MountingHole_4.3mm_M4"
+		(property "Footprint" "FuseBus:MountingHole_3.2mm_M3"
 			(at 360.68 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -6202,7 +6202,7 @@
 				)
 			)
 		)
-		(property "Value" "M4 GND"
+		(property "Value" "M3 GND"
 			(at 360.68 43.18 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6212,7 +6212,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:MountingHole_4.3mm_M4_Pad7.6"
+		(property "Footprint" "FuseBus:MountingHole_3.2mm_M3_Pad7.6"
 			(at 360.68 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -10744,7 +10744,7 @@
 				)
 			)
 		)
-		(property "Value" "M4 GND"
+		(property "Value" "M3 GND"
 			(at 381 43.18 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10754,7 +10754,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:MountingHole_4.3mm_M4_Pad7.6"
+		(property "Footprint" "FuseBus:MountingHole_3.2mm_M3_Pad7.6"
 			(at 381 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -11338,7 +11338,7 @@
 				)
 			)
 		)
-		(property "Value" "M4 GND"
+		(property "Value" "M3 GND"
 			(at 370.84 43.18 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11348,7 +11348,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:MountingHole_4.3mm_M4_Pad7.6"
+		(property "Footprint" "FuseBus:MountingHole_3.2mm_M3_Pad7.6"
 			(at 370.84 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -16476,7 +16476,7 @@
 				)
 			)
 		)
-		(property "Value" "M4 GND"
+		(property "Value" "M3 GND"
 			(at 391.16 43.18 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16486,7 +16486,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:MountingHole_4.3mm_M4_Pad7.6"
+		(property "Footprint" "FuseBus:MountingHole_3.2mm_M3_Pad7.6"
 			(at 391.16 50.8 0)
 			(hide yes)
 			(show_name no)

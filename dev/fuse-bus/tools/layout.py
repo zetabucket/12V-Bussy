@@ -90,7 +90,7 @@ K3568_POST = K3568_PRE
 KF_EDGE = KF_ENTRY + 0.4
 
 # Corner holes
-HOLE_D = 4.3
+HOLE_D = 3.2
 HOLE_INSET = 4.5         # hole centre from the OUTER board edge
 # Outboard strip on every side (outside the terminal bodies): big output numbers next
 # to the terminal faces and the GND ring tying the four corner holes together, so no
@@ -100,10 +100,10 @@ MARGIN = 4.5
 NUM_OUT = -1.5           # number row centre, outside the inner frame edge
 RING_OUT = -MARGIN + 1.0 # GND ring centre (1.0 mm track, 0.5 mm to the edge)
 HOLE_C = HOLE_INSET - MARGIN   # hole centre in inner-frame coordinates
-HOLE_KEEP_R = 4.5        # M4 head/washer keep-out radius (outer layers)
-H5_KEEP_R = 6.0          # centre hole (metal M4 allowed): 12 mm copper-free on F/B.Cu,
+HOLE_KEEP_R = 4.5        # screw head/washer keep-out radius (outer layers; M3 DIN 125 washer is 7 mm)
+H5_KEEP_R = 6.0          # centre hole (metal M3 allowed): 12 mm copper-free on F/B.Cu,
                          # 1.5 mm over a 9 mm DIN 125 washer / 8 mm standoff
-H5_KEEP_IN = 2.15 + 1.5  # inner layers: 1.5 mm from the hole wall
+H5_KEEP_IN = HOLE_D / 2 + 1.5  # inner layers: 1.5 mm from the hole wall
 
 # ---------------------------------------------------------------- floorplan
 GAP = 0.3                # body-to-body gap
