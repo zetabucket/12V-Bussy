@@ -7,12 +7,12 @@ connection, and a "fuse present" LED on every output.
 
 | | |
 |---|---|
-| Board | 115.4 × 145.7 mm, 4 layers, **2 oz (70 µm) copper on every layer**, 1.6 mm FR4, ENIG |
+| Board | 115.3 × 154.7 mm, 4 layers, **2 oz (70 µm) copper on every layer**, 1.6 mm FR4, ENIG |
 | Input | J1, Kefa KF207RA-10.16-2P (LCSC C2975087), 2 poles, up to 16 mm² (AWG 6) each, right edge, centred between the two ATM rows |
 | MAXI outputs | 8 × XFCN XF-507P-A through-hole holders (LCSC C5249802) → J2 (top-left) and J3 (bottom-left), Kefa KF207RB-10.16-4P (LCSC C2975094), 4 poles each |
 | ATM outputs | 20 × XFCN XF-508PVS-B-B-R SMT holders (LCSC C42419935) → J4 (top-right) and J5 (bottom-right), Dorabo DB252-5.0-10P-BK (LCSC C5454557), 10 poles each |
 | Indicators | 28 × (5.6 kΩ 0402 + green 0603 LED) from each output to GND |
-| Mounting | 4 × M4 plated corner holes (GND) + 1 × M4 non-plated centre hole (nylon only) |
+| Mounting | 4 × M4 plated corner holes (GND), joined by a 1.0 mm GND ring around the perimeter, + 1 × M4 non-plated centre hole (nylon only) |
 
 The bottom silkscreen carries the version mark "SNBussy v0.6" next to a sad-fumo
 logo traced from a photo (`tools/fumo_art.py`, vector copy in `docs/sad_fumo.svg`).
@@ -45,10 +45,16 @@ Change `VERSION` in `tools/gen_pcb.py` to bump it.
    The XF-507P-A is 35.8 mm long against the 3582's 44.5 mm span, which took
    17.4 mm off the board height. The terminal is centred over them, so
    the outputs fan out by ±4.5 mm at most.
-4. **Output numbers and LEDs sit in a 4.3 mm band** just inside each terminal block:
+4. **A 4.5 mm outboard strip runs around the whole board.** It carries large output
+   numbers (M1…M8 at 2.0 mm, A1…A20 at 1.6 mm, "+12V" at the input) right outside each
+   terminal's wire-entry face, and the GND ring that ties the four corner holes
+   together. Each LED band's GND collector runs sideways out to that ring (MAXI bands
+   to the left edge, ATM bands to the right edge), so no GND track crosses the +12 V
+   bus or the input terminal.
+5. **Output numbers and LEDs also sit in a 4.3 mm band** just inside each terminal block:
    a 1.2 mm M1…M8 / A1…A20 label directly under each terminal pole, then the LED
    and its resistor. They stay visible when every fuse is fitted.
-5. **The centre hole H5** sits in the gap between the MAXI and ATM groups,
+6. **The centre hole H5** sits in the gap between the MAXI and ATM groups,
    on the bus centre line. It is about 4.5 mm right of true centre because the
    MAXI fuse bodies occupy the true centre.
 

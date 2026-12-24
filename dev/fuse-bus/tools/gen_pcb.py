@@ -23,6 +23,7 @@ CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
 
 ZONE_CLR = 0.35
 GND_W = 0.5
+RING_W = 1.0
 SIG_W = 0.25
 VERSION = "SNBussy v0.6"
 VIA_D, VIA_DRILL = 0.65, 0.35     # stitching vias for the SMT fuse holder pads
@@ -173,8 +174,9 @@ class Builder:
         self.b.Add(t)
 
     def edge(self):
-        w, h = L.BOARD_W, L.BOARD_H
-        for a, b in (((0, 0), (w, 0)), ((w, 0), (w, h)), ((w, h), (0, h)), ((0, h), (0, 0))):
+        m = L.MARGIN
+        x0, y0, w, h = -m, -m, L.BOARD_W + m, L.BOARD_H + m
+        for a, b in (((x0, y0), (w, y0)), ((w, y0), (w, h)), ((w, h), (x0, h)), ((x0, h), (x0, y0))):
             s = pcbnew.PCB_SHAPE(self.b, pcbnew.SHAPE_T_SEGMENT)
             s.SetStart(V(*a))
             s.SetEnd(V(*b))
@@ -242,7 +244,7 @@ def build():
     B.place(comps["J5"], L.ATM_COL_X[9], my(L.ATM_FRONT_Y), 180)
 
     # ------------------------------------------------------ mounting holes
-    hi = L.HOLE_INSET
+    hi = L.HOLE_C
     for ref, (x, y) in zip(("H1", "H2", "H3", "H4"),
                            ((hi, hi), (L.BOARD_W - hi, hi), (L.BOARD_W - hi, L.BOARD_H - hi), (hi, L.BOARD_H - hi))):
         B.place(comps[ref], x, y, 0)
@@ -251,6 +253,7 @@ def build():
     B.keepout_circle(*L.CENTER_HOLE, L.HOLE_D / 2 + 0.75, [pcbnew.In1_Cu, pcbnew.In2_Cu])
 
     # ------------------------------------------------------------ channels
+    cath = {}                    # (kind, top) -> LED cathode drop x, for the GND collectors
     gnd_top = []  # (x,) of LED cathode drops, not needed for routing but kept for silk
     for n, (ch, kind, half, idx, tref, pole) in enumerate(N.CHANNELS, start=1):
         top = half == "top"
@@ -310,17 +313,28 @@ def build():
         B.track([B.pad_pos(r["ref"], 2), B.pad_pos(d["ref"], 2)], SIG_W, N.led_net(ch))
         kx, ky = B.pad_pos(d["ref"], 1)
         B.track([(kx, ky), (kx, gnd_y)], 0.3, N.GND)
+        cath.setdefault((kind, top), []).append(kx)
         num_y = (L.MAXI_NUM_Y if kind == "MAXI" else L.ATM_NUM_Y)
         B.silk(px if kind == "MAXI" else c, num_y if top else my(num_y), ch, size=1.2)
 
     # ------------------------------------------------------------- GND net
-    hi = L.HOLE_INSET
-    for flip in (False, True):
-        f = my if flip else (lambda y: y)
-        B.track([(L.GND_X_LEFT, f(hi)), (L.GND_X_LEFT, f(L.MAXI_GND_Y)),
-                 (L.GND_X_MID, f(L.MAXI_GND_Y)), (L.GND_X_MID, f(L.ATM_GND_Y)),
-                 (L.GND_X_RIGHT, f(L.ATM_GND_Y)), (L.GND_X_RIGHT, f(hi))], GND_W, N.GND)
-    B.track([(L.GND_X_RIGHT, hi), (L.GND_X_RIGHT, L.BOARD_H - hi)], GND_W, N.GND)
+    # Perimeter ring in the outboard strip joins H1-H4; each LED band's GND collector runs
+    # out sideways to the ring (MAXI bands to the left edge, ATM bands to the right edge),
+    # so no GND track crosses the +12 V bus or the input terminal.
+    r0, r1 = L.RING_OUT, L.BOARD_H - L.RING_OUT
+    xl, xr_ = L.GND_X_LEFT, L.GND_X_RIGHT
+    jl = sorted([r0, r1, L.MAXI_GND_Y, my(L.MAXI_GND_Y)])     # junctions on the left side
+    jr = sorted([r0, r1, L.ATM_GND_Y, my(L.ATM_GND_Y)])       # junctions on the right side
+    B.track([(xl, r0), (xr_, r0)], RING_W, N.GND)
+    B.track([(xl, r1), (xr_, r1)], RING_W, N.GND)
+    for a_, b_ in zip(jl, jl[1:]):
+        B.track([(xl, a_), (xl, b_)], RING_W, N.GND)
+    for a_, b_ in zip(jr, jr[1:]):
+        B.track([(xr_, a_), (xr_, b_)], RING_W, N.GND)
+    for top in (True, False):
+        f = (lambda y: y) if top else my
+        B.track([(xl, f(L.MAXI_GND_Y)), (max(cath[("MAXI", top)]), f(L.MAXI_GND_Y))], GND_W, N.GND)
+        B.track([(min(cath[("ATM", top)]), f(L.ATM_GND_Y)), (xr_, f(L.ATM_GND_Y))], GND_W, N.GND)
 
     # ------------------------------------------------------------- +12V bus
     xa = L.MAXI_TERM_R + 0.1          # MAXI / ATM seam
@@ -330,7 +344,7 @@ def build():
     B.zone([(xa - 1.0, 42.0), (xr, 42.0), (xr, my(42.0)), (xa - 1.0, my(42.0))], N.BUS, priority=1, name="BUS_ATM")
     # input J1 (right edge) lands inside BUS_ATM; widen it out to the J1 front row
     yi = L.Y_C - 12.0
-    B.zone([(xr - 1.0, yi), (L.GND_X_RIGHT - 1.0, yi), (L.GND_X_RIGHT - 1.0, my(yi)), (xr - 1.0, my(yi))],
+    B.zone([(xr - 1.0, yi), (L.BOARD_W - 0.5, yi), (L.BOARD_W - 0.5, my(yi)), (xr - 1.0, my(yi))],
            N.BUS, priority=1, name="BUS_IN")
     for idx in range(0, 10, 2):       # fingers to the outer ATM holders
         c = L.ATM_COL_X[idx]
@@ -342,7 +356,14 @@ def build():
 
     # ------------------------------------------------------------ silkscreen
     B.silk(L.INPUT_BODY_X + 6.0, L.Y_C - 13.2, "+12V IN  100A MAX", size=1.2)
-    B.silk(L.GND_X_LEFT + 4.5, L.HOLE_INSET + 3.2, "GND", size=0.8)
+    # outboard output numbers, readable from the wire side of each terminal
+    for (ch, kind, half, idx, tref, pole) in N.CHANNELS:
+        x = L.MAXI_POLE_X[idx] if kind == "MAXI" else L.ATM_COL_X[idx]
+        y = L.NUM_OUT if half == "top" else my(L.NUM_OUT)
+        B.silk(x, y, ch, size=2.0 if kind == "MAXI" else 1.6)
+    for k, yp in enumerate((L.Y_C - (L.KF_PITCH + L.KF_PAIR) / 2 + L.KF_PAIR / 2,
+                            L.Y_C + (L.KF_PITCH + L.KF_PAIR) / 2 - L.KF_PAIR / 2)):
+        B.silk(L.BOARD_W - L.NUM_OUT, yp, "+12V", size=1.6, rot=90)
     # text block between H5's screw-head keep-out and the right board edge
     cx, cy = (L.CENTER_HOLE[0] + L.HOLE_KEEP_R + L.BOARD_W - 1.0) / 2, L.Y_C - 19.0
     for txt, dy, sz in (("FUSE-BUS  28CH 12V DISTRIBUTION", -6, 1.7),
@@ -367,7 +388,7 @@ def main():
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
     pcbnew.SaveBoard(OUT, b)
     print("saved", OUT)
-    print("board", L.BOARD_W, "x", L.BOARD_H)
+    print("board", L.OUTER_W, "x", L.OUTER_H)
     rpt = os.path.join(KDIR, "drc_report.txt")
     pcbnew.WriteDRCReport(b, rpt, pcbnew.EDA_UNITS_MILLIMETRES, True)
     print("drc ->", rpt)

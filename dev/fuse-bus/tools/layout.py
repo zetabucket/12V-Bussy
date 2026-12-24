@@ -77,7 +77,15 @@ KF_EDGE = KF_ENTRY + 0.4
 
 # Corner holes
 HOLE_D = 4.3
-HOLE_INSET = 4.5
+HOLE_INSET = 4.5         # hole centre from the OUTER board edge
+# Outboard strip on every side (outside the terminal bodies): big output numbers next
+# to the terminal faces and the GND ring tying the four corner holes together, so no
+# GND track crosses the +12 V bus. Layout coordinates below are the inner frame; the
+# board edge sits MARGIN outside it.
+MARGIN = 4.5
+NUM_OUT = -1.5           # number row centre, outside the inner frame edge
+RING_OUT = -MARGIN + 1.0 # GND ring centre (1.0 mm track, 0.5 mm to the edge)
+HOLE_C = HOLE_INSET - MARGIN   # hole centre in inner-frame coordinates
 HOLE_KEEP_R = 4.5        # M4 head/washer keep-out radius (outer layers)
 
 # ---------------------------------------------------------------- floorplan
@@ -100,7 +108,7 @@ BOARD_H = 2 * Y_C
 MAXI_PITCH = 12.0                                    # fuse 8.5 thick: 3.5 mm finger gap
 # Input is on the right edge now, so the MAXI group starts at the left edge: its
 # terminal clears the corner hole's screw-head keep-out by 0.3 mm.
-MAXI_X0 = (HOLE_INSET + HOLE_KEEP_R + 0.3 + KF_MID + max(KF_LEFT, KF_RIGHT)
+MAXI_X0 = (HOLE_C + HOLE_KEEP_R + 0.3 + KF_MID + max(KF_LEFT, KF_RIGHT)
            + 1.5 * (KF_PITCH - MAXI_PITCH))           # first holder centre
 MAXI_X = [MAXI_X0 + i * MAXI_PITCH for i in range(4)]
 
@@ -138,14 +146,16 @@ INNER_OUT_Y = INNER_TOP + K3568_PRE
 INNER_BUS_Y = INNER_OUT_Y + K3568_AX
 INNER_BOT = INNER_BUS_Y + K3568_POST
 
-BOARD_W = ATM_TERM_R + 2 * HOLE_INSET + 0.4
+BOARD_W = ATM_TERM_R + 0.3 + HOLE_KEEP_R - HOLE_C   # right hole keep-out clears J4/J5
 # Input terminal on the right edge, centred on the bus line in the gap between the
 # top and bottom ATM rows (front pin row KF_EDGE in from the edge, back row inboard).
 INPUT_FRONT_X = BOARD_W - KF_EDGE
 INPUT_BACK_X = INPUT_FRONT_X - KF_ROW
 INPUT_BODY_X = INPUT_BACK_X - KF_BACK                # inboard face
-GND_X_LEFT = HOLE_INSET
-GND_X_RIGHT = BOARD_W - HOLE_INSET
+GND_X_LEFT = RING_OUT
+GND_X_RIGHT = BOARD_W - RING_OUT
+OUTER_W = BOARD_W + 2 * MARGIN
+OUTER_H = BOARD_H + 2 * MARGIN
 GND_X_MID = MAXI_TERM_R_BOT + 0.3                       # jog between the two terminals
 
 CENTER_HOLE = (MAXI_X[3] + K3555_FUSE_W / 2 + HOLE_KEEP_R + 0.4, Y_C)
@@ -158,7 +168,7 @@ def mirror_y(y):
 
 def summary():
     return {
-        "board_w": round(BOARD_W, 2), "board_h": round(BOARD_H, 2),
+        "board_w": round(OUTER_W, 2), "board_h": round(OUTER_H, 2),
         "y_c": round(Y_C, 2), "maxi_x": [round(v, 2) for v in MAXI_X],
         "maxi_pole_x": [round(v, 2) for v in MAXI_POLE_X],
         "maxi_term": (round(MAXI_TERM_L, 2), round(MAXI_TERM_R, 2)),
