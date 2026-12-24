@@ -73,7 +73,7 @@ def jlc():
             w.writerow([comment, ",".join(refs), fp, N.LCSC.get(mpn, ""), N.JLC_MPN.get(mpn, mpn)])
     tmp = "/tmp/fb_allpos.csv"
     run("kicad-cli", "pcb", "export", "pos", "--side", "front", "--format", "csv", "--units", "mm",
-        "-o", tmp, PCB)
+        "--use-drill-file-origin", "-o", tmp, PCB)
     with open(tmp) as fi, open(os.path.join(kdir, "fuse_bus_CPL_JLCPCB.csv"), "w", newline="") as fo:
         w = csv.writer(fo)
         w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
@@ -81,7 +81,7 @@ def jlc():
             if row["Ref"].startswith("H"):
                 continue
             w.writerow([row["Ref"], f'{float(row["PosX"]):.4f}mm', f'{float(row["PosY"]):.4f}mm',
-                        "Top", f'{float(row["Rot"]):.0f}'])
+                        "Top", f'{round(float(row["Rot"])) % 360}'])
     print("jlc ->", kdir)
 
 
