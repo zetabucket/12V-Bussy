@@ -11,7 +11,7 @@ connection, and a "fuse present" LED on every output.
 | Input | J1, XFCN TM86260206-2000 M8 solder power terminal (LCSC C45384762). One M8 ring lug, right edge, centred between the two ATM rows |
 | MAXI outputs | 8 × XFCN XF-507P-A through-hole holders (LCSC C5249802) → J2 (top-left) and J3 (bottom-left), Kefa KF207RB-10.16-4P (LCSC C2975094), 4 poles each |
 | ATM outputs | 20 × XFCN XF-508PVS-B-B-R SMT holders (LCSC C42419935) → J4 (top-right) and J5 (bottom-right), Dorabo DB252-5.0-10P-BK (LCSC C5454557), 10 poles each |
-| Indicators | 28 × (5.6 kΩ 0402 + green 0603 LED) from each output to GND |
+| Indicators | 28 × (20 kΩ 0603 + Kingbright KPHHS-1005ZGC-V green 0402 LED) from each output to GND |
 | Mounting | 4 × M3 plated corner holes (Ø3.2 mm) (GND), joined by a 1.0 mm GND ring around the perimeter, + 1 × M3 non-plated centre hole (Ø3.2 mm) (12 mm copper-free ring on the outer layers; metal M3 OK with a washer ≤ 10 mm OD) |
 
 The bottom silkscreen carries the version mark "SNBussy v0.6" next to a sad-fumo
@@ -84,7 +84,8 @@ insulating thermal pad, never bare metal.
 
 ## LED indicator (fuse presence)
 
-`output → 5.6 kΩ → LED → GND`, ≈ 2 mA at 14.4 V, 25 mW in the 0402 resistor.
+`output → 20 kΩ → LED → GND`. Sized for 12–36 V: about 0.45 mA at 12 V (dim but visible; the
+InGaN LED is rated 600 mcd at 20 mA) up to 1.6 mA and 55 mW at 36 V in a 100 mW 0603 resistor.
 The LED is lit only when the fuse is present and intact. It stays dark for a
 missing fuse, a blown fuse, or a dead bus.
 
@@ -171,7 +172,7 @@ python3 gen_footprints.py && python3 gen_pcb.py && python3 gen_sch.py && python3
 `kicad/FuseBus.3dshapes/` holds a STEP model for every placed part, referenced from the footprints as
 `${KIPRJMOD}/FuseBus.3dshapes/...`, so they load wherever the project folder is cloned.
 
-* LED 0603 and R 0402: stock KiCad library models.
+* LED 0402 and R 0603: stock KiCad library models.
 * XFCN M8 input terminal, Kefa KF207RB, Dorabo DB252, XFCN XF-507P-A with a seated MAXI fuse, and XFCN XF-508PVS-B-B-R
   with a seated mini fuse: envelope models from `tools/gen_3d.py` (cadquery). Outer size, lever, wire entries and
   fuse height match the datasheets; internal detail is simplified. Good for enclosure clearance, not photo renders.

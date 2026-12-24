@@ -347,8 +347,8 @@ def build():
         # indicator: LED (cathode left, towards the GND gap) then R (pad1 = output, right)
         r = comps[f"R{n}"]
         d = comps[f"D{n}"]
-        B.place(r, xc + 1.45, led_y, 180)
-        B.place(d, xc - 1.05, led_y, 0)
+        B.place(r, xc + 1.03, led_y, 180)          # 0603 resistor
+        B.place(d, xc - 1.5, led_y, 0)             # 0402 LED
         B.track([B.pad_pos(r["ref"], 2), B.pad_pos(d["ref"], 2)], SIG_W, N.led_net(ch))
         kx, ky = B.pad_pos(d["ref"], 1)
         if gpath is None:

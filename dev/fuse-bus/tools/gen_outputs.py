@@ -45,8 +45,8 @@ def bom():
             "Dorabo DB252-5.0-10P-BK": "ATM outputs, 10 poles, up to 1.5 mm2 / AWG 16, UL 10 A",
             "XFCN XF-507P-A": "Through-hole MAXI holder, 50 A maker rating (not UL); MAXI fuse held to 40 A",
             "XFCN XF-508PVS-B-B-R": "SMT mini/ATM holder, 30 A maker rating",
-            "Kingbright APTD1608LZGCK": "Any 0603 green LED bright at 2 mA works",
-            "5.6k 1% 0402 AEC-Q200": "~2 mA LED current at 14.4 V",
+            "Kingbright KPHHS-1005ZGC-V": "0402 InGaN green, 600 mcd @ 20 mA; ~0.45 mA at 12 V, ~1.6 mA at 36 V",
+            "20k 1% 0603": "0.1 W part; 0.055 W at 36 V (55%)",
             "-": "M3 hardware; H5: washer <= 10 mm OD (12 mm copper-free ring)",
         }
         for (mpn, fp), cs in groups.items():
@@ -62,7 +62,7 @@ def jlc():
     for c in N.components():
         if c["ref"].startswith("H"):
             continue
-        comment = {"Device:R": N.R_VALUE, "Device:LED": "LED green 0603"}.get(c["symbol"], c["mpn"])
+        comment = {"Device:R": N.R_VALUE, "Device:LED": "LED green 0402"}.get(c["symbol"], c["mpn"])
         key = (comment, c["footprint"].split(":")[1], c["mpn"])
         groups.setdefault(key, []).append(c["ref"])
     with open(os.path.join(kdir, "fuse_bus_BOM_JLCPCB.csv"), "w", newline="") as f:

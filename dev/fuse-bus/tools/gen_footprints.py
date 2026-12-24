@@ -255,8 +255,8 @@ MODELS = {
     "Dorabo_DB252-5.0-10P": ["Dorabo_DB252-5.0-10P.step"],
     "XFCN_XF-507P-A_MAXI": ["XFCN_XF-507P-A_MAXI.step"],
     "XFCN_XF-508PVS-B-B-R_ATM": ["XFCN_XF-508PVS-B-B-R_ATM.step"],
-    "LED_0603_1608Metric": ["LED_0603_1608Metric.step"],
-    "R_0402_1005Metric": ["R_0402_1005Metric.step"],
+    "LED_0402_1005Metric": ["LED_0402_1005Metric.step"],
+    "R_0603_1608Metric": ["R_0603_1608Metric.step"],
 }
 
 
@@ -280,8 +280,8 @@ def main():
         db252(10),
         xf507p_a(),
         xf508pvs(),
-        stock("LED_SMD.pretty", "LED_0603_1608Metric"),
-        stock("Resistor_SMD.pretty", "R_0402_1005Metric"),
+        stock("LED_SMD.pretty", "LED_0402_1005Metric"),
+        stock("Resistor_SMD.pretty", "R_0603_1608Metric"),
         mh_pad(),
         stock("MountingHole.pretty", "MountingHole_3.2mm_M3"),
     ]
