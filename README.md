@@ -8,7 +8,7 @@
 
 I've designed plenty of dumb discrete boards like this in the past. In this project I am learning how to use claude in the PCBA workflow. 
 
-# Bussy v0.6
+# Bussy v0.6. A bench testing PCBA power distribution board.
 - 8x MAXI Fuses (50A ea)
 - 20x ATM Fuses (15A ea)
 - Phoenix Contact or Weidmuller (best available) spring loaded or lever terminals
