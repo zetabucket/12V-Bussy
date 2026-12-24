@@ -29,6 +29,17 @@ KF_DRILL = 2.0
 KF_PAD = 3.2
 KF_H = 31.2
 KF_MID = KF_PAIR / 2     # pole centre from its first pin
+# Input: Wurth REDCUBE WP-BUCF 7461090 (press-fit) / Sinhoo BUCF-2080-01 (solder, LCSC C25168758).
+# M8 internal thread, 16 x 16 mm brass body, 13.5 mm tall, 20 pins on the perimeter of a
+# 6 x 6 grid at 2.54 mm (12.7 mm square). Wurth hole spec for HAL: drill 1.60 -0.03,
+# finished 1.45 +/-0.05, 25-60 um Cu. PCB 1.6-3.2 mm. 350 A max @ 20 C, 9 N*m.
+RC_BODY = 16.0
+RC_SPAN = 12.7
+RC_PITCH = 2.54
+RC_HOLE = 1.45           # finished (plated) hole, HAL surface
+RC_PAD = 2.1
+RC_H = 13.5
+RC_PIN = 3.5
 
 # Dorabo DB252-5.0-10P (LCSC C5454557): 5 mm pitch, 45 deg entry, lever,
 # 1.5 mm2 / AWG 16, UL 10 A / IEC 17.5 A. Two pins per pole, one in each row.
@@ -148,10 +159,9 @@ INNER_BOT = INNER_BUS_Y + K3568_POST
 
 BOARD_W = ATM_TERM_R + 0.3 + HOLE_KEEP_R - HOLE_C   # right hole keep-out clears J4/J5
 # Input terminal on the right edge, centred on the bus line in the gap between the
-# top and bottom ATM rows (front pin row KF_EDGE in from the edge, back row inboard).
-INPUT_FRONT_X = BOARD_W - KF_EDGE
-INPUT_BACK_X = INPUT_FRONT_X - KF_ROW
-INPUT_BODY_X = INPUT_BACK_X - KF_BACK                # inboard face
+# top and bottom ATM rows, its outer face 0.8 mm in from the inner frame edge.
+INPUT_X = BOARD_W - 0.8 - RC_BODY / 2                # terminal centre
+INPUT_BODY_X = INPUT_X - RC_BODY / 2                 # inboard face
 GND_X_LEFT = RING_OUT
 GND_X_RIGHT = BOARD_W - RING_OUT
 OUTER_W = BOARD_W + 2 * MARGIN

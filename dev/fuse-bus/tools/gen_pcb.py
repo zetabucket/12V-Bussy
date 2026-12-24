@@ -237,7 +237,7 @@ def build():
     B.edge()
 
     # ---------------------------------------------------------- terminals
-    B.place(comps["J1"], L.INPUT_FRONT_X, L.Y_C - (L.KF_PITCH + L.KF_PAIR) / 2, 270)
+    B.place(comps["J1"], L.INPUT_X, L.Y_C, 0)
     B.place(comps["J2"], L.MAXI_POLE_X[0] - L.KF_MID, L.MAXI_FRONT_Y, 0)
     B.place(comps["J3"], L.MAXI_POLE_X[3] + L.KF_MID, my(L.MAXI_FRONT_Y), 180)
     B.place(comps["J4"], L.ATM_COL_X[0], L.ATM_FRONT_Y, 0)
@@ -355,7 +355,7 @@ def build():
     yb = L.MAXI_C + 0.6
     B.zone([(0.5, yb), (xa, yb), (xa, my(yb)), (0.5, my(yb))], N.BUS, priority=1, name="BUS_MAXI")
     B.zone([(xa - 1.0, 42.0), (xr, 42.0), (xr, my(42.0)), (xa - 1.0, my(42.0))], N.BUS, priority=1, name="BUS_ATM")
-    # input J1 (right edge) lands inside BUS_ATM; widen it out to the J1 front row
+    # input J1 (right edge) lands inside BUS_ATM; widen the pour out to the board edge under it
     yi = L.Y_C - 12.0
     B.zone([(xr - 1.0, yi), (L.BOARD_W - 0.5, yi), (L.BOARD_W - 0.5, my(yi)), (xr - 1.0, my(yi))],
            N.BUS, priority=1, name="BUS_IN")
@@ -368,15 +368,13 @@ def build():
         B.zone(mirror_pts(fz), N.BUS, priority=1, name=f"BUS_FINGER_B{idx}")
 
     # ------------------------------------------------------------ silkscreen
-    B.silk(L.INPUT_BODY_X + 6.0, L.Y_C - 13.2, "+12V IN  100A MAX", size=1.2)
+    B.silk(L.INPUT_X - 2.0, L.Y_C - L.RC_BODY / 2 - 1.6, "+12V IN  M8  100A MAX", size=1.2)
     # outboard output numbers, readable from the wire side of each terminal
     for (ch, kind, half, idx, tref, pole) in N.CHANNELS:
         x = L.MAXI_POLE_X[idx] if kind == "MAXI" else L.ATM_COL_X[idx]
         y = L.NUM_OUT if half == "top" else my(L.NUM_OUT)
         B.silk(x, y, ch, size=2.0 if kind == "MAXI" else 1.6)
-    for k, yp in enumerate((L.Y_C - (L.KF_PITCH + L.KF_PAIR) / 2 + L.KF_PAIR / 2,
-                            L.Y_C + (L.KF_PITCH + L.KF_PAIR) / 2 - L.KF_PAIR / 2)):
-        B.silk(L.BOARD_W - L.NUM_OUT, yp, "+12V", size=1.6, rot=90)
+    B.silk(L.BOARD_W - L.NUM_OUT, L.Y_C, "+12V", size=1.6, rot=90)
     # text block between H5's screw-head keep-out and the right board edge
     cx, cy = (L.CENTER_HOLE[0] + L.HOLE_KEEP_R + L.BOARD_W - 1.0) / 2, L.Y_C - 19.0
     for txt, dy, sz in (("FUSE-BUS  28CH 12V DISTRIBUTION", -6, 1.7),

@@ -1,7 +1,7 @@
 """Build dev/fuse-bus/kicad/FuseBus.3dshapes/*.step.
 
 * LED 0603 and R 0402 come from the KiCad 3D library (gitlab.com/kicad).
-* Kefa / Dorabo terminals, the XFCN XF-507P-A MAXI holder, the XFCN XF-508PVS-B-B-R SMT holder and the MAXI / mini fuses are envelope
+* Kefa / Dorabo / Wurth REDCUBE terminals, the XFCN XF-507P-A MAXI holder, the XFCN XF-508PVS-B-B-R SMT holder and the MAXI / mini fuses are envelope
   models built here from the datasheet dimensions in layout.py. They are accurate
   for clearance checks (body, lever, wire entry, fuse height), not for pretty renders.
 
@@ -78,6 +78,29 @@ def kf207(poles, variant):
     save(asm, name + ".step")
 
 
+BRASS_TIN = cq.Color(0.78, 0.76, 0.70)
+
+
+def redcube_m8():
+    """Wurth REDCUBE WP-BUCF 7461090: 16 mm tinned brass cube, 13.5 mm tall, M8 through
+    thread, 20 pins 3.5 mm long. Origin at the thread centre."""
+    name = "Wurth_REDCUBE_WP-BUCF_7461090_M8"
+    asm = cq.Assembly(name=name)
+    b = L.RC_BODY / 2
+    body = box(-b, b, -b, b, 0, L.RC_H)
+    body = body.edges("|Z").chamfer(0.5)
+    body = body.cut(cq.Workplane("XY").circle(3.4).extrude(L.RC_H + 2).translate((0, 0, -1)))
+    asm.add(body, color=BRASS_TIN, name="body")
+    h = L.RC_SPAN / 2
+    n = round(L.RC_SPAN / L.RC_PITCH)
+    for i in range(n + 1):
+        for j in range(n + 1):
+            if i in (0, n) or j in (0, n):
+                x, y = -h + i * L.RC_PITCH, -h + j * L.RC_PITCH
+                asm.add(box(x - 0.5, x + 0.5, y - 0.5, y + 0.5, -L.RC_PIN, 0.1), color=TIN, name=f"pin{i}_{j}")
+    save(asm, name + ".step")
+
+
 def db252(poles=10):
     """Dorabo DB252-5.0: black body 11.05 deep x 12.7 tall, 45 deg entry, orange levers."""
     name = f"Dorabo_DB252-5.0-{poles}P"
@@ -148,7 +171,7 @@ def fetch_stock():
 def main():
     os.makedirs(OUT, exist_ok=True)
     fetch_stock()
-    kf207(2, "A")
+    redcube_m8()
     kf207(4, "B")
     db252(10)
     xf507p_a()

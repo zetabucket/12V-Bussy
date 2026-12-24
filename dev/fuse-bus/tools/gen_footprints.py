@@ -1,6 +1,6 @@
 """Build the project footprint library dev/kicad/FuseBus.pretty.
 
-Terminal footprints are drawn from the Kefa / Dorabo LCSC datasheets (see README.md).
+Terminal footprints are drawn from the Kefa / Dorabo LCSC datasheets and the Wurth 7461090 drawing (see README.md).
 The XFCN XF-507P-A MAXI holder is drawn from the XFCN drawing; the SMT XFCN
 XF-508PVS-B-B-R mini holder from its XFCN mounting detail. LED, resistor and mounting-hole footprints
 are copied from the stock KiCad libraries so the project is self-contained.
@@ -91,6 +91,47 @@ def kf207(poles, variant):
     body(fp, x0, -L.KF_ENTRY, x1, L.KF_ROW + L.KF_BACK, -L.KF_ENTRY)
     fp.Reference().SetPos0(V((x0 + x1) / 2, 4.5))
     fp.Value().SetPos0(V((x0 + x1) / 2, 7.0))
+    fp.Value().SetLayer(pcbnew.F_Fab)
+    return fp
+
+
+def redcube_m8():
+    """Wurth REDCUBE WP-BUCF 7461090 / Sinhoo BUCF-2080-01 M8 threaded power terminal.
+    Origin at the thread centre. 20 pins on a 12.7 mm square at 2.54 mm pitch. Pads are
+    numbered 1 (left and top sides) and 2 (right and bottom sides) so the two-pin
+    connector symbol already in the schematic maps onto them; both carry +12V."""
+    name = "Wurth_REDCUBE_WP-BUCF_7461090_M8"
+    fp = new_fp(name, "Wurth REDCUBE WP-BUCF 7461090 press-fit M8 power terminal (Sinhoo BUCF-2080-01 "
+                "solder version, LCSC C25168758). 16 x 16 mm, 20 pins 2.54 mm on 12.7 mm square. "
+                f"Finished hole {L.RC_HOLE} mm +/-0.05 (HAL; drill 1.60 -0.03). 350 A max, 9 N*m. "
+                "Datasheet we-online.com 7461090")
+    h = L.RC_SPAN / 2
+    n = round(L.RC_SPAN / L.RC_PITCH)
+    seen = set()
+    for i in range(n + 1):
+        for j in range(n + 1):
+            if i in (0, n) or j in (0, n):
+                x, y = -h + i * L.RC_PITCH, -h + j * L.RC_PITCH
+                key = (round(x, 3), round(y, 3))
+                if key in seen:
+                    continue
+                seen.add(key)
+                num = 1 if (i == 0 or (j == 0 and i < n)) else 2
+                tht_pad(fp, num, x, y, L.RC_HOLE, L.RC_PAD)
+    assert len(seen) == 20
+    b = L.RC_BODY / 2
+    rect(fp, pcbnew.F_Fab, -b, -b, b, b, 0.1)
+    rect(fp, pcbnew.F_CrtYd, -b - 0.25, -b - 0.25, b + 0.25, b + 0.25, 0.05)
+    rect(fp, pcbnew.F_SilkS, -b - 0.15, -b - 0.15, b + 0.15, b + 0.15, 0.15)
+    c = pcbnew.FP_SHAPE(fp, pcbnew.SHAPE_T_CIRCLE)
+    c.SetCenter0(V(0, 0))
+    c.SetEnd0(V(4.0, 0))
+    c.SetLayer(pcbnew.F_Fab)
+    c.SetWidth(mm(0.1))
+    fp.Add(c)
+    fp.Reference().SetPos0(V(0, -1.5))
+    fp.Reference().SetLayer(pcbnew.F_Fab)
+    fp.Value().SetPos0(V(0, 1.5))
     fp.Value().SetLayer(pcbnew.F_Fab)
     return fp
 
@@ -204,7 +245,7 @@ def mh_pad():
 
 
 MODELS = {
-    "Kefa_KF207RA-10.16-2P": ["Kefa_KF207RA-10.16-2P.step"],
+    "Wurth_REDCUBE_WP-BUCF_7461090_M8": ["Wurth_REDCUBE_WP-BUCF_7461090_M8.step"],
     "Kefa_KF207RB-10.16-4P": ["Kefa_KF207RB-10.16-4P.step"],
     "Dorabo_DB252-5.0-10P": ["Dorabo_DB252-5.0-10P.step"],
     "XFCN_XF-507P-A_MAXI": ["XFCN_XF-507P-A_MAXI.step"],
@@ -229,7 +270,7 @@ def main():
         shutil.rmtree(LIB)
     os.makedirs(LIB)
     fps = [
-        kf207(2, "A"),
+        redcube_m8(),
         kf207(4, "B"),
         db252(10),
         xf507p_a(),

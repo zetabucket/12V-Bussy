@@ -1911,7 +1911,7 @@
 		)
 		(uuid "c97e387a-0cb2-5547-a969-9957cf7f16fa")
 	)
-	(text "Input J1: 2 poles x 16 mm2 (UL 58 A/pole), 100 A continuous max. Protect the feed upstream."
+	(text "Input J1: M8 stud terminal (Wurth 7461090 / LCSC C25168758), 100 A continuous max. Protect the feed upstream."
 		(exclude_from_sim no)
 		(at 234.188 226.314 0)
 		(effects
@@ -12325,7 +12325,7 @@
 				)
 			)
 		)
-		(property "Value" "KF207RA-10.16-2P (12V IN)"
+		(property "Value" "REDCUBE M8 7461090 (12V IN)"
 			(at 332.74 58.42 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12335,7 +12335,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:Kefa_KF207RA-10.16-2P"
+		(property "Footprint" "FuseBus:Wurth_REDCUBE_WP-BUCF_7461090_M8"
 			(at 330.2 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -12367,7 +12367,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kefa KF207RA-10.16-2P"
+		(property "MPN" "Wurth 7461090 / Sinhoo BUCF-2080-01"
 			(at 330.2 50.8 0)
 			(hide yes)
 			(show_name no)
