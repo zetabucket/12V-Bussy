@@ -3,7 +3,7 @@
 - I hate the COTS fuse distribution options: ring terminal terminations, no mixed atm , maxi fuse, or JCASE options.
 - I hate how much labor it takes to build metripack + seals EATON fuse blocks.
 - I hate the low density of the ring terminal type fuse blocks
-- I hate the cost of racecar poser bullshit
+- I hate the racecar tax
 - Screw terminals require extra tools and are not more shock and vibe resistant than lever or spring terminal connectors.
 
 I've designed plenty of dumb discrete boards like this in the past. In this project I am learning how to use claude in the PCBA workflow. 
