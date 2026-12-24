@@ -308,7 +308,9 @@ def build():
             pl, pr = px - hw, min(px + hw, L.GND_X_MID - 0.6)
             hl, hr = hx - (L.MAXI_PITCH / 2 - 0.6), hx + (L.MAXI_PITCH / 2 - 0.6)
             zb = L.MAXI_C - 0.6
-            zp = [(pl, 0.5), (pr, 0.5), (pr, yf), (hr, L.MAXI_HOLDER_TOP), (hr, zb),
+            # no copper under the wire-entry half of the terminal: current enters at the pins
+            y0 = L.MAXI_FRONT_Y - L.KF_PAD / 2 - 1.0
+            zp = [(pl, y0), (pr, y0), (pr, yf), (hr, L.MAXI_HOLDER_TOP), (hr, zb),
                   (hl, zb), (hl, L.MAXI_HOLDER_TOP), (pl, yf)]
             # LED GND path: up the gap on this channel's left, between this pole's pads and
             # the previous pole's (M1: outside its pour, past H1/H4), out to the GND ring.
@@ -388,11 +390,14 @@ def build():
     xa = L.MAXI_TERM_R + 0.1          # MAXI / ATM seam
     xr = L.ATM_COL_X[-1] + 3.6
     yb = L.MAXI_C + 0.6
-    B.zone([(0.5, yb), (xa, yb), (xa, my(yb)), (0.5, my(yb))], N.BUS, priority=1, name="BUS_MAXI")
+    # bus starts just outboard of the first MAXI holder's pins (nothing flows further left)
+    xm = L.MAXI_X[0] - L.XF507_PAD / 2 - 1.0
+    B.zone([(xm, yb), (xa, yb), (xa, my(yb)), (xm, my(yb))], N.BUS, priority=1, name="BUS_MAXI")
     B.zone([(xa - 1.0, 42.0), (xr, 42.0), (xr, my(42.0)), (xa - 1.0, my(42.0))], N.BUS, priority=1, name="BUS_ATM")
     # input J1 (right edge) lands inside BUS_ATM; widen the pour out to the board edge under it
     yi = L.Y_C - 12.0
-    B.zone([(xr - 1.0, yi), (L.BOARD_W - 0.5, yi), (L.BOARD_W - 0.5, my(yi)), (xr - 1.0, my(yi))],
+    xi = L.INPUT_X + L.INPUT_HALF_X + 1.0     # pour ends just past J1's outboard pads
+    B.zone([(xr - 1.0, yi), (xi, yi), (xi, my(yi)), (xr - 1.0, my(yi))],
            N.BUS, priority=1, name="BUS_IN")
     for idx in range(0, 10, 2):       # fingers to the outer ATM holders
         c = L.ATM_COL_X[idx]
