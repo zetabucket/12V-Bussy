@@ -1,4 +1,4 @@
-# Fuse-Bus (SNBussy v0.6): 28-channel 12 V fuse distribution PCBA
+# Fuse-Bus (SNBussy v0.6): 28-channel 12-24 V fuse distribution PCBA
 
 8 MAXI + 20 ATM fused outputs on one board, LCSC-stocked lever terminals on every
 connection, and a "fuse present" LED on every output.
@@ -7,12 +7,12 @@ connection, and a "fuse present" LED on every output.
 
 | | |
 |---|---|
-| Board | 115.3 × 152.9 mm, 4 layers, **2 oz (70 µm) copper on every layer**, 1.6 mm FR4, ENIG |
+| Board | 116.3 × 152.9 mm, 4 layers, **2 oz (70 µm) copper on every layer**, 1.6 mm FR4, ENIG |
 | Input | J1, XFCN TM86260206-2000 M8 solder power terminal (LCSC C45384762). One M8 ring lug, right edge, centred between the two ATM rows |
 | MAXI outputs | 8 × XFCN XF-507P-A through-hole holders (LCSC C5249802) → J2 (top-left) and J3 (bottom-left), Kefa KF207RB-10.16-4P (LCSC C2975094), 4 poles each |
 | ATM outputs | 20 × XFCN XF-508PVS-B-B-R SMT holders (LCSC C42419935) → J4 (top-right) and J5 (bottom-right), Dorabo DB252-5.0-10P-BK (LCSC C5454557), 10 poles each |
-| Indicators | 28 × (5.6 kΩ 0402 + green 0603 LED) from each output to GND |
-| Mounting | 4 × M4 plated corner holes (GND), joined by a 1.0 mm GND ring around the perimeter, + 1 × M4 non-plated centre hole (nylon only) |
+| Indicators | 28 × (15 kΩ 0603 + Kingbright KPHHS-1005ZGC-V green 0402 LED) from each output to GND |
+| Mounting | 4 × M3 plated corner holes (Ø3.2 mm) (GND), joined by a 1.0 mm GND ring around the perimeter, + 3 × M3 non-plated holes in the +12 V bus (Ø3.2 mm): H5 centre, H6/H7 at mid-height on the left and right edges to clamp the board flat onto the heatsink TIM pad. Each has a 12 mm copper-free ring on the outer layers; metal M3 OK with a washer ≤ 10 mm OD |
 
 The bottom silkscreen carries the version mark "SNBussy v0.6" next to a sad-fumo
 logo traced from a photo (`tools/fumo_art.py`, vector copy in `docs/sad_fumo.svg`).
@@ -56,7 +56,7 @@ Change `VERSION` in `tools/gen_pcb.py` to bump it.
    a 1.2 mm M1…M8 / A1…A20 label directly under each terminal pole, then the LED
    and its resistor. They stay visible when every fuse is fitted.
 6. **The centre hole H5** sits in the gap between the MAXI and ATM groups,
-   on the bus centre line. It is about 4.5 mm right of true centre because the
+   on the bus centre line. It is about 6 mm right of true centre because the
    MAXI fuse bodies occupy the true centre.
 
 ## Ratings and limits
@@ -64,12 +64,12 @@ Change `VERSION` in `tools/gen_pcb.py` to bump it.
 | Path | Limit | Set by |
 |---|---|---|
 | Input (J1) | **100 A nominal; about 200 A heatsinked (calculated, not tested)** | Set by the board copper (2 oz on all 4 layers), not by J1. The 200 A figure is a hand calculation for a 30 °C heatsink on the back through a 1 mm, 2 W/m·K insulating pad, with the thermal vias counted as margin. Keep the upstream fuse at 100 A or less until a loaded board has been checked with a thermal camera. Order 2 oz inner layers as well (JLC's default inner copper is thinner). The XFCN terminal is rated 300 A. Use a ring lug and cable sized for the upstream fuse. XFCN specifies only **3.0 N·m** on the clinched M8 nut, well under a normal M8 torque, so use a spring washer and do not over-torque. |
-| Bus at the MAXI/ATM seam (around H5) | ~100 A into the MAXI group | Narrowest bus cross-section (outer layers keep a 4.5 mm screw-head clearance) |
+| Bus at the MAXI/ATM seam (around H5) | ~100 A into the MAXI group | Narrowest bus cross-section (outer layers keep a 6.0 mm-radius screw/washer clearance) |
 | MAXI channel | **40 A fuse max, 32 A continuous** | XFCN XF-507P-A holder is rated 50 A by the maker, with no UL listing, so it is held to 40 A. Its four Ø4.2 mm plated pins tie all four copper layers directly. |
 | ATM channel | **10 A fuse max, 8 A continuous** | Dorabo DB252 terminal is UL 10 A (IEC 17.5 A) and takes 1.5 mm² / AWG 16 wire at most. The XF-508PVS holder (30 A maker rating) and the copper would allow 20 A. |
 | ATM group total per side | Keep ≤ 100 A | Bus fingers and the ATM bus strip |
 
-**Protect the feed upstream.** This board has no main fuse. The 12 V battery,
+**Protect the feed upstream.** This board has no main fuse. The battery,
 the DC-DC output and the feed cable need their own fuse (for example ANL or
 MEGA, ≤ 100 A) at the source, sized for the feed cable.
 
@@ -84,7 +84,9 @@ insulating thermal pad, never bare metal.
 
 ## LED indicator (fuse presence)
 
-`output → 5.6 kΩ → LED → GND`, ≈ 2 mA at 14.4 V, 25 mW in the 0402 resistor.
+`output → 15 kΩ → LED → GND`. Sized for 12–24 V systems: about 0.6 mA at 12 V (dimmer than
+before but visible; the InGaN LED is rated 600 mcd at 20 mA) up to 1.7 mA and 45 mW at 29 V
+(24 V charging) in a 100 mW 0603 resistor, 56 mW at 32 V.
 The LED is lit only when the fuse is present and intact. It stays dark for a
 missing fuse, a blown fuse, or a dead bus.
 
@@ -92,7 +94,7 @@ missing fuse, a blown fuse, or a dead bus.
   one corner to chassis ground with metal hardware, or put a ring terminal from a
   GND wire under a corner screw. On nylon standoffs the LEDs never light. All
   four holes are tied together on the board.
-* **Reverse polarity:** with the input reversed, each LED sees about −12 V,
+* **Reverse polarity:** with the input reversed, each LED sees about −12 V to −29 V,
   which is more than the usual 5 V reverse rating. The current is limited to
   microamps, so most LEDs survive, but it isn't guaranteed. If the upstream
   reverse-polarity protection doesn't cover this board (see
@@ -101,8 +103,11 @@ missing fuse, a blown fuse, or a dead bus.
 
 ## Safety notes
 
-* This is the LV 12 V system, not HV, but a 12 V battery can deliver kA into a
-  short. Keep H5 nylon: its screw sits in the +12 V bus pour.
+* This is an LV 12-24 V system, not HV, but a 12 V or 24 V battery can deliver kA into a
+  short. H5 sits in the +12 V bus pour with a 12 mm copper-free ring on both
+  outer layers (1.5 mm from the hole wall on the inner layers). A metal M3 is fine
+  with a standard washer (≤ 10 mm OD) or standoff (≤ 10 mm across); never a fender
+  washer, which would reach the live bus copper under the solder mask.
 * If any output feeds safety loads (contactor coils, HVIL / watchdog relay, BMS,
   VCU), decide on purpose which fuse those share, and keep them on dedicated
   channels so a blown accessory fuse can't take them out. A fuse board fails
@@ -168,7 +173,7 @@ python3 gen_footprints.py && python3 gen_pcb.py && python3 gen_sch.py && python3
 `kicad/FuseBus.3dshapes/` holds a STEP model for every placed part, referenced from the footprints as
 `${KIPRJMOD}/FuseBus.3dshapes/...`, so they load wherever the project folder is cloned.
 
-* LED 0603 and R 0402: stock KiCad library models.
+* LED 0402 and R 0603: stock KiCad library models.
 * XFCN M8 input terminal, Kefa KF207RB, Dorabo DB252, XFCN XF-507P-A with a seated MAXI fuse, and XFCN XF-508PVS-B-B-R
   with a seated mini fuse: envelope models from `tools/gen_3d.py` (cadquery). Outer size, lever, wire entries and
   fuse height match the datasheets; internal detail is simplified. Good for enclosure clearance, not photo renders.

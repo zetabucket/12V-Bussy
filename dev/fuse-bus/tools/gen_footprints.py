@@ -241,10 +241,11 @@ def stock(lib, name, new=None):
 
 
 def mh_pad():
-    """M4 plated hole with a 7.6 mm ring so it stays 0.7 mm off the board edge."""
-    fp = stock("MountingHole.pretty", "MountingHole_4.3mm_M4_Pad", "MountingHole_4.3mm_M4_Pad7.6")
+    """M3 plated hole with a 7.6 mm ring (washer/standoff contact for the GND path)."""
+    fp = stock("MountingHole.pretty", "MountingHole_3.2mm_M3_Pad", "MountingHole_3.2mm_M3_Pad7.6")
     for p in fp.Pads():
         p.SetSize(V(7.6, 7.6))
+    fp.Reference().SetLayer(pcbnew.F_Fab)       # no room for silk text beside the ring
     return fp
 
 
@@ -254,8 +255,8 @@ MODELS = {
     "Dorabo_DB252-5.0-10P": ["Dorabo_DB252-5.0-10P.step"],
     "XFCN_XF-507P-A_MAXI": ["XFCN_XF-507P-A_MAXI.step"],
     "XFCN_XF-508PVS-B-B-R_ATM": ["XFCN_XF-508PVS-B-B-R_ATM.step"],
-    "LED_0603_1608Metric": ["LED_0603_1608Metric.step"],
-    "R_0402_1005Metric": ["R_0402_1005Metric.step"],
+    "LED_0402_1005Metric": ["LED_0402_1005Metric.step"],
+    "R_0603_1608Metric": ["R_0603_1608Metric.step"],
 }
 
 
@@ -279,10 +280,10 @@ def main():
         db252(10),
         xf507p_a(),
         xf508pvs(),
-        stock("LED_SMD.pretty", "LED_0603_1608Metric"),
-        stock("Resistor_SMD.pretty", "R_0402_1005Metric"),
+        stock("LED_SMD.pretty", "LED_0402_1005Metric"),
+        stock("Resistor_SMD.pretty", "R_0603_1608Metric"),
         mh_pad(),
-        stock("MountingHole.pretty", "MountingHole_4.3mm_M4"),
+        stock("MountingHole.pretty", "MountingHole_3.2mm_M3"),
     ]
     for fp in fps:
         set_models(fp)

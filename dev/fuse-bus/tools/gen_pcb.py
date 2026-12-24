@@ -149,11 +149,11 @@ class Builder:
         self.b.Add(z)
         return z
 
-    def keepout_circle(self, cx, cy, r, layers):
+    def keepout_circle(self, cx, cy, r, layers, tracks=True):
         z = pcbnew.ZONE(self.b)
         z.SetIsRuleArea(True)
         z.SetDoNotAllowCopperPour(True)
-        z.SetDoNotAllowTracks(True)
+        z.SetDoNotAllowTracks(tracks)
         z.SetDoNotAllowVias(True)
         z.SetDoNotAllowPads(False)
         z.SetDoNotAllowFootprints(False)
@@ -178,6 +178,21 @@ class Builder:
         t.SetTextAngleDegrees(rot)
         t.SetMirrored(mirror)
         self.b.Add(t)
+
+    def silk_line(self, a, b, w=0.2, layer=pcbnew.F_SilkS):
+        sh = pcbnew.PCB_SHAPE(self.b, pcbnew.SHAPE_T_SEGMENT)
+        sh.SetStart(V(*a))
+        sh.SetEnd(V(*b))
+        sh.SetLayer(layer)
+        sh.SetWidth(mm(w))
+        self.b.Add(sh)
+
+    def gnd_symbol(self, x, y, d=1):
+        """Earth/ground symbol: stem from (x, y), bars stepping away in direction d (+1 = +y)."""
+        self.silk_line((x, y), (x, y + d * 1.4))
+        for k, hw in enumerate((1.5, 1.0, 0.5)):
+            yy = y + d * (1.4 + 0.7 * k)
+            self.silk_line((x - hw, yy), (x + hw, yy))
 
     def edge(self):
         m = L.MARGIN
@@ -243,7 +258,7 @@ def build():
     B.edge()
 
     # ---------------------------------------------------------- terminals
-    B.place(comps["J1"], L.INPUT_X, L.Y_C, 0)
+    B.place(comps["J1"], L.INPUT_X, L.Y_C, 90)
     B.place(comps["J2"], L.MAXI_POLE_X[0] - L.KF_MID, L.MAXI_FRONT_Y, 0)
     B.place(comps["J3"], L.MAXI_POLE_X[3] + L.KF_MID, my(L.MAXI_FRONT_Y), 180)
     B.place(comps["J4"], L.ATM_COL_X[0], L.ATM_FRONT_Y, 0)
@@ -254,9 +269,19 @@ def build():
     for ref, (x, y) in zip(("H1", "H2", "H3", "H4"),
                            ((hi, hi), (L.BOARD_W - hi, hi), (L.BOARD_W - hi, L.BOARD_H - hi), (hi, L.BOARD_H - hi))):
         B.place(comps[ref], x, y, 0)
+        down = y < L.BOARD_H / 2                       # symbol on the board side of the hole
+        B.gnd_symbol(x, y + (4.4 if down else -4.4), 1 if down else -1)
+    # H1-H4 carry only the LED return current: say so next to H1, running down the left edge
+    B.silk(L.HOLE_C + 1.0, L.HOLE_C + 20.0, "GROUND FOR LED CIRCUIT ONLY", size=0.9, rot=90)
     B.place(comps["H5"], *L.CENTER_HOLE, 0)
-    B.keepout_circle(*L.CENTER_HOLE, L.HOLE_KEEP_R, [pcbnew.F_Cu, pcbnew.B_Cu])
-    B.keepout_circle(*L.CENTER_HOLE, L.HOLE_D / 2 + 0.75, [pcbnew.In1_Cu, pcbnew.In2_Cu])
+    B.keepout_circle(*L.CENTER_HOLE, L.H5_KEEP_R, [pcbnew.F_Cu, pcbnew.B_Cu])
+    B.keepout_circle(*L.CENTER_HOLE, L.H5_KEEP_IN, [pcbnew.In1_Cu, pcbnew.In2_Cu])
+    # heatsink clamp screws on the left/right edges: +12 V pour pulled back like H5. The GND
+    # ring may pass under the washer (screw and heatsink are chassis GND), so tracks are allowed.
+    for ref, pos in (("H6", L.EDGE_HOLE_L), ("H7", L.EDGE_HOLE_R)):
+        B.place(comps[ref], *pos, 0)
+        B.keepout_circle(*pos, L.H5_KEEP_R, [pcbnew.F_Cu, pcbnew.B_Cu], tracks=False)
+        B.keepout_circle(*pos, L.H5_KEEP_IN, [pcbnew.In1_Cu, pcbnew.In2_Cu], tracks=False)
 
     # ------------------------------------------------------------ channels
     ring_x = []                  # (top, x) where each LED GND path meets the ring
@@ -273,13 +298,19 @@ def build():
             led_y, gnd_y = L.MAXI_LED_Y, L.MAXI_GND_Y
             yf = L.MAXI_BODY_Y - 1.0                   # funnel start, just inside the terminal body
             frac = (led_y - yf) / (L.MAXI_HOLDER_TOP - yf)
-            xc = px + frac * (hx - px)
+            cc = px + frac * (hx - px)                 # strip centre line at the LED row
             # output zone
             hw = L.KF_PITCH / 2 - 0.55
+            # LED + R hug the strip's left edge (cathode just inside it, next to the GND gap)
+            # so the notch is a bite at the edge, not a cut through the middle of the copper
+            el = cc - (hw + frac * ((L.MAXI_PITCH / 2 - 0.6) - hw))
+            xc = el + 2.0
             pl, pr = px - hw, min(px + hw, L.GND_X_MID - 0.6)
             hl, hr = hx - (L.MAXI_PITCH / 2 - 0.6), hx + (L.MAXI_PITCH / 2 - 0.6)
             zb = L.MAXI_C - 0.6
-            zp = [(pl, 0.5), (pr, 0.5), (pr, yf), (hr, L.MAXI_HOLDER_TOP), (hr, zb),
+            # no copper under the wire-entry half of the terminal: current enters at the pins
+            y0 = L.MAXI_FRONT_Y - L.KF_PAD / 2 - 1.0
+            zp = [(pl, y0), (pr, y0), (pr, yf), (hr, L.MAXI_HOLDER_TOP), (hr, zb),
                   (hl, zb), (hl, L.MAXI_HOLDER_TOP), (pl, yf)]
             # LED GND path: up the gap on this channel's left, between this pole's pads and
             # the previous pole's (M1: outside its pour, past H1/H4), out to the GND ring.
@@ -288,7 +319,7 @@ def build():
                 gx_t = gx_led
             else:
                 ppx, phx = L.MAXI_POLE_X[idx - 1], L.MAXI_X[idx - 1]
-                gx_led = (xc + ppx + frac * (phx - ppx)) / 2
+                gx_led = (cc + ppx + frac * (phx - ppx)) / 2
                 gx_t = (px + ppx) / 2
             gpath = [(gx_led, led_y), (gx_t, yf), (gx_t, L.RING_OUT)]
         else:
@@ -326,8 +357,8 @@ def build():
         # indicator: LED (cathode left, towards the GND gap) then R (pad1 = output, right)
         r = comps[f"R{n}"]
         d = comps[f"D{n}"]
-        B.place(r, xc + 1.45, led_y, 180)
-        B.place(d, xc - 1.05, led_y, 0)
+        B.place(r, xc + 1.03, led_y, 180)          # 0603 resistor
+        B.place(d, xc - 1.5, led_y, 0)             # 0402 LED
         B.track([B.pad_pos(r["ref"], 2), B.pad_pos(d["ref"], 2)], SIG_W, N.led_net(ch))
         kx, ky = B.pad_pos(d["ref"], 1)
         if gpath is None:
@@ -359,11 +390,14 @@ def build():
     xa = L.MAXI_TERM_R + 0.1          # MAXI / ATM seam
     xr = L.ATM_COL_X[-1] + 3.6
     yb = L.MAXI_C + 0.6
-    B.zone([(0.5, yb), (xa, yb), (xa, my(yb)), (0.5, my(yb))], N.BUS, priority=1, name="BUS_MAXI")
+    # bus starts just outboard of the first MAXI holder's pins (nothing flows further left)
+    xm = L.MAXI_X[0] - L.XF507_PAD / 2 - 1.0
+    B.zone([(xm, yb), (xa, yb), (xa, my(yb)), (xm, my(yb))], N.BUS, priority=1, name="BUS_MAXI")
     B.zone([(xa - 1.0, 42.0), (xr, 42.0), (xr, my(42.0)), (xa - 1.0, my(42.0))], N.BUS, priority=1, name="BUS_ATM")
     # input J1 (right edge) lands inside BUS_ATM; widen the pour out to the board edge under it
     yi = L.Y_C - 12.0
-    B.zone([(xr - 1.0, yi), (L.BOARD_W - 0.5, yi), (L.BOARD_W - 0.5, my(yi)), (xr - 1.0, my(yi))],
+    xi = L.INPUT_X + L.INPUT_HALF_X + 1.0     # pour ends just past J1's outboard pads
+    B.zone([(xr - 1.0, yi), (xi, yi), (xi, my(yi)), (xr - 1.0, my(yi))],
            N.BUS, priority=1, name="BUS_IN")
     for idx in range(0, 10, 2):       # fingers to the outer ATM holders
         c = L.ATM_COL_X[idx]
@@ -374,26 +408,37 @@ def build():
         B.zone(mirror_pts(fz), N.BUS, priority=1, name=f"BUS_FINGER_B{idx}")
 
     # ------------------------------------------------------------ silkscreen
-    B.silk(L.INPUT_X - 2.0, L.Y_C - (L.TM_PITCH + L.TM_PAD[1] / 2) - 1.4, "+12V IN  100A NOM / 200A HEATSINK", size=1.2)
-    B.silk(L.INPUT_X - 2.0, L.Y_C + (L.TM_PITCH + L.TM_PAD[1] / 2) + 1.4, "M8 MAX TORQUE 3.0 Nm", size=1.2)
+    ytop = L.Y_C - max(L.TM_W / 2, L.INPUT_HALF_Y) - 0.3   # top of J1's silk outline
+    B.silk(L.INPUT_X, ytop - 5.1, "+12-24V IN  M8", size=1.2)
+    B.silk(L.INPUT_X, ytop - 3.1, "100A NOM / 200A HEATSINK", size=1.0)
+    B.silk(L.INPUT_X, ytop - 1.1, "MAX TORQUE 3.0 Nm", size=1.0)
     # outboard output numbers, readable from the wire side of each terminal
     for (ch, kind, half, idx, tref, pole) in N.CHANNELS:
         x = L.MAXI_POLE_X[idx] if kind == "MAXI" else L.ATM_COL_X[idx]
         y = L.NUM_OUT if half == "top" else my(L.NUM_OUT)
         B.silk(x, y, ch, size=2.0 if kind == "MAXI" else 1.6)
-    B.silk(L.BOARD_W - L.NUM_OUT, L.Y_C, "+12V", size=1.6, rot=90)
-    # text block between H5's screw-head keep-out and the right board edge
-    cx, cy = (L.CENTER_HOLE[0] + L.HOLE_KEEP_R + L.BOARD_W - 1.0) / 2, L.Y_C - 19.0
-    for txt, dy, sz in (("FUSE-BUS  28CH 12V DISTRIBUTION", -6, 1.7),
-                        ("8x MAXI (<=40A)  20x ATM (<=10A)", -2.5, 1.5),
-                        ("INPUT 100A NOM / 200A HEATSINKED  |  4L 2oz", 0.5, 1.5),
-                        ("LED ON = FUSE PRESENT & OUTPUT LIVE", 3.5, 1.5),
-                        ("H1-H4 PLATED = GND (CHASSIS)   H5 = NYLON ONLY", 6.5, 1.2),
-                        ("github.com/zetabucket/Fuse-Bus", -9.5, 1.2)):
-        B.silk(cx, cy + dy, txt, size=sz, layer=pcbnew.B_SilkS, mirror=True)
-    # version mark: sad fumo + version text, side by side (bottom side, reads correctly from below)
-    B.silk(cx - 9.5, L.Y_C + 21.0, VERSION, size=2.0, layer=pcbnew.B_SilkS, mirror=True)
-    add_logo(B, cx + 11.0, L.Y_C + 21.0, 16.0)
+    B.silk(L.BOARD_W - L.NUM_OUT, L.Y_C + 14.0, "+12-24V", size=1.6, rot=90)   # clear of H7
+    # info block, version and logo on the TOP side, in the column between H5's screw-head
+    # keep-out and J1 (the back stays plain for the heatsink pad)
+    x0 = L.CENTER_HOLE[0] + L.H5_KEEP_R + 0.5
+    x1 = L.INPUT_BODY_X - 0.8
+    cx = (x0 + x1) / 2
+    y = L.Y_C - 21.0
+    for txt, sz in (("FUSE-BUS 28CH", 1.0),
+                    ("12-24V DC", 1.0),
+                    ("8x MAXI <=40A", 0.9),
+                    ("20x ATM <=10A", 0.9),
+                    ("100A NOMINAL", 0.9),
+                    ("200A HEATSINKED", 0.9),
+                    ("4L 2oz ALL LAYERS", 0.85),
+                    ("LED ON = FUSE OK", 0.85),
+                    ("H1-H4 = GND", 0.85)):
+        y += sz + 0.9
+        B.silk(cx, y, txt, size=sz, layer=pcbnew.F_SilkS)
+    add_logo(B, cx, y + 8.0, 12.0, layer=pcbnew.F_SilkS, mirror=False)
+    B.silk(cx, y + 15.6, VERSION, size=1.4, layer=pcbnew.F_SilkS)
+    ybot = L.Y_C + max(L.TM_W / 2, L.INPUT_HALF_Y) + 0.3     # bottom of J1's silk outline
+    B.silk(L.INPUT_X, ybot + 1.3, "github.com/zetabucket/LVDC-BUS", size=0.8, layer=pcbnew.F_SilkS)
     return B
 
 

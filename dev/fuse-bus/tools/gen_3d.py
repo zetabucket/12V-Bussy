@@ -1,6 +1,6 @@
 """Build dev/fuse-bus/kicad/FuseBus.3dshapes/*.step.
 
-* LED 0603 and R 0402 come from the KiCad 3D library (gitlab.com/kicad).
+* LED 0402 and R 0603 come from the KiCad 3D library (gitlab.com/kicad).
 * Kefa / Dorabo / XFCN M8 terminals, the XFCN XF-507P-A MAXI holder, the XFCN XF-508PVS-B-B-R SMT holder and the MAXI / mini fuses are envelope
   models built here from the datasheet dimensions in layout.py. They are accurate
   for clearance checks (body, lever, wire entry, fuse height), not for pretty renders.
@@ -21,8 +21,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.normpath(os.path.join(HERE, "..", "kicad", "FuseBus.3dshapes"))
 KICAD_3D = "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/"
 STOCK = {
-    "LED_0603_1608Metric.step": "LED_SMD.3dshapes/LED_0603_1608Metric.step",
-    "R_0402_1005Metric.step": "Resistor_SMD.3dshapes/R_0402_1005Metric.step",
+    "LED_0402_1005Metric.step": "LED_SMD.3dshapes/LED_0402_1005Metric.step",
+    "R_0603_1608Metric.step": "Resistor_SMD.3dshapes/R_0603_1608Metric.step",
 }
 
 GREY = cq.Color(0.62, 0.64, 0.66)

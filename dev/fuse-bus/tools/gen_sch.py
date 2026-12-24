@@ -124,7 +124,7 @@ class Sch:
         body = "".join(self.items)
         s = (f'(kicad_sch (version 20230121) (generator eeschema)\n\n  (uuid {N.ROOT_UUID})\n\n'
              f'  (paper "A3")\n\n'
-             f'  (title_block\n    (title "Fuse-Bus 28-channel 12 V fuse distribution")\n'
+             f'  (title_block\n    (title "Fuse-Bus 28-channel 12-24 V fuse distribution")\n'
              f'    (date "2026-12-23")\n    (rev "A")\n    (company "RX7 FD EV conversion")\n'
              f'    (comment 1 "8x MAXI (XFCN XF-507P-A THT) + 20x ATM (XFCN XF-508PVS-B-B-R SMT), LCSC lever terminals (Kefa KF207 / Dorabo DB252)")\n'
              f'    (comment 2 "LED on = fuse present and output live. GND via plated mounting holes H1-H4")\n  )\n\n'
@@ -203,9 +203,10 @@ def main():
         p = pin_xy(c["symbol"], "1", at, 0)
         S.power("GND", (p[0], p[1] + 2.54))
         S.wire(p, (p[0], p[1] + 2.54))
-    c = comps["H5"]
-    S.symbol(c["symbol"], "H5", c["value"], (360.68, 76.2), 0, c["footprint"], c["uuid"], c["mpn"],
-             ref_off=(0, -5.08), val_off=(0, -7.62))
+    for k, ref in enumerate(("H5", "H6", "H7")):
+        c = comps[ref]
+        S.symbol(c["symbol"], ref, c["value"], (360.68 + 12.7 * k, 76.2), 0, c["footprint"], c["uuid"], c["mpn"],
+                 ref_off=(0, -5.08), val_off=(0, -7.62))
     S.power("+12V", (304.8, 30.48))
     S.power("PWR_FLAG", (304.8, 30.48), 0)
     S.power("GND", (320.04, 30.48))
@@ -216,9 +217,9 @@ def main():
         "Input J1: M8 stud terminal (XFCN TM86260206-2000, LCSC C45384762), 100 A continuous max. Protect the feed upstream.",
         "MAXI F1-F8: XFCN XF-507P-A holders (50 A maker rating, derated) -> 40 A fuse max, 32 A continuous.",
         "ATM F9-F28: 10 A fuse max per channel (DB252 terminal is UL 10 A, 1.5 mm2 wire).",
-        "Indicator: R 5.6k + green LED to GND, ~2 mA at 14.4 V. Lit = fuse present AND output live.",
+        "Indicator: R 15k 0603 + green 0402 LED to GND, 0.6 mA at 12 V to 1.7 mA at 29 V. Lit = fuse present AND output live.",
         "GND for the LEDs comes only through plated mounting holes H1-H4 (bolt to chassis).",
-        "H5 sits in the +12 V bus: nylon screw and standoff only.",
+        "H5, H6, H7 sit in the +12 V bus (H6/H7 = heatsink clamp screws): 12 mm copper-free ring, use a washer <= 10 mm OD.",
     ]
     for i, line in enumerate(notes):
         S.text(line, (254.0, 210.82 + i * 5.08), 1.5)

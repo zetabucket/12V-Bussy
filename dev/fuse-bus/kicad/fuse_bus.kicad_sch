@@ -5,7 +5,7 @@
 	(uuid "5b3baffe-b114-53dd-9022-2ca681bfeb3d")
 	(paper "A3")
 	(title_block
-		(title "Fuse-Bus 28-channel 12 V fuse distribution")
+		(title "Fuse-Bus 28-channel 12-24 V fuse distribution")
 		(date "2026-12-23")
 		(rev "A")
 		(company "RX7 FD EV conversion")
@@ -1845,7 +1845,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "Indicator: R 5.6k + green LED to GND, ~2 mA at 14.4 V. Lit = fuse present AND output live."
+	(text "Indicator: R 15k 0603 + green 0402 LED to GND, 0.6 mA at 12 V to 1.7 mA at 29 V. Lit = fuse present AND output live."
 		(exclude_from_sim no)
 		(at 234.188 241.554 0)
 		(effects
@@ -1867,7 +1867,7 @@
 		)
 		(uuid "2576c450-2636-55fa-8ee1-bae30f954f84")
 	)
-	(text "H5 sits in the +12 V bus: nylon screw and standoff only."
+	(text "H5, H6, H7 sit in the +12 V bus (H6/H7 = heatsink clamp screws): 12 mm copper-free ring, use a washer <= 10 mm OD."
 		(exclude_from_sim no)
 		(at 234.188 251.714 0)
 		(effects
@@ -4416,7 +4416,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 88.9 228.6 0)
 			(hide yes)
 			(show_name no)
@@ -4448,7 +4448,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 88.9 228.6 0)
 			(hide yes)
 			(show_name no)
@@ -4571,7 +4571,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 73.66 64.77 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4581,7 +4581,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 73.66 60.96 90)
 			(hide yes)
 			(show_name no)
@@ -4613,7 +4613,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 60.96 90)
 			(hide yes)
 			(show_name no)
@@ -5472,7 +5472,7 @@
 				)
 			)
 		)
-		(property "Value" "M4 (nylon)"
+		(property "Value" "M3"
 			(at 360.68 68.58 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5482,7 +5482,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:MountingHole_4.3mm_M4"
+		(property "Footprint" "FuseBus:MountingHole_3.2mm_M3"
 			(at 360.68 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -5529,6 +5529,172 @@
 			(project "fuse_bus"
 				(path "/5b3baffe-b114-53dd-9022-2ca681bfeb3d"
 					(reference "H5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 373.38 76.2 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "dfffddca-9be7-45b3-9d53-6fd7ad5a0dcb")
+		(property "Reference" "H6"
+			(at 373.38 71.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "M3"
+			(at 373.38 68.58 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "FuseBus:MountingHole_3.2mm_M3"
+			(at 373.38 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 373.38 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 373.38 76.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "-"
+			(at 373.38 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "fuse_bus"
+				(path "/5b3baffe-b114-53dd-9022-2ca681bfeb3d"
+					(reference "H6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 386.08 76.2 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0077816a-062a-4773-bfbe-c45d908827d1")
+		(property "Reference" "H7"
+			(at 386.08 71.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "M3"
+			(at 386.08 68.58 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "FuseBus:MountingHole_3.2mm_M3"
+			(at 386.08 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 386.08 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 386.08 76.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "-"
+			(at 386.08 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "fuse_bus"
+				(path "/5b3baffe-b114-53dd-9022-2ca681bfeb3d"
+					(reference "H7")
 					(unit 1)
 				)
 			)
@@ -5707,7 +5873,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 187.96 156.21 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5717,7 +5883,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 187.96 152.4 90)
 			(hide yes)
 			(show_name no)
@@ -5749,7 +5915,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 152.4 90)
 			(hide yes)
 			(show_name no)
@@ -5971,7 +6137,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 88.9 198.12 0)
 			(hide yes)
 			(show_name no)
@@ -6003,7 +6169,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 88.9 198.12 0)
 			(hide yes)
 			(show_name no)
@@ -6202,7 +6368,7 @@
 				)
 			)
 		)
-		(property "Value" "M4 GND"
+		(property "Value" "M3 GND"
 			(at 360.68 43.18 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6212,7 +6378,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:MountingHole_4.3mm_M4_Pad7.6"
+		(property "Footprint" "FuseBus:MountingHole_3.2mm_M3_Pad7.6"
 			(at 360.68 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -6374,7 +6540,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 203.2 152.4 0)
 			(hide yes)
 			(show_name no)
@@ -6406,7 +6572,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 203.2 152.4 0)
 			(hide yes)
 			(show_name no)
@@ -6529,7 +6695,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 73.66 171.45 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6539,7 +6705,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 73.66 167.64 90)
 			(hide yes)
 			(show_name no)
@@ -6571,7 +6737,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 167.64 90)
 			(hide yes)
 			(show_name no)
@@ -6618,7 +6784,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 187.96 80.01 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6628,7 +6794,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 187.96 76.2 90)
 			(hide yes)
 			(show_name no)
@@ -6660,7 +6826,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 76.2 90)
 			(hide yes)
 			(show_name no)
@@ -6717,7 +6883,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 88.9 243.84 0)
 			(hide yes)
 			(show_name no)
@@ -6749,7 +6915,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 88.9 243.84 0)
 			(hide yes)
 			(show_name no)
@@ -6806,7 +6972,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 203.2 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -6838,7 +7004,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 203.2 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -6980,7 +7146,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 187.96 64.77 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6990,7 +7156,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 187.96 60.96 90)
 			(hide yes)
 			(show_name no)
@@ -7022,7 +7188,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 60.96 90)
 			(hide yes)
 			(show_name no)
@@ -7310,7 +7476,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 187.96 217.17 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7320,7 +7486,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 187.96 213.36 90)
 			(hide yes)
 			(show_name no)
@@ -7352,7 +7518,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 213.36 90)
 			(hide yes)
 			(show_name no)
@@ -7485,7 +7651,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 88.9 167.64 0)
 			(hide yes)
 			(show_name no)
@@ -7517,7 +7683,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 88.9 167.64 0)
 			(hide yes)
 			(show_name no)
@@ -7663,7 +7829,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 203.2 167.64 0)
 			(hide yes)
 			(show_name no)
@@ -7695,7 +7861,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 203.2 167.64 0)
 			(hide yes)
 			(show_name no)
@@ -8145,7 +8311,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 88.9 213.36 0)
 			(hide yes)
 			(show_name no)
@@ -8177,7 +8343,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 88.9 213.36 0)
 			(hide yes)
 			(show_name no)
@@ -8224,7 +8390,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 73.66 232.41 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8234,7 +8400,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 73.66 228.6 90)
 			(hide yes)
 			(show_name no)
@@ -8266,7 +8432,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 228.6 90)
 			(hide yes)
 			(show_name no)
@@ -8402,7 +8568,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 187.96 186.69 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8412,7 +8578,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 187.96 182.88 90)
 			(hide yes)
 			(show_name no)
@@ -8444,7 +8610,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 182.88 90)
 			(hide yes)
 			(show_name no)
@@ -8491,7 +8657,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 73.66 49.53 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8501,7 +8667,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 73.66 45.72 90)
 			(hide yes)
 			(show_name no)
@@ -8533,7 +8699,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 45.72 90)
 			(hide yes)
 			(show_name no)
@@ -8590,7 +8756,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 203.2 91.44 0)
 			(hide yes)
 			(show_name no)
@@ -8622,7 +8788,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 203.2 91.44 0)
 			(hide yes)
 			(show_name no)
@@ -9078,7 +9244,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 88.9 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -9110,7 +9276,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 88.9 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -9243,7 +9409,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 88.9 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -9275,7 +9441,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 88.9 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -9563,7 +9729,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 73.66 201.93 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9573,7 +9739,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 73.66 198.12 90)
 			(hide yes)
 			(show_name no)
@@ -9605,7 +9771,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 198.12 90)
 			(hide yes)
 			(show_name no)
@@ -10055,7 +10221,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 203.2 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -10087,7 +10253,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 203.2 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -10233,7 +10399,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 203.2 243.84 0)
 			(hide yes)
 			(show_name no)
@@ -10265,7 +10431,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 203.2 243.84 0)
 			(hide yes)
 			(show_name no)
@@ -10322,7 +10488,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 203.2 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -10354,7 +10520,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 203.2 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -10477,7 +10643,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 73.66 125.73 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10487,7 +10653,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 73.66 121.92 90)
 			(hide yes)
 			(show_name no)
@@ -10519,7 +10685,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 121.92 90)
 			(hide yes)
 			(show_name no)
@@ -10566,7 +10732,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 187.96 140.97 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10576,7 +10742,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 187.96 137.16 90)
 			(hide yes)
 			(show_name no)
@@ -10608,7 +10774,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 137.16 90)
 			(hide yes)
 			(show_name no)
@@ -10665,7 +10831,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 203.2 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -10697,7 +10863,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 203.2 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -10744,7 +10910,7 @@
 				)
 			)
 		)
-		(property "Value" "M4 GND"
+		(property "Value" "M3 GND"
 			(at 381 43.18 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10754,7 +10920,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:MountingHole_4.3mm_M4_Pad7.6"
+		(property "Footprint" "FuseBus:MountingHole_3.2mm_M3_Pad7.6"
 			(at 381 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -10992,7 +11158,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 88.9 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -11024,7 +11190,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 88.9 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -11071,7 +11237,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 187.96 125.73 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11081,7 +11247,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 187.96 121.92 90)
 			(hide yes)
 			(show_name no)
@@ -11113,7 +11279,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 121.92 90)
 			(hide yes)
 			(show_name no)
@@ -11338,7 +11504,7 @@
 				)
 			)
 		)
-		(property "Value" "M4 GND"
+		(property "Value" "M3 GND"
 			(at 370.84 43.18 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11348,7 +11514,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:MountingHole_4.3mm_M4_Pad7.6"
+		(property "Footprint" "FuseBus:MountingHole_3.2mm_M3_Pad7.6"
 			(at 370.84 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -11916,7 +12082,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 203.2 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -11948,7 +12114,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 203.2 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -12236,7 +12402,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 187.96 171.45 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12246,7 +12412,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 187.96 167.64 90)
 			(hide yes)
 			(show_name no)
@@ -12278,7 +12444,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 167.64 90)
 			(hide yes)
 			(show_name no)
@@ -12325,7 +12491,7 @@
 				)
 			)
 		)
-		(property "Value" "TM86260206-2000 M8 (12V IN)"
+		(property "Value" "TM86260206-2000 M8 (12-24V IN)"
 			(at 332.74 58.42 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12500,7 +12666,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 203.2 213.36 0)
 			(hide yes)
 			(show_name no)
@@ -12532,7 +12698,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 203.2 213.36 0)
 			(hide yes)
 			(show_name no)
@@ -12589,7 +12755,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 88.9 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -12621,7 +12787,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 88.9 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -12668,7 +12834,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 73.66 140.97 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12678,7 +12844,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 73.66 137.16 90)
 			(hide yes)
 			(show_name no)
@@ -12710,7 +12876,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 137.16 90)
 			(hide yes)
 			(show_name no)
@@ -12919,7 +13085,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 88.9 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -12951,7 +13117,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 88.9 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -13391,7 +13557,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 187.96 49.53 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13401,7 +13567,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 187.96 45.72 90)
 			(hide yes)
 			(show_name no)
@@ -13433,7 +13599,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 45.72 90)
 			(hide yes)
 			(show_name no)
@@ -13480,7 +13646,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 187.96 110.49 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13490,7 +13656,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 187.96 106.68 90)
 			(hide yes)
 			(show_name no)
@@ -13522,7 +13688,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 106.68 90)
 			(hide yes)
 			(show_name no)
@@ -13569,7 +13735,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 73.66 186.69 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13579,7 +13745,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 73.66 182.88 90)
 			(hide yes)
 			(show_name no)
@@ -13611,7 +13777,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 182.88 90)
 			(hide yes)
 			(show_name no)
@@ -13734,7 +13900,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 73.66 217.17 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13744,7 +13910,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 73.66 213.36 90)
 			(hide yes)
 			(show_name no)
@@ -13776,7 +13942,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 213.36 90)
 			(hide yes)
 			(show_name no)
@@ -14012,7 +14178,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 187.96 232.41 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14022,7 +14188,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 187.96 228.6 90)
 			(hide yes)
 			(show_name no)
@@ -14054,7 +14220,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 228.6 90)
 			(hide yes)
 			(show_name no)
@@ -14200,7 +14366,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 203.2 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -14232,7 +14398,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 203.2 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -14279,7 +14445,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 187.96 201.93 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14289,7 +14455,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 187.96 198.12 90)
 			(hide yes)
 			(show_name no)
@@ -14321,7 +14487,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 198.12 90)
 			(hide yes)
 			(show_name no)
@@ -14368,7 +14534,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 73.66 95.25 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14378,7 +14544,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 73.66 91.44 90)
 			(hide yes)
 			(show_name no)
@@ -14410,7 +14576,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 91.44 90)
 			(hide yes)
 			(show_name no)
@@ -14632,7 +14798,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 88.9 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -14664,7 +14830,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 88.9 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -14886,7 +15052,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 88.9 91.44 0)
 			(hide yes)
 			(show_name no)
@@ -14918,7 +15084,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 88.9 91.44 0)
 			(hide yes)
 			(show_name no)
@@ -15282,7 +15448,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 73.66 110.49 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15292,7 +15458,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 73.66 106.68 90)
 			(hide yes)
 			(show_name no)
@@ -15324,7 +15490,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 106.68 90)
 			(hide yes)
 			(show_name no)
@@ -15536,7 +15702,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 73.66 80.01 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15546,7 +15712,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 73.66 76.2 90)
 			(hide yes)
 			(show_name no)
@@ -15578,7 +15744,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 76.2 90)
 			(hide yes)
 			(show_name no)
@@ -15635,7 +15801,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 203.2 228.6 0)
 			(hide yes)
 			(show_name no)
@@ -15667,7 +15833,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 203.2 228.6 0)
 			(hide yes)
 			(show_name no)
@@ -15714,7 +15880,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 73.66 247.65 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15724,7 +15890,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 73.66 243.84 90)
 			(hide yes)
 			(show_name no)
@@ -15756,7 +15922,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 243.84 90)
 			(hide yes)
 			(show_name no)
@@ -15813,7 +15979,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 88.9 152.4 0)
 			(hide yes)
 			(show_name no)
@@ -15845,7 +16011,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 88.9 152.4 0)
 			(hide yes)
 			(show_name no)
@@ -15968,7 +16134,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 73.66 156.21 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15978,7 +16144,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 73.66 152.4 90)
 			(hide yes)
 			(show_name no)
@@ -16010,7 +16176,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 152.4 90)
 			(hide yes)
 			(show_name no)
@@ -16067,7 +16233,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 203.2 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -16099,7 +16265,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 203.2 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -16232,7 +16398,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 88.9 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -16264,7 +16430,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 88.9 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -16476,7 +16642,7 @@
 				)
 			)
 		)
-		(property "Value" "M4 GND"
+		(property "Value" "M3 GND"
 			(at 391.16 43.18 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16486,7 +16652,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:MountingHole_4.3mm_M4_Pad7.6"
+		(property "Footprint" "FuseBus:MountingHole_3.2mm_M3_Pad7.6"
 			(at 391.16 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -16737,7 +16903,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:LED_0603_1608Metric"
+		(property "Footprint" "FuseBus:LED_0402_1005Metric"
 			(at 203.2 198.12 0)
 			(hide yes)
 			(show_name no)
@@ -16769,7 +16935,7 @@
 				)
 			)
 		)
-		(property "MPN" "Kingbright APTD1608LZGCK"
+		(property "MPN" "Kingbright KPHHS-1005ZGC-V"
 			(at 203.2 198.12 0)
 			(hide yes)
 			(show_name no)
@@ -16892,7 +17058,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 187.96 95.25 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16902,7 +17068,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 187.96 91.44 90)
 			(hide yes)
 			(show_name no)
@@ -16934,7 +17100,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 91.44 90)
 			(hide yes)
 			(show_name no)
@@ -17298,7 +17464,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "15k"
 			(at 187.96 247.65 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17308,7 +17474,7 @@
 				)
 			)
 		)
-		(property "Footprint" "FuseBus:R_0402_1005Metric"
+		(property "Footprint" "FuseBus:R_0603_1608Metric"
 			(at 187.96 243.84 90)
 			(hide yes)
 			(show_name no)
@@ -17340,7 +17506,7 @@
 				)
 			)
 		)
-		(property "MPN" "5.6k 1% 0402 AEC-Q200"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 243.84 90)
 			(hide yes)
 			(show_name no)
