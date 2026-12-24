@@ -14,5 +14,6 @@ I've designed plenty of dumb discrete boards like this in the past. In this proj
 - Phoenix Contact or Weidmuller (best available) spring loaded or lever terminals
 - Big ass Wurth redcube Input power
 - LED fuse indication
+- 250A nominal, 350A with a heatsink
 <img width="1696" height="1271" alt="image" src="https://github.com/user-attachments/assets/17f87cd8-2584-42f7-9f52-72cb71053d2a" />
 
