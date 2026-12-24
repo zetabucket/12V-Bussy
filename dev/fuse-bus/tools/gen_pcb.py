@@ -369,6 +369,7 @@ def build():
 
     # ------------------------------------------------------------ silkscreen
     B.silk(L.INPUT_X - 2.0, L.Y_C - (L.TM_PITCH + L.TM_PAD[1] / 2) - 1.4, "+12V IN  M8  100A MAX", size=1.2)
+    B.silk(L.INPUT_X - 2.0, L.Y_C + (L.TM_PITCH + L.TM_PAD[1] / 2) + 1.4, "M8 MAX TORQUE 3.0 Nm", size=1.2)
     # outboard output numbers, readable from the wire side of each terminal
     for (ch, kind, half, idx, tref, pole) in N.CHANNELS:
         x = L.MAXI_POLE_X[idx] if kind == "MAXI" else L.ATM_COL_X[idx]
