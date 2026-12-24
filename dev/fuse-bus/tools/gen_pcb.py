@@ -149,11 +149,11 @@ class Builder:
         self.b.Add(z)
         return z
 
-    def keepout_circle(self, cx, cy, r, layers):
+    def keepout_circle(self, cx, cy, r, layers, tracks=True):
         z = pcbnew.ZONE(self.b)
         z.SetIsRuleArea(True)
         z.SetDoNotAllowCopperPour(True)
-        z.SetDoNotAllowTracks(True)
+        z.SetDoNotAllowTracks(tracks)
         z.SetDoNotAllowVias(True)
         z.SetDoNotAllowPads(False)
         z.SetDoNotAllowFootprints(False)
@@ -271,9 +271,17 @@ def build():
         B.place(comps[ref], x, y, 0)
         down = y < L.BOARD_H / 2                       # symbol on the board side of the hole
         B.gnd_symbol(x, y + (4.4 if down else -4.4), 1 if down else -1)
+    # H1-H4 carry only the LED return current: say so next to H1, running down the left edge
+    B.silk(L.HOLE_C + 1.0, L.HOLE_C + 20.0, "GROUND FOR LED CIRCUIT ONLY", size=0.9, rot=90)
     B.place(comps["H5"], *L.CENTER_HOLE, 0)
     B.keepout_circle(*L.CENTER_HOLE, L.H5_KEEP_R, [pcbnew.F_Cu, pcbnew.B_Cu])
     B.keepout_circle(*L.CENTER_HOLE, L.H5_KEEP_IN, [pcbnew.In1_Cu, pcbnew.In2_Cu])
+    # heatsink clamp screws on the left/right edges: +12 V pour pulled back like H5. The GND
+    # ring may pass under the washer (screw and heatsink are chassis GND), so tracks are allowed.
+    for ref, pos in (("H6", L.EDGE_HOLE_L), ("H7", L.EDGE_HOLE_R)):
+        B.place(comps[ref], *pos, 0)
+        B.keepout_circle(*pos, L.H5_KEEP_R, [pcbnew.F_Cu, pcbnew.B_Cu], tracks=False)
+        B.keepout_circle(*pos, L.H5_KEEP_IN, [pcbnew.In1_Cu, pcbnew.In2_Cu], tracks=False)
 
     # ------------------------------------------------------------ channels
     ring_x = []                  # (top, x) where each LED GND path meets the ring
@@ -404,25 +412,28 @@ def build():
         x = L.MAXI_POLE_X[idx] if kind == "MAXI" else L.ATM_COL_X[idx]
         y = L.NUM_OUT if half == "top" else my(L.NUM_OUT)
         B.silk(x, y, ch, size=2.0 if kind == "MAXI" else 1.6)
-    B.silk(L.BOARD_W - L.NUM_OUT, L.Y_C, "+12-24V", size=1.6, rot=90)
+    B.silk(L.BOARD_W - L.NUM_OUT, L.Y_C + 14.0, "+12-24V", size=1.6, rot=90)   # clear of H7
     # info block, version and logo on the TOP side, in the column between H5's screw-head
     # keep-out and J1 (the back stays plain for the heatsink pad)
     x0 = L.CENTER_HOLE[0] + L.H5_KEEP_R + 0.5
     x1 = L.INPUT_BODY_X - 0.8
     cx = (x0 + x1) / 2
     y = L.Y_C - 21.0
-    for txt, sz in (("FUSE-BUS 28CH 12-24V", 1.05),
-                    ("8x MAXI (<=40A)", 1.0),
-                    ("20x ATM (<=10A)", 1.0),
-                    ("100A NOM / 200A HEATSINKED", 0.9),
-                    ("4 LAYER  2oz ALL LAYERS", 0.9),
-                    ("LED ON = FUSE PRESENT", 0.9),
-                    ("H1-H4 PLATED = GND", 0.9),
-                    ("github.com/zetabucket/LVDC-BUS", 0.8)):
+    for txt, sz in (("FUSE-BUS 28CH", 1.0),
+                    ("12-24V DC", 1.0),
+                    ("8x MAXI <=40A", 0.9),
+                    ("20x ATM <=10A", 0.9),
+                    ("100A NOMINAL", 0.9),
+                    ("200A HEATSINKED", 0.9),
+                    ("4L 2oz ALL LAYERS", 0.85),
+                    ("LED ON = FUSE OK", 0.85),
+                    ("H1-H4 = GND", 0.85)):
         y += sz + 0.9
         B.silk(cx, y, txt, size=sz, layer=pcbnew.F_SilkS)
-    add_logo(B, cx, y + 9.5, 14.0, layer=pcbnew.F_SilkS, mirror=False)
-    B.silk(cx, y + 18.5, VERSION, size=1.8, layer=pcbnew.F_SilkS)
+    add_logo(B, cx, y + 8.0, 12.0, layer=pcbnew.F_SilkS, mirror=False)
+    B.silk(cx, y + 15.6, VERSION, size=1.4, layer=pcbnew.F_SilkS)
+    ybot = L.Y_C + max(L.TM_W / 2, L.INPUT_HALF_Y) + 0.3     # bottom of J1's silk outline
+    B.silk(L.INPUT_X, ybot + 1.3, "github.com/zetabucket/LVDC-BUS", size=0.8, layer=pcbnew.F_SilkS)
     return B
 
 

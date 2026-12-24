@@ -76,8 +76,9 @@ def components():
     for k in range(1, 5):
         comps.append(dict(ref=f"H{k}", value="M3 GND", footprint="FuseBus:MountingHole_3.2mm_M3_Pad7.6",
                           symbol="Mechanical:MountingHole_Pad", pins={"1": GND}, mpn="-"))
-    comps.append(dict(ref="H5", value="M3", footprint="FuseBus:MountingHole_3.2mm_M3",
-                      symbol="Mechanical:MountingHole", pins={}, mpn="-"))
+    for ref in ("H5", "H6", "H7"):   # H5 centre; H6/H7 heatsink clamp screws, left/right edge
+        comps.append(dict(ref=ref, value="M3", footprint="FuseBus:MountingHole_3.2mm_M3",
+                          symbol="Mechanical:MountingHole", pins={}, mpn="-"))
     for c in comps:
         c["uuid"] = uid("sym-" + c["ref"])
     return comps

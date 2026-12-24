@@ -126,12 +126,15 @@ MAXI_PITCH = 12.0                                    # fuse 8.5 thick: 3.5 mm fi
 # Input is on the right edge now, so the MAXI group starts at the left edge: its
 # terminal clears the corner hole's screw-head keep-out by 0.3 mm.
 MAXI_X0 = (HOLE_C + HOLE_KEEP_R + 0.3 + KF_MID + max(KF_LEFT, KF_RIGHT)
-           + 1.5 * (KF_PITCH - MAXI_PITCH))           # first holder centre
-MAXI_X = [MAXI_X0 + i * MAXI_PITCH for i in range(4)]
+           + 1.5 * (KF_PITCH - MAXI_PITCH))           # first holder centre (terminal-driven)
+# The holders sit MAXI_SHIFT right of the terminal-centred position so the left-edge
+# heatsink clamp screw (H6) keeps its copper-free ring clear of M1/M5's bus pins.
+MAXI_SHIFT = 1.0
+MAXI_X = [MAXI_X0 + MAXI_SHIFT + i * MAXI_PITCH for i in range(4)]
 
-# MAXI terminal centred over the holders (pole centres; fan-out +-3.4 / +-1.1)
+# MAXI terminal centred over the un-shifted holder positions (pole centres)
 MAXI_POLE_PITCH = KF_PITCH
-_maxi_mean = sum(MAXI_X) / 4
+_maxi_mean = MAXI_X0 + 1.5 * MAXI_PITCH
 MAXI_POLE_X = [_maxi_mean + (i - 1.5) * MAXI_POLE_PITCH for i in range(4)]
 MAXI_TERM_L = MAXI_POLE_X[0] - KF_MID - KF_LEFT
 MAXI_TERM_R = MAXI_POLE_X[3] + KF_MID + KF_RIGHT
@@ -169,7 +172,11 @@ BOARD_W = ATM_TERM_R + 0.3 + HOLE_KEEP_R - HOLE_C   # right hole keep-out clears
 # J1 is turned 90 deg: legs run across the board (x), slot rows sit above and below.
 INPUT_HALF_X = TM_PITCH + TM_PAD[1] / 2              # pad extent from the stud, x
 INPUT_HALF_Y = TM_ROW / 2 + TM_PAD[0] / 2            # pad extent from the stud, y
-INPUT_X = BOARD_W - 1.0 - INPUT_HALF_X               # terminal centre (pads 1 mm in)
+# Heatsink clamp screws in the +12 V bus at mid-height on the left and right edges (in line
+# with the corner holes), same copper-free ring as H5. J1 sits inboard of the right one.
+EDGE_HOLE_L = (HOLE_C, None)
+EDGE_HOLE_R = (BOARD_W - HOLE_C, None)
+INPUT_X = EDGE_HOLE_R[0] - H5_KEEP_R - 0.6 - INPUT_HALF_X  # terminal centre
 INPUT_BODY_X = INPUT_X - max(TM_D / 2, INPUT_HALF_X)  # inboard face
 GND_X_LEFT = RING_OUT
 GND_X_RIGHT = BOARD_W - RING_OUT
@@ -177,6 +184,8 @@ OUTER_W = BOARD_W + 2 * MARGIN
 OUTER_H = BOARD_H + 2 * MARGIN
 GND_X_MID = MAXI_TERM_R_BOT + 0.3                       # jog between the two terminals
 
+EDGE_HOLE_L = (EDGE_HOLE_L[0], Y_C)
+EDGE_HOLE_R = (EDGE_HOLE_R[0], Y_C)
 CENTER_HOLE = (MAXI_X[3] + K3555_FUSE_W / 2 + H5_KEEP_R + 0.4, Y_C)
 
 

@@ -47,7 +47,7 @@ def bom():
             "XFCN XF-508PVS-B-B-R": "SMT mini/ATM holder, 30 A maker rating",
             "Kingbright KPHHS-1005ZGC-V": "0402 InGaN green, 600 mcd @ 20 mA; ~0.6 mA at 12 V, ~1.7 mA at 29 V",
             "15k 1% 0603": "0.1 W part; 0.045 W at 29 V (45%), 0.056 W at 32 V",
-            "-": "M3 hardware; H5: washer <= 10 mm OD (12 mm copper-free ring)",
+            "-": "M3 hardware; H5/H6/H7 (in the +12 V bus): washer <= 10 mm OD (12 mm copper-free ring)",
         }
         for (mpn, fp), cs in groups.items():
             refs = sorted((c["ref"] for c in cs), key=lambda r: (r[0], int(r[1:])))

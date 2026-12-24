@@ -7,12 +7,12 @@ connection, and a "fuse present" LED on every output.
 
 | | |
 |---|---|
-| Board | 115.3 × 152.9 mm, 4 layers, **2 oz (70 µm) copper on every layer**, 1.6 mm FR4, ENIG |
+| Board | 116.3 × 152.9 mm, 4 layers, **2 oz (70 µm) copper on every layer**, 1.6 mm FR4, ENIG |
 | Input | J1, XFCN TM86260206-2000 M8 solder power terminal (LCSC C45384762). One M8 ring lug, right edge, centred between the two ATM rows |
 | MAXI outputs | 8 × XFCN XF-507P-A through-hole holders (LCSC C5249802) → J2 (top-left) and J3 (bottom-left), Kefa KF207RB-10.16-4P (LCSC C2975094), 4 poles each |
 | ATM outputs | 20 × XFCN XF-508PVS-B-B-R SMT holders (LCSC C42419935) → J4 (top-right) and J5 (bottom-right), Dorabo DB252-5.0-10P-BK (LCSC C5454557), 10 poles each |
 | Indicators | 28 × (15 kΩ 0603 + Kingbright KPHHS-1005ZGC-V green 0402 LED) from each output to GND |
-| Mounting | 4 × M3 plated corner holes (Ø3.2 mm) (GND), joined by a 1.0 mm GND ring around the perimeter, + 1 × M3 non-plated centre hole (Ø3.2 mm) (12 mm copper-free ring on the outer layers; metal M3 OK with a washer ≤ 10 mm OD) |
+| Mounting | 4 × M3 plated corner holes (Ø3.2 mm) (GND), joined by a 1.0 mm GND ring around the perimeter, + 3 × M3 non-plated holes in the +12 V bus (Ø3.2 mm): H5 centre, H6/H7 at mid-height on the left and right edges to clamp the board flat onto the heatsink TIM pad. Each has a 12 mm copper-free ring on the outer layers; metal M3 OK with a washer ≤ 10 mm OD |
 
 The bottom silkscreen carries the version mark "SNBussy v0.6" next to a sad-fumo
 logo traced from a photo (`tools/fumo_art.py`, vector copy in `docs/sad_fumo.svg`).

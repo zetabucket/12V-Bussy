@@ -203,9 +203,10 @@ def main():
         p = pin_xy(c["symbol"], "1", at, 0)
         S.power("GND", (p[0], p[1] + 2.54))
         S.wire(p, (p[0], p[1] + 2.54))
-    c = comps["H5"]
-    S.symbol(c["symbol"], "H5", c["value"], (360.68, 76.2), 0, c["footprint"], c["uuid"], c["mpn"],
-             ref_off=(0, -5.08), val_off=(0, -7.62))
+    for k, ref in enumerate(("H5", "H6", "H7")):
+        c = comps[ref]
+        S.symbol(c["symbol"], ref, c["value"], (360.68 + 12.7 * k, 76.2), 0, c["footprint"], c["uuid"], c["mpn"],
+                 ref_off=(0, -5.08), val_off=(0, -7.62))
     S.power("+12V", (304.8, 30.48))
     S.power("PWR_FLAG", (304.8, 30.48), 0)
     S.power("GND", (320.04, 30.48))
@@ -218,7 +219,7 @@ def main():
         "ATM F9-F28: 10 A fuse max per channel (DB252 terminal is UL 10 A, 1.5 mm2 wire).",
         "Indicator: R 15k 0603 + green 0402 LED to GND, 0.6 mA at 12 V to 1.7 mA at 29 V. Lit = fuse present AND output live.",
         "GND for the LEDs comes only through plated mounting holes H1-H4 (bolt to chassis).",
-        "H5 sits in the +12 V bus: 12 mm copper-free ring, use a washer <= 10 mm OD.",
+        "H5, H6, H7 sit in the +12 V bus (H6/H7 = heatsink clamp screws): 12 mm copper-free ring, use a washer <= 10 mm OD.",
     ]
     for i, line in enumerate(notes):
         S.text(line, (254.0, 210.82 + i * 5.08), 1.5)
