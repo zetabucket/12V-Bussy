@@ -421,7 +421,7 @@ def build():
                     ("LED ON = FUSE PRESENT", 0.9),
                     ("H1-H4 PLATED = GND", 0.9),
                     ("H5 = NYLON SCREW ONLY", 0.9),
-                    ("github.com/zetabucket/12V-Bussy", 0.8)):
+                    ("github.com/zetabucket/LVDC-BUS", 0.8)):
         y += sz + 0.9
         B.silk(cx, y, txt, size=sz, layer=pcbnew.F_SilkS)
     add_logo(B, cx, y + 9.5, 14.0, layer=pcbnew.F_SilkS, mirror=False)
