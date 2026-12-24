@@ -213,7 +213,7 @@ def main():
 
     notes = [
         "RATINGS (see dev/README.md):",
-        "Input J1: 2 poles x 16 mm2 (UL 58 A/pole), 100 A continuous max. Protect the feed upstream.",
+        "Input J1: M8 stud terminal (XFCN TM86260206-2000, LCSC C45384762), 100 A continuous max. Protect the feed upstream.",
         "MAXI F1-F8: XFCN XF-507P-A holders (50 A maker rating, derated) -> 40 A fuse max, 32 A continuous.",
         "ATM F9-F28: 10 A fuse max per channel (DB252 terminal is UL 10 A, 1.5 mm2 wire).",
         "Indicator: R 5.6k + green LED to GND, ~2 mA at 14.4 V. Lit = fuse present AND output live.",

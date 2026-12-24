@@ -8,7 +8,7 @@ connection, and a "fuse present" LED on every output.
 | | |
 |---|---|
 | Board | 115.3 × 152.9 mm, 4 layers, **2 oz (70 µm) copper on every layer**, 1.6 mm FR4, ENIG |
-| Input | J1, Kefa KF207RA-10.16-2P (LCSC C2975087), 2 poles, up to 16 mm² (AWG 6) each, right edge, centred between the two ATM rows |
+| Input | J1, XFCN TM86260206-2000 M8 solder power terminal (LCSC C45384762). One M8 ring lug, right edge, centred between the two ATM rows |
 | MAXI outputs | 8 × XFCN XF-507P-A through-hole holders (LCSC C5249802) → J2 (top-left) and J3 (bottom-left), Kefa KF207RB-10.16-4P (LCSC C2975094), 4 poles each |
 | ATM outputs | 20 × XFCN XF-508PVS-B-B-R SMT holders (LCSC C42419935) → J4 (top-right) and J5 (bottom-right), Dorabo DB252-5.0-10P-BK (LCSC C5454557), 10 poles each |
 | Indicators | 28 × (5.6 kΩ 0402 + green 0603 LED) from each output to GND |
@@ -63,7 +63,7 @@ Change `VERSION` in `tools/gen_pcb.py` to bump it.
 
 | Path | Limit | Set by |
 |---|---|---|
-| Input (J1, both poles) | **100 A continuous** | Kefa KF207: UL 58 A / IEC 67 A per pole, 16 mm² max wire. Two poles in parallel give 116 A (UL) only if the two feed wires share evenly, so plan on 100 A. The board bus itself is good for about 190 A. |
+| Input (J1) | **100 A nominal; about 200 A heatsinked (calculated, not tested)** | Set by the board copper (2 oz on all 4 layers), not by J1. The 200 A figure is a hand calculation for a 30 °C heatsink on the back through a 1 mm, 2 W/m·K insulating pad, with the thermal vias counted as margin. Keep the upstream fuse at 100 A or less until a loaded board has been checked with a thermal camera. Order 2 oz inner layers as well (JLC's default inner copper is thinner). The XFCN terminal is rated 300 A. Use a ring lug and cable sized for the upstream fuse. XFCN specifies only **3.0 N·m** on the clinched M8 nut, well under a normal M8 torque, so use a spring washer and do not over-torque. |
 | Bus at the MAXI/ATM seam (around H5) | ~100 A into the MAXI group | Narrowest bus cross-section (outer layers keep a 4.5 mm screw-head clearance) |
 | MAXI channel | **40 A fuse max, 32 A continuous** | XFCN XF-507P-A holder is rated 50 A by the maker, with no UL listing, so it is held to 40 A. Its four Ø4.2 mm plated pins tie all four copper layers directly. |
 | ATM channel | **10 A fuse max, 8 A continuous** | Dorabo DB252 terminal is UL 10 A (IEC 17.5 A) and takes 1.5 mm² / AWG 16 wire at most. The XF-508PVS holder (30 A maker rating) and the copper would allow 20 A. |
@@ -72,6 +72,15 @@ Change `VERSION` in `tools/gen_pcb.py` to bump it.
 **Protect the feed upstream.** This board has no main fuse. The 12 V battery,
 the DC-DC output and the feed cable need their own fuse (for example ANL or
 MEGA, ≤ 100 A) at the source, sized for the feed cable.
+
+## Thermal via grid
+
+About 490 tented vias (0.3 mm drill, 0.6 mm pad, 2.5 mm grid) fill the +12 V bus wherever
+the pour is solid on all four layers. They are kept 0.6 mm off every pad (no via-in-pad) and out
+of the H5 screw-head keep-out. They tie the four 2 oz layers together and carry heat to the
+back, so the bus can run cooler against a back-side heatsink. **Every via is live +12 V:**
+they are covered with solder mask on both sides, but still mount the heatsink through an
+insulating thermal pad, never bare metal.
 
 ## LED indicator (fuse presence)
 
@@ -124,9 +133,14 @@ python3 gen_footprints.py && python3 gen_pcb.py && python3 gen_sch.py && python3
 
 ## Datasheet sources
 
-* Kefa KF207RA/RB-10.16 (lcsc.com/datasheet/C2975087.pdf, C2975094.pdf): Ø2.0 mm
+* XFCN TM86260206-2000 (lcsc.com/datasheet/C45384762.pdf, rev A1 2025-02-19): U-shaped
+  H62 brass strap 3.0 mm thick, tin over nickel, 26.0 across the legs × 20.6 deep × 20.0
+  tall, clinched M8 nut. Each leg ends in 3 tabs 4.75 wide × 4.0 long at 7.63 mm pitch.
+  Maker PCB layout: 2 rows of slots 23.0 mm apart, slot 5.25 × 3.5 mm. 300 A, 3.0 N·m.
+  The footprint uses 3.5 × 5.25 mm plated slots with 5.6 × 7.0 mm pads.
+* Kefa KF207RB-10.16 (lcsc.com/datasheet/C2975094.pdf): Ø2.0 mm
   holes, 2 pins per pole 3.6 mm apart, poles alternate between two rows 10.16 mm
-  apart (RA: pole 1 in the back row; RB: pole 1 in the front row). Back row 6.6 mm
+  apart (RB: pole 1 in the front row). Back row 6.6 mm
   from the back face, body 31.9 deep × 31.2 tall, P × 10.16 + 1.0 long, first pin
   3.77 mm from the body end.
 * Dorabo DB252-5.0 (lcsc.com/datasheet/C5454557.pdf): Ø1.4 mm holes, 2 pins per
@@ -155,9 +169,9 @@ python3 gen_footprints.py && python3 gen_pcb.py && python3 gen_sch.py && python3
 `${KIPRJMOD}/FuseBus.3dshapes/...`, so they load wherever the project folder is cloned.
 
 * LED 0603 and R 0402: stock KiCad library models.
-* Kefa KF207RA/RB, Dorabo DB252, XFCN XF-507P-A with a seated MAXI fuse, and XFCN XF-508PVS-B-B-R
+* XFCN M8 input terminal, Kefa KF207RB, Dorabo DB252, XFCN XF-507P-A with a seated MAXI fuse, and XFCN XF-508PVS-B-B-R
   with a seated mini fuse: envelope models from `tools/gen_3d.py` (cadquery). Outer size, lever, wire entries and
   fuse height match the datasheets; internal detail is simplified. Good for enclosure clearance, not photo renders.
-* Tallest part: MAXI fuse top at about 34 mm above the board (estimate). Kefa body is 31.2 mm.
+* Tallest part: MAXI fuse top at about 34 mm above the board (estimate). Kefa body is 31.2 mm, input terminal 20 mm.
 
 ![3D view](docs/fuse_bus_3d.png)

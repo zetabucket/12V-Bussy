@@ -1,6 +1,6 @@
 """Build the project footprint library dev/kicad/FuseBus.pretty.
 
-Terminal footprints are drawn from the Kefa / Dorabo LCSC datasheets (see README.md).
+Terminal footprints are drawn from the Kefa / Dorabo LCSC datasheets and the XFCN TM86260206-2000 drawing (see README.md).
 The XFCN XF-507P-A MAXI holder is drawn from the XFCN drawing; the SMT XFCN
 XF-508PVS-B-B-R mini holder from its XFCN mounting detail. LED, resistor and mounting-hole footprints
 are copied from the stock KiCad libraries so the project is self-contained.
@@ -91,6 +91,51 @@ def kf207(poles, variant):
     body(fp, x0, -L.KF_ENTRY, x1, L.KF_ROW + L.KF_BACK, -L.KF_ENTRY)
     fp.Reference().SetPos0(V((x0 + x1) / 2, 4.5))
     fp.Value().SetPos0(V((x0 + x1) / 2, 7.0))
+    fp.Value().SetLayer(pcbnew.F_Fab)
+    return fp
+
+
+def oval_pad(fp, num, x, y, drill, size):
+    p = pcbnew.PAD(fp)
+    p.SetNumber(str(num))
+    p.SetAttribute(pcbnew.PAD_ATTRIB_PTH)
+    p.SetShape(pcbnew.PAD_SHAPE_OVAL)
+    p.SetSize(V(*size))
+    p.SetDrillShape(pcbnew.PAD_DRILL_SHAPE_OBLONG)
+    p.SetDrillSize(V(*drill))
+    p.SetLayerSet(pcbnew.PAD.PTHMask())
+    p.SetPos0(V(x, y))
+    p.SetPosition(V(x, y))
+    p.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+    fp.Add(p)
+
+
+def tm8626():
+    """XFCN TM86260206-2000 M8 PCB solder terminal (LCSC C45384762). Origin at the stud
+    centre. Two legs at x = +/-11.5, each with 3 tabs at 7.63 mm pitch in plated slots.
+    Pads: 1 = left leg, 2 = right leg, both +12V (fits the two-pin schematic symbol)."""
+    name = "XFCN_TM86260206-2000_M8"
+    fp = new_fp(name, "XFCN TM86260206-2000 M8 PCB solder power terminal, 300 A, 6 tabs "
+                f"4.75 x 3.0 mm in {L.TM_SLOT[0]} x {L.TM_SLOT[1]} mm plated slots, rows {L.TM_ROW} mm "
+                "apart, 7.63 mm pitch. Datasheet lcsc.com C45384762")
+    for num, x in ((1, -L.TM_ROW / 2), (2, L.TM_ROW / 2)):
+        for k in (-1, 0, 1):
+            oval_pad(fp, num, x, k * L.TM_PITCH, L.TM_SLOT, L.TM_PAD)
+    w, d = L.TM_W / 2, L.TM_D / 2
+    rect(fp, pcbnew.F_Fab, -w, -d, w, d, 0.1)
+    pw = max(w, L.TM_ROW / 2 + L.TM_PAD[0] / 2)       # pads stick out past the strap
+    pd = max(d, L.TM_PITCH + L.TM_PAD[1] / 2)
+    rect(fp, pcbnew.F_CrtYd, -pw - 0.25, -pd - 0.25, pw + 0.25, pd + 0.25, 0.05)
+    rect(fp, pcbnew.F_SilkS, -pw - 0.3, -pd - 0.3, pw + 0.3, pd + 0.3, 0.15)
+    c = pcbnew.FP_SHAPE(fp, pcbnew.SHAPE_T_CIRCLE)
+    c.SetCenter0(V(0, 0))
+    c.SetEnd0(V(4.0, 0))
+    c.SetLayer(pcbnew.F_Fab)
+    c.SetWidth(mm(0.1))
+    fp.Add(c)
+    fp.Reference().SetPos0(V(0, -1.5))
+    fp.Reference().SetLayer(pcbnew.F_Fab)
+    fp.Value().SetPos0(V(0, 1.5))
     fp.Value().SetLayer(pcbnew.F_Fab)
     return fp
 
@@ -204,7 +249,7 @@ def mh_pad():
 
 
 MODELS = {
-    "Kefa_KF207RA-10.16-2P": ["Kefa_KF207RA-10.16-2P.step"],
+    "XFCN_TM86260206-2000_M8": ["XFCN_TM86260206-2000_M8.step"],
     "Kefa_KF207RB-10.16-4P": ["Kefa_KF207RB-10.16-4P.step"],
     "Dorabo_DB252-5.0-10P": ["Dorabo_DB252-5.0-10P.step"],
     "XFCN_XF-507P-A_MAXI": ["XFCN_XF-507P-A_MAXI.step"],
@@ -229,7 +274,7 @@ def main():
         shutil.rmtree(LIB)
     os.makedirs(LIB)
     fps = [
-        kf207(2, "A"),
+        tm8626(),
         kf207(4, "B"),
         db252(10),
         xf507p_a(),

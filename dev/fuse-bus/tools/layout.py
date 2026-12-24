@@ -29,6 +29,20 @@ KF_DRILL = 2.0
 KF_PAD = 3.2
 KF_H = 31.2
 KF_MID = KF_PAIR / 2     # pole centre from its first pin
+# Input: XFCN TM86260206-2000 (LCSC C45384762) M8 PCB solder terminal. U-shaped H62
+# brass strap 3.0 thick, 26.0 across the legs x 20.6 deep x 20.0 tall, clinched M8 nut.
+# Each leg ends in 3 tabs (4.75 wide x 4.0 long) at 7.63 mm pitch. Maker PCB layout:
+# two rows of slots 23.0 apart, slot 5.25 x 3.5. 300 A rated, M8 torque 3.0 N*m.
+TM_W = 26.0              # across the legs (x)
+TM_D = 20.6              # along the legs (y)
+TM_H = 20.0
+TM_T = 3.0               # strap thickness
+TM_ROW = 23.0            # slot row spacing
+TM_PITCH = 7.63
+TM_SLOT = (3.5, 5.25)    # finished plated slot, x by y
+TM_PAD = (5.6, 7.0)
+TM_TAB_W = 4.75
+TM_TAB_L = 4.0
 
 # Dorabo DB252-5.0-10P (LCSC C5454557): 5 mm pitch, 45 deg entry, lever,
 # 1.5 mm2 / AWG 16, UL 10 A / IEC 17.5 A. Two pins per pole, one in each row.
@@ -148,10 +162,9 @@ INNER_BOT = INNER_BUS_Y + K3568_POST
 
 BOARD_W = ATM_TERM_R + 0.3 + HOLE_KEEP_R - HOLE_C   # right hole keep-out clears J4/J5
 # Input terminal on the right edge, centred on the bus line in the gap between the
-# top and bottom ATM rows (front pin row KF_EDGE in from the edge, back row inboard).
-INPUT_FRONT_X = BOARD_W - KF_EDGE
-INPUT_BACK_X = INPUT_FRONT_X - KF_ROW
-INPUT_BODY_X = INPUT_BACK_X - KF_BACK                # inboard face
+# top and bottom ATM rows, its outer face 0.8 mm in from the inner frame edge.
+INPUT_X = BOARD_W - 1.0 - TM_ROW / 2 - TM_PAD[0] / 2   # terminal centre (pads 1 mm in)
+INPUT_BODY_X = INPUT_X - TM_W / 2                    # inboard face
 GND_X_LEFT = RING_OUT
 GND_X_RIGHT = BOARD_W - RING_OUT
 OUTER_W = BOARD_W + 2 * MARGIN

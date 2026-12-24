@@ -1,7 +1,7 @@
 """Build dev/fuse-bus/kicad/FuseBus.3dshapes/*.step.
 
 * LED 0603 and R 0402 come from the KiCad 3D library (gitlab.com/kicad).
-* Kefa / Dorabo terminals, the XFCN XF-507P-A MAXI holder, the XFCN XF-508PVS-B-B-R SMT holder and the MAXI / mini fuses are envelope
+* Kefa / Dorabo / XFCN M8 terminals, the XFCN XF-507P-A MAXI holder, the XFCN XF-508PVS-B-B-R SMT holder and the MAXI / mini fuses are envelope
   models built here from the datasheet dimensions in layout.py. They are accurate
   for clearance checks (body, lever, wire entry, fuse height), not for pretty renders.
 
@@ -78,6 +78,31 @@ def kf207(poles, variant):
     save(asm, name + ".step")
 
 
+BRASS_TIN = cq.Color(0.78, 0.76, 0.70)
+
+
+def tm8626():
+    """XFCN TM86260206-2000: U-shaped 3 mm tinned brass strap, 26 x 20.6 x 20 mm, clinched
+    M8 nut under the top, 3 tabs per leg into the board. Origin at the stud centre."""
+    name = "XFCN_TM86260206-2000_M8"
+    asm = cq.Assembly(name=name)
+    w, d, t, h = L.TM_W / 2, L.TM_D / 2, L.TM_T, L.TM_H - L.TM_TAB_L
+    strap = box(-w, w, -d, d, h - t, h)
+    strap = strap.union(box(-w, -w + t, -d, d, 0, h)).union(box(w - t, w, -d, d, 0, h))
+    strap = strap.cut(cq.Workplane("XY").circle(4.2).extrude(t + 2).translate((0, 0, h - t - 1)))
+    asm.add(strap, color=BRASS_TIN, name="strap")
+    nut = cq.Workplane("XY").polygon(6, 14.4).extrude(6.5).translate((0, 0, h - t - 6.5))
+    nut = nut.cut(cq.Workplane("XY").circle(3.4).extrude(10).translate((0, 0, h - t - 8)))
+    asm.add(nut, color=GREY, name="nut")
+    for sx in (-1, 1):
+        x = sx * L.TM_ROW / 2
+        for k in (-1, 0, 1):
+            y = k * L.TM_PITCH
+            asm.add(box(x - t / 2, x + t / 2, y - L.TM_TAB_W / 2, y + L.TM_TAB_W / 2, -L.TM_TAB_L, 0.1),
+                    color=BRASS_TIN, name=f"tab{sx}_{k}")
+    save(asm, name + ".step")
+
+
 def db252(poles=10):
     """Dorabo DB252-5.0: black body 11.05 deep x 12.7 tall, 45 deg entry, orange levers."""
     name = f"Dorabo_DB252-5.0-{poles}P"
@@ -148,7 +173,7 @@ def fetch_stock():
 def main():
     os.makedirs(OUT, exist_ok=True)
     fetch_stock()
-    kf207(2, "A")
+    tm8626()
     kf207(4, "B")
     db252(10)
     xf507p_a()
