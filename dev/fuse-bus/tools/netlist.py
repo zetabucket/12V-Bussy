@@ -64,9 +64,9 @@ def components():
                               mpn="XFCN XF-507P-A"))
         else:
             comps.append(dict(ref=f"F{n}", value=f"{ch} ATM <=10A",
-                              footprint="FuseBus:Keystone_3588_ATM_SMT",
+                              footprint="FuseBus:XFCN_XF-508PVS-B-B-R_ATM",
                               symbol="Device:Fuse", pins={"1": BUS, "2": out_net(ch)},
-                              mpn="Keystone 3588"))
+                              mpn="XFCN XF-508PVS-B-B-R"))
         comps.append(dict(ref=f"R{n}", value=R_VALUE, footprint="FuseBus:R_0402_1005Metric",
                           symbol="Device:R", pins={"1": out_net(ch), "2": led_net(ch)},
                           mpn="5.6k 1% 0402 AEC-Q200"))
@@ -87,7 +87,7 @@ def components():
 # Sourcing or hand-solder). Checked on lcsc.com 2026-12-23.
 LCSC = {
     "XFCN XF-507P-A": "C5249802",
-    "Keystone 3588": "C3206309",
+    "XFCN XF-508PVS-B-B-R": "C42419935",
     "5.6k 1% 0402 AEC-Q200": "C25908",      # UNI-ROYAL 0402WGF5601TCE, JLC basic part
     "Kingbright APTD1608LZGCK": "C72043",   # substituted: Everlight 19-217/GHC-YR1S2/3T green 0603, JLC basic
     "Kefa KF207RA-10.16-2P": "C2975087",

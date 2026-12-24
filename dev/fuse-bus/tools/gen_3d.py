@@ -1,7 +1,7 @@
 """Build dev/fuse-bus/kicad/FuseBus.3dshapes/*.step.
 
 * LED 0603 and R 0402 come from the KiCad 3D library (gitlab.com/kicad).
-* Kefa / Dorabo terminals, the XFCN XF-507P-A MAXI holder, the Keystone 3588 SMT holder and the MAXI / mini fuses are envelope
+* Kefa / Dorabo terminals, the XFCN XF-507P-A MAXI holder, the XFCN XF-508PVS-B-B-R SMT holder and the MAXI / mini fuses are envelope
   models built here from the datasheet dimensions in layout.py. They are accurate
   for clearance checks (body, lever, wire entry, fuse height), not for pretty renders.
 
@@ -120,9 +120,9 @@ def xf507p_a():
     save(asm, "XFCN_XF-507P-A_MAXI.step")
 
 
-def keystone_3588():
-    """SMT mini: body 16.0 x 6.6 x 8.3, four gull-wing feet, mini fuse seated (top ~17.8 mm)."""
-    asm = cq.Assembly(name="Keystone_3588_ATM")
+def xf508pvs():
+    """SMT mini: body 16.0 x 6.73 x 7.37, four feet, mini fuse seated (top ~16.9 mm)."""
+    asm = cq.Assembly(name="XFCN_XF-508PVS-B-B-R_ATM")
     bl, bw = L.K3588_BODY[0] / 2, L.K3588_BODY[1] / 2
     body = box(-bl, bl, -bw, bw, 0.3, L.K3588_H)
     for sx in (-1, 1):                                         # blade slots
@@ -133,8 +133,8 @@ def keystone_3588():
         for sy in (-1, 1):
             y0, y1 = sorted((sy * (bw - 0.3), sy * (py + 1.2)))
             asm.add(box(sx * ax - 0.6, sx * ax + 0.6, y0, y1, 0, 0.3), color=TIN)
-    asm.add(box(-5.45, 5.45, -1.9, 1.9, L.K3588_H, 17.8), color=MINI_YEL, name="mini_fuse")
-    save(asm, "Keystone_3588_ATM.step")
+    asm.add(box(-5.45, 5.45, -1.9, 1.9, L.K3588_H, L.K3588_H + 9.5), color=MINI_YEL, name="mini_fuse")
+    save(asm, "XFCN_XF-508PVS-B-B-R_ATM.step")
 
 
 def fetch_stock():
@@ -152,7 +152,7 @@ def main():
     kf207(4, "B")
     db252(10)
     xf507p_a()
-    keystone_3588()
+    xf508pvs()
 
 
 if __name__ == "__main__":

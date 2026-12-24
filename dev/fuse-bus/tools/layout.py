@@ -56,15 +56,17 @@ XF507_PIN_OUT = XF507_PIN_IN + 7.3   # outer pin (14.15)
 XF507_DRILL = 4.2
 XF507_PAD = 6.0          # 0.9 mm annular ring
 K3555_FUSE_W = 8.8       # MAXI fuse body thickness envelope (8.5 nom + margin)
-# Keystone 3588 (SMT mini / ATM, UL 20 A), catalog K75 p49. Body 16.0 x 6.6 x
-# 8.3 mm; per blade two gull-wing pads 1.6 x 2.8, blades 9.9 apart, pads 8.8
-# overall across the blade axis.
-K3588_AX = 9.9           # blade-to-blade (pad column) spacing
-K3588_PAD = (1.6, 2.8)   # along / across the blade axis
-K3588_PAD_Y = 3.0        # pad centre off the blade axis
-K3588_BODY = (16.0, 6.6)
-K3588_H = 8.3
-# names kept from the through-hole layout (now 3588 values)
+# XFCN XF-508PVS-B-B-R (LCSC C42419935): SMT vertical-entry mini (ATM) blade fuse holder,
+# 30 A @ 500 V AC (maker's rating), nylon 6T UL94V-0, tin-over-nickel brass clips. Body
+# 16.00 x 6.73 x 7.37 mm. Mounting detail: per blade two 2.0 x 3.0 mm pads, blades 9.92
+# apart, pads 8.00 overall across the blade axis. Datasheet: lcsc.com/datasheet/C42419935.pdf
+# (drawing rev A1 2024-07-19). Constant names kept from the Keystone 3588 it replaced.
+K3588_AX = 9.92          # blade-to-blade (pad column) spacing
+K3588_PAD = (2.0, 3.0)   # along / across the blade axis
+K3588_PAD_Y = 8.0 / 2 - 3.0 / 2   # pad centre off the blade axis (2.5)
+K3588_BODY = (16.0, 6.73)
+K3588_H = 7.37
+# names kept from the through-hole layout (now XF-508PVS values)
 K3568_AX = K3588_AX
 K3568_PRE = (K3588_BODY[0] - K3588_AX) / 2           # body before first terminal
 K3568_POST = K3568_PRE
@@ -109,7 +111,7 @@ HOLE_KEEP_R = 4.5        # M4 head/washer keep-out radius (outer layers)
 # The bottom MAXI terminal is rotated 180 deg, so its left/right margins swap.
 MAXI_TERM_R_BOT = MAXI_POLE_X[3] + KF_MID + KF_LEFT
 # First ATM column: clear the MAXI terminals and the GND jog (GND_X_MID) with the
-# 3588's outer pads, and clear the last MAXI holder's courtyard.
+# ATM holder's outer pads, and clear the last MAXI holder's courtyard.
 ATM_COL0 = max(max(MAXI_TERM_R, MAXI_TERM_R_BOT) + 0.6 + max(DB_LEFT, DB_RIGHT,
                                                              K3588_PAD_Y + K3588_PAD[1] / 2 + 0.3),
                MAXI_X[3] + K3555_FUSE_W / 2 + 0.2 + K3588_PAD_Y + K3588_PAD[1] / 2 + 0.3)

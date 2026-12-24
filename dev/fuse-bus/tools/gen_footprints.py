@@ -1,8 +1,8 @@
 """Build the project footprint library dev/kicad/FuseBus.pretty.
 
 Terminal footprints are drawn from the Kefa / Dorabo LCSC datasheets (see README.md).
-The XFCN XF-507P-A MAXI holder is drawn from the XFCN drawing; the SMT Keystone
-3588 mini holder from the Keystone catalog mounting detail. LED, resistor and mounting-hole footprints
+The XFCN XF-507P-A MAXI holder is drawn from the XFCN drawing; the SMT XFCN
+XF-508PVS-B-B-R mini holder from its XFCN mounting detail. LED, resistor and mounting-hole footprints
 are copied from the stock KiCad libraries so the project is self-contained.
 """
 import os
@@ -171,11 +171,11 @@ def xf507p_a():
     return fp
 
 
-def keystone_3588():
+def xf508pvs():
     """SMT mini (ATM) holder. Origin = holder centre, blade axis = x. Pad 1 (line) at -x."""
-    fp = smt_holder("Keystone_3588_ATM_SMT",
-                    "Keystone 3588 SMT vertical-entry mini (ATM) blade fuse holder (UL 20 A), "
-                    "catalog K75 p49. Two gull-wing pads per blade. Pad 1 = line, pad 2 = load.", 0)
+    fp = smt_holder("XFCN_XF-508PVS-B-B-R_ATM",
+                    "XFCN XF-508PVS-B-B-R SMT vertical-entry mini (ATM) blade fuse holder, 30 A (maker rating), LCSC C42419935. "
+                    "Drawing rev A1 2024-07-19: two 2.0 x 3.0 mm pads per blade. Pad 1 = line, pad 2 = load.", 0)
     ax = L.K3588_AX / 2
     for num, sx in ((1, -1), (2, 1)):
         for sy in (-1, 1):
@@ -208,7 +208,7 @@ MODELS = {
     "Kefa_KF207RB-10.16-4P": ["Kefa_KF207RB-10.16-4P.step"],
     "Dorabo_DB252-5.0-10P": ["Dorabo_DB252-5.0-10P.step"],
     "XFCN_XF-507P-A_MAXI": ["XFCN_XF-507P-A_MAXI.step"],
-    "Keystone_3588_ATM_SMT": ["Keystone_3588_ATM.step"],
+    "XFCN_XF-508PVS-B-B-R_ATM": ["XFCN_XF-508PVS-B-B-R_ATM.step"],
     "LED_0603_1608Metric": ["LED_0603_1608Metric.step"],
     "R_0402_1005Metric": ["R_0402_1005Metric.step"],
 }
@@ -233,7 +233,7 @@ def main():
         kf207(4, "B"),
         db252(10),
         xf507p_a(),
-        keystone_3588(),
+        xf508pvs(),
         stock("LED_SMD.pretty", "LED_0603_1608Metric"),
         stock("Resistor_SMD.pretty", "R_0402_1005Metric"),
         mh_pad(),
