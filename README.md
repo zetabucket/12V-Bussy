@@ -15,5 +15,4 @@ I've designed plenty of dumb discrete boards like this in the past. In this proj
 - Big ass Wurth redcube Input power
 - LED fuse indication
 - 150A nominal, 250A with a heatsink
-<img width="1696" height="1271" alt="image" src="https://github.com/user-attachments/assets/17f87cd8-2584-42f7-9f52-72cb71053d2a" />
-
+<img width="1482" height="1329" alt="image" src="https://github.com/user-attachments/assets/5d8c01aa-2777-444b-8050-cb3b78c93520" />
