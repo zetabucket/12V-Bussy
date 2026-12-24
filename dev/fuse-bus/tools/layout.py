@@ -10,7 +10,7 @@ Datasheet sources for every dimension are listed in dev/README.md.
 
 # ---------------------------------------------------------------- stack-up
 CU_LAYERS = 4            # 4 layers, 2 oz (70 um) on every layer
-EDGE_PAD = 3.0           # terminal pin row centre to board edge (overhang design)
+EDGE_PAD = 3.0           # Dorabo front pin row to board edge (body 0.4 inside the edge)
 
 # --------------------------------------------------------------- terminals
 # Kefa KF207RA/RB-10.16 (LCSC C2975087 2P "RA", C2975094 4P "RB"): 10.16 mm
@@ -71,12 +71,16 @@ K3568_AX = K3588_AX
 K3568_PRE = (K3588_BODY[0] - K3588_AX) / 2           # body before first terminal
 K3568_POST = K3568_PRE
 
+# Kefa front pin row to board edge: the 15.14 mm entry overhang plus 0.4 mm, so the
+# whole body sits on the board (no overhang).
+KF_EDGE = KF_ENTRY + 0.4
+
 # ---------------------------------------------------------------- floorplan
 GAP = 0.3                # body-to-body gap
 BAND = 2.7               # LED + resistor + GND trace band height
 
 # MAXI side (sets board height)
-MAXI_FRONT_Y = EDGE_PAD
+MAXI_FRONT_Y = KF_EDGE
 MAXI_BACK_Y = MAXI_FRONT_Y + KF_ROW
 MAXI_BODY_Y = MAXI_BACK_Y + KF_BACK                  # 19.76
 MAXI_LED_Y = MAXI_BODY_Y + 1.0                       # parts row centre
@@ -87,7 +91,7 @@ MAXI_HOLDER_BOT = MAXI_HOLDER_TOP + XF507_L          # inner (line) end of the b
 Y_C = MAXI_HOLDER_BOT + 0.15                         # bus centre line (bases 0.3 apart)
 BOARD_H = 2 * Y_C
 
-INPUT_FRONT_X = EDGE_PAD                             # 2616-1102 front row
+INPUT_FRONT_X = KF_EDGE                              # input terminal front row
 INPUT_BACK_X = INPUT_FRONT_X + KF_ROW
 INPUT_BODY_X = INPUT_BACK_X + KF_BACK                # 19.76
 

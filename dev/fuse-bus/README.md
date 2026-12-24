@@ -7,7 +7,7 @@ connection, and a "fuse present" LED on every output.
 
 | | |
 |---|---|
-| Board | 128.0 × 117.4 mm, 4 layers, **2 oz (70 µm) copper on every layer**, 1.6 mm FR4, ENIG |
+| Board | 140.5 × 142.5 mm, 4 layers, **2 oz (70 µm) copper on every layer**, 1.6 mm FR4, ENIG |
 | Input | J1, Kefa KF207RA-10.16-2P (LCSC C2975087), 2 poles, up to 16 mm² (AWG 6) each, left edge |
 | MAXI outputs | 8 × XFCN XF-507P-A through-hole holders (LCSC C5249802) → J2 (top-left) and J3 (bottom-left), Kefa KF207RB-10.16-4P (LCSC C2975094), 4 poles each |
 | ATM outputs | 20 × XFCN XF-508PVS-B-B-R SMT holders (LCSC C42419935) → J4 (top-right) and J5 (bottom-right), Dorabo DB252-5.0-10P-BK (LCSC C5454557), 10 poles each |
@@ -29,12 +29,11 @@ Change `VERSION` in `tools/gen_pcb.py` to bump it.
 
 ### Compactness choices (please review)
 
-1. **The 10.16 mm Kefa blocks overhang the board edge.** Their front pin row sits
-   3.0 mm from the edge (1.4 mm copper-to-edge), so the 31.9 mm deep body overhangs
-   by 12.1 mm and 19.8 mm sits on the board, with 2 pins per pole soldered. The
-   Dorabo ATM blocks sit fully on the board (0.4 mm inside the edge). If you want the
-   Kefa blocks fully supported, set `EDGE_PAD` in `tools/layout.py` to `KF_ENTRY`
-   and regenerate (adds about 12 mm on three sides).
+1. **No terminal overhangs the board.** The Kefa blocks' front pin row sits 15.54 mm
+   in from the edge, so their 31.9 mm deep bodies end 0.4 mm inside it, the same as
+   the Dorabo ATM blocks. Every pin is fully supported. To trade support for area,
+   set `KF_EDGE` in `tools/layout.py` to `EDGE_PAD` and regenerate (overhangs the Kefa
+   blocks by 12.1 mm and saves about 12.5 mm on three sides).
 2. **The ATM holders are staggered in two rows** so their 5 mm column pitch
    matches the 5 mm ATM terminal pitch exactly. The XF-508PVS is 8.0 mm wide over its
    pads, so it can't sit at 5 mm pitch in a single row. The ATM half uses height the MAXI half needs anyway,
@@ -139,7 +138,6 @@ python3 gen_footprints.py && python3 gen_pcb.py && python3 gen_sch.py && python3
       dab of staking adhesive at each housing.
 - [ ] Check the Kefa / Dorabo footprints against a sample. Which face is the wire
       entry was read from the side views; confirm it before ordering boards.
-- [ ] Confirm the terminal overhang is acceptable for your mounting/enclosure.
 
 ## 3D models
 

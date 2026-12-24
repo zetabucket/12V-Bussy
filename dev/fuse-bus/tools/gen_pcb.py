@@ -327,7 +327,8 @@ def build():
     yb = L.MAXI_C + 0.6
     B.zone([(0.5, yb), (xa, yb), (xa, my(yb)), (0.5, my(yb))], N.BUS, priority=1, name="BUS_MAXI")
     B.zone([(xa - 1.0, 42.0), (xr, 42.0), (xr, my(42.0)), (xa - 1.0, my(42.0))], N.BUS, priority=1, name="BUS_ATM")
-    B.zone([(0.5, 24.0), (19.5, 24.0), (19.5, my(24.0)), (0.5, my(24.0))], N.BUS, priority=1, name="BUS_IN")
+    xi = L.INPUT_BODY_X - 0.26
+    B.zone([(0.5, 24.0), (xi, 24.0), (xi, my(24.0)), (0.5, my(24.0))], N.BUS, priority=1, name="BUS_IN")
     for idx in range(0, 10, 2):       # fingers to the outer ATM holders
         c = L.ATM_COL_X[idx]
         y = L.OUTER_BUS_Y
