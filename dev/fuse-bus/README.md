@@ -7,8 +7,8 @@ connection, and a "fuse present" LED on every output.
 
 | | |
 |---|---|
-| Board | 140.5 × 142.5 mm, 4 layers, **2 oz (70 µm) copper on every layer**, 1.6 mm FR4, ENIG |
-| Input | J1, Kefa KF207RA-10.16-2P (LCSC C2975087), 2 poles, up to 16 mm² (AWG 6) each, left edge |
+| Board | 115.4 × 145.7 mm, 4 layers, **2 oz (70 µm) copper on every layer**, 1.6 mm FR4, ENIG |
+| Input | J1, Kefa KF207RA-10.16-2P (LCSC C2975087), 2 poles, up to 16 mm² (AWG 6) each, right edge, centred between the two ATM rows |
 | MAXI outputs | 8 × XFCN XF-507P-A through-hole holders (LCSC C5249802) → J2 (top-left) and J3 (bottom-left), Kefa KF207RB-10.16-4P (LCSC C2975094), 4 poles each |
 | ATM outputs | 20 × XFCN XF-508PVS-B-B-R SMT holders (LCSC C42419935) → J4 (top-right) and J5 (bottom-right), Dorabo DB252-5.0-10P-BK (LCSC C5454557), 10 poles each |
 | Indicators | 28 × (5.6 kΩ 0402 + green 0603 LED) from each output to GND |
@@ -20,7 +20,9 @@ Change `VERSION` in `tools/gen_pcb.py` to bump it.
 
 ## Layout rules followed
 
-* Input on the left edge, MAXI 4 top-left + 4 bottom-left, ATM 10 top-right + 10 bottom-right.
+* Input on the right edge (in the gap between the top and bottom ATM rows), MAXI 4 top-left +
+  4 bottom-left, ATM 10 top-right + 10 bottom-right. Moving the input off the left edge took
+  about 25 mm off the width.
 * Every fuse straddles a central +12 V bus strip that runs the full width on all
   four layers. Top-row fuses have their line clip at the bottom, bottom-row fuses
   at the top, so the bus is one solid pour.
@@ -43,8 +45,9 @@ Change `VERSION` in `tools/gen_pcb.py` to bump it.
    The XF-507P-A is 35.8 mm long against the 3582's 44.5 mm span, which took
    17.4 mm off the board height. The terminal is centred over them, so
    the outputs fan out by ±4.5 mm at most.
-4. **The LEDs sit in a 2.7 mm band** just inside each terminal block, one per
-   column, labelled M1…M8 and A1…A20. They stay visible when every fuse is fitted.
+4. **Output numbers and LEDs sit in a 4.3 mm band** just inside each terminal block:
+   a 1.2 mm M1…M8 / A1…A20 label directly under each terminal pole, then the LED
+   and its resistor. They stay visible when every fuse is fitted.
 5. **The centre hole H5** sits in the gap between the MAXI and ATM groups,
    on the bus centre line. It is about 4.5 mm right of true centre because the
    MAXI fuse bodies occupy the true centre.
@@ -54,7 +57,7 @@ Change `VERSION` in `tools/gen_pcb.py` to bump it.
 | Path | Limit | Set by |
 |---|---|---|
 | Input (J1, both poles) | **100 A continuous** | Kefa KF207: UL 58 A / IEC 67 A per pole, 16 mm² max wire. Two poles in parallel give 116 A (UL) only if the two feed wires share evenly, so plan on 100 A. The board bus itself is good for about 190 A. |
-| Bus at the MAXI/ATM seam (around H5) | ~100 A into the ATM group | Narrowest bus cross-section (outer layers keep a 4.5 mm screw-head clearance) |
+| Bus at the MAXI/ATM seam (around H5) | ~100 A into the MAXI group | Narrowest bus cross-section (outer layers keep a 4.5 mm screw-head clearance) |
 | MAXI channel | **40 A fuse max, 32 A continuous** | XFCN XF-507P-A holder is rated 50 A by the maker, with no UL listing, so it is held to 40 A. Its four Ø4.2 mm plated pins tie all four copper layers directly. |
 | ATM channel | **10 A fuse max, 8 A continuous** | Dorabo DB252 terminal is UL 10 A (IEC 17.5 A) and takes 1.5 mm² / AWG 16 wire at most. The XF-508PVS holder (30 A maker rating) and the copper would allow 20 A. |
 | ATM group total per side | Keep ≤ 100 A | Bus fingers and the ATM bus strip |

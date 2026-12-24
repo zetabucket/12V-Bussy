@@ -75,28 +75,33 @@ K3568_POST = K3568_PRE
 # whole body sits on the board (no overhang).
 KF_EDGE = KF_ENTRY + 0.4
 
+# Corner holes
+HOLE_D = 4.3
+HOLE_INSET = 4.5
+HOLE_KEEP_R = 4.5        # M4 head/washer keep-out radius (outer layers)
+
 # ---------------------------------------------------------------- floorplan
 GAP = 0.3                # body-to-body gap
-BAND = 2.7               # LED + resistor + GND trace band height
+BAND = 4.3               # output-number row + LED + resistor + GND trace band height
 
 # MAXI side (sets board height)
 MAXI_FRONT_Y = KF_EDGE
 MAXI_BACK_Y = MAXI_FRONT_Y + KF_ROW
 MAXI_BODY_Y = MAXI_BACK_Y + KF_BACK                  # 19.76
-MAXI_LED_Y = MAXI_BODY_Y + 1.0                       # parts row centre
-MAXI_GND_Y = MAXI_BODY_Y + 2.2                       # GND trace centre
+MAXI_NUM_Y = MAXI_BODY_Y + 0.9                       # output number row
+MAXI_LED_Y = MAXI_BODY_Y + 2.6                       # parts row centre
+MAXI_GND_Y = MAXI_BODY_Y + 3.8                       # GND trace centre
 MAXI_HOLDER_TOP = MAXI_BODY_Y + BAND + GAP           # 23.6, outer (load) end of the base
 MAXI_C = MAXI_HOLDER_TOP + XF507_L / 2               # holder centre, top row
 MAXI_HOLDER_BOT = MAXI_HOLDER_TOP + XF507_L          # inner (line) end of the base
 Y_C = MAXI_HOLDER_BOT + 0.15                         # bus centre line (bases 0.3 apart)
 BOARD_H = 2 * Y_C
 
-INPUT_FRONT_X = KF_EDGE                              # input terminal front row
-INPUT_BACK_X = INPUT_FRONT_X + KF_ROW
-INPUT_BODY_X = INPUT_BACK_X + KF_BACK                # 19.76
-
 MAXI_PITCH = 12.0                                    # fuse 8.5 thick: 3.5 mm finger gap
-MAXI_X0 = INPUT_BODY_X + 0.5 + K3555_FUSE_W / 2      # first holder centre
+# Input is on the right edge now, so the MAXI group starts at the left edge: its
+# terminal clears the corner hole's screw-head keep-out by 0.3 mm.
+MAXI_X0 = (HOLE_INSET + HOLE_KEEP_R + 0.3 + KF_MID + max(KF_LEFT, KF_RIGHT)
+           + 1.5 * (KF_PITCH - MAXI_PITCH))           # first holder centre
 MAXI_X = [MAXI_X0 + i * MAXI_PITCH for i in range(4)]
 
 # MAXI terminal centred over the holders (pole centres; fan-out +-3.4 / +-1.1)
@@ -106,10 +111,6 @@ MAXI_POLE_X = [_maxi_mean + (i - 1.5) * MAXI_POLE_PITCH for i in range(4)]
 MAXI_TERM_L = MAXI_POLE_X[0] - KF_MID - KF_LEFT
 MAXI_TERM_R = MAXI_POLE_X[3] + KF_MID + KF_RIGHT
 
-# Corner holes
-HOLE_D = 4.3
-HOLE_INSET = 4.5
-HOLE_KEEP_R = 4.5        # M4 head/washer keep-out radius (outer layers)
 
 # ATM side
 # The bottom MAXI terminal is rotated 180 deg, so its left/right margins swap.
@@ -125,8 +126,9 @@ ATM_TERM_R = ATM_COL_X[-1] + max(DB_LEFT, DB_RIGHT)
 ATM_FRONT_Y = EDGE_PAD
 ATM_BACK_Y = ATM_FRONT_Y + DB_ROW
 ATM_BODY_Y = ATM_BACK_Y + DB_BACK                    # 11.45
-ATM_LED_Y = ATM_BODY_Y + 1.0
-ATM_GND_Y = ATM_BODY_Y + 2.2
+ATM_NUM_Y = ATM_BODY_Y + 0.9
+ATM_LED_Y = ATM_BODY_Y + 2.6
+ATM_GND_Y = ATM_BODY_Y + 3.8
 OUTER_TOP = ATM_BODY_Y + BAND + GAP
 OUTER_OUT_Y = OUTER_TOP + K3568_PRE                  # output pin pair
 OUTER_BUS_Y = OUTER_OUT_Y + K3568_AX                 # bus pin pair
@@ -137,6 +139,11 @@ INNER_BUS_Y = INNER_OUT_Y + K3568_AX
 INNER_BOT = INNER_BUS_Y + K3568_POST
 
 BOARD_W = ATM_TERM_R + 2 * HOLE_INSET + 0.4
+# Input terminal on the right edge, centred on the bus line in the gap between the
+# top and bottom ATM rows (front pin row KF_EDGE in from the edge, back row inboard).
+INPUT_FRONT_X = BOARD_W - KF_EDGE
+INPUT_BACK_X = INPUT_FRONT_X - KF_ROW
+INPUT_BODY_X = INPUT_BACK_X - KF_BACK                # inboard face
 GND_X_LEFT = HOLE_INSET
 GND_X_RIGHT = BOARD_W - HOLE_INSET
 GND_X_MID = MAXI_TERM_R_BOT + 0.3                       # jog between the two terminals

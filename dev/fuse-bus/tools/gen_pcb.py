@@ -235,7 +235,7 @@ def build():
     B.edge()
 
     # ---------------------------------------------------------- terminals
-    B.place(comps["J1"], L.INPUT_FRONT_X, L.Y_C + (L.KF_PITCH + L.KF_PAIR) / 2, 90)
+    B.place(comps["J1"], L.INPUT_FRONT_X, L.Y_C - (L.KF_PITCH + L.KF_PAIR) / 2, 270)
     B.place(comps["J2"], L.MAXI_POLE_X[0] - L.KF_MID, L.MAXI_FRONT_Y, 0)
     B.place(comps["J3"], L.MAXI_POLE_X[3] + L.KF_MID, my(L.MAXI_FRONT_Y), 180)
     B.place(comps["J4"], L.ATM_COL_X[0], L.ATM_FRONT_Y, 0)
@@ -310,7 +310,8 @@ def build():
         B.track([B.pad_pos(r["ref"], 2), B.pad_pos(d["ref"], 2)], SIG_W, N.led_net(ch))
         kx, ky = B.pad_pos(d["ref"], 1)
         B.track([(kx, ky), (kx, gnd_y)], 0.3, N.GND)
-        B.silk(xc - 1.15, gnd_y, ch, size=0.8)
+        num_y = (L.MAXI_NUM_Y if kind == "MAXI" else L.ATM_NUM_Y)
+        B.silk(px if kind == "MAXI" else c, num_y if top else my(num_y), ch, size=1.2)
 
     # ------------------------------------------------------------- GND net
     hi = L.HOLE_INSET
@@ -327,8 +328,10 @@ def build():
     yb = L.MAXI_C + 0.6
     B.zone([(0.5, yb), (xa, yb), (xa, my(yb)), (0.5, my(yb))], N.BUS, priority=1, name="BUS_MAXI")
     B.zone([(xa - 1.0, 42.0), (xr, 42.0), (xr, my(42.0)), (xa - 1.0, my(42.0))], N.BUS, priority=1, name="BUS_ATM")
-    xi = L.INPUT_BODY_X - 0.26
-    B.zone([(0.5, 24.0), (xi, 24.0), (xi, my(24.0)), (0.5, my(24.0))], N.BUS, priority=1, name="BUS_IN")
+    # input J1 (right edge) lands inside BUS_ATM; widen it out to the J1 front row
+    yi = L.Y_C - 12.0
+    B.zone([(xr - 1.0, yi), (L.GND_X_RIGHT - 1.0, yi), (L.GND_X_RIGHT - 1.0, my(yi)), (xr - 1.0, my(yi))],
+           N.BUS, priority=1, name="BUS_IN")
     for idx in range(0, 10, 2):       # fingers to the outer ATM holders
         c = L.ATM_COL_X[idx]
         y = L.OUTER_BUS_Y
@@ -338,11 +341,10 @@ def build():
         B.zone(mirror_pts(fz), N.BUS, priority=1, name=f"BUS_FINGER_B{idx}")
 
     # ------------------------------------------------------------ silkscreen
-    B.silk(10.0, 31.0, "+12V IN", size=1.5, rot=90)
-    B.silk(10.0, my(31.0), "100A MAX", size=1.2, rot=90)
+    B.silk(L.INPUT_BODY_X + 6.0, L.Y_C - 13.2, "+12V IN  100A MAX", size=1.2)
     B.silk(L.GND_X_LEFT + 4.5, L.HOLE_INSET + 3.2, "GND", size=0.8)
     # text block between H5's screw-head keep-out and the right board edge
-    cx, cy = (L.CENTER_HOLE[0] + L.HOLE_KEEP_R + L.BOARD_W - 1.0) / 2, L.Y_C
+    cx, cy = (L.CENTER_HOLE[0] + L.HOLE_KEEP_R + L.BOARD_W - 1.0) / 2, L.Y_C - 19.0
     for txt, dy, sz in (("FUSE-BUS  28CH 12V DISTRIBUTION", -6, 1.7),
                         ("8x MAXI (<=40A)  20x ATM (<=10A)", -2.5, 1.5),
                         ("INPUT 100A CONT. MAX  |  4L 2oz", 0.5, 1.5),
@@ -351,8 +353,8 @@ def build():
                         ("github.com/zetabucket/Fuse-Bus", 9.5, 1.2)):
         B.silk(cx, cy + dy, txt, size=sz, layer=pcbnew.B_SilkS, mirror=True)
     # version mark: sad fumo + version text, side by side (bottom side, reads correctly from below)
-    B.silk(cx - 9.5, cy + 21.0, VERSION, size=2.0, layer=pcbnew.B_SilkS, mirror=True)
-    add_logo(B, cx + 11.0, cy + 21.0, 16.0)
+    B.silk(cx - 9.5, L.Y_C + 21.0, VERSION, size=2.0, layer=pcbnew.B_SilkS, mirror=True)
+    add_logo(B, cx + 11.0, L.Y_C + 21.0, 16.0)
     return B
 
 
