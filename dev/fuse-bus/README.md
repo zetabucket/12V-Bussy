@@ -135,9 +135,7 @@ python3 gen_footprints.py && python3 gen_pcb.py && python3 gen_sch.py && python3
 
 - [ ] Check the 3588 pad pattern against Keystone's own drawing (the catalog page is
       small; the dimensions were read from it). Order one first.
-- [ ] Test-fit an XF-507P-A sample: its pins are drawn 4.6 mm wide at the shoulder and
-      taper to a point, so confirm they pass the 4.2 mm holes, and confirm a MAXI fuse
-      seats firmly in the clips.
+- [ ] Test-fit one XF-507P-A sample with a MAXI fuse seated before ordering boards.
 - [ ] The 3588 SMT holders rely on solder joints for retention. For a vehicle, consider a
       dab of staking adhesive at each housing.
 - [ ] Check the Kefa / Dorabo footprints against a sample. Which face is the wire
