@@ -21,11 +21,17 @@ OX, OY = 50.0, 50.0          # board origin on the KiCad canvas
 mm = pcbnew.FromMM
 CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
 
-ZONE_CLR = 0.35
+ZONE_CLR = 0.6           # IPC-2221B B2 (external, uncoated) for 31-50 V: covers 24 V
+                         # systems up to the 32 V fuse rating and suppressed load dump
 GND_W = 0.5
 RING_W = 1.0
 SIG_W = 0.25
 VERSION = "SNBussy v0.6"
+SPOKE_W = {                     # thermal spoke width per footprint (mm)
+    "XFCN_XF-507P-A_MAXI": 2.0,     # 40 A per clip, 2 pins
+    "Kefa_KF207RB-10.16-4P": 1.5,   # 40 A per pole, 2 pins
+    "Dorabo_DB252-5.0-10P": 1.0,    # 10 A per pole, 2 pins
+}
 VIA_D, VIA_DRILL = 0.65, 0.35     # stitching vias for the SMT fuse holder pads
 # Thermal via grid in the +12 V bus: ties all four 2 oz layers together and carries heat
 # through to a back-side heatsink (insulating pad). Tented both sides.
@@ -85,7 +91,18 @@ class Builder:
             num = p.GetNumber()
             if num in comp["pins"]:
                 p.SetNet(self.net(comp["pins"][num]))
-            p.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+            # Solid pour connections everywhere except the plain THT terminal and holder pins.
+            # On 2 oz x 4 layers a solid PTH pad sinks so much heat that hand, wave or
+            # selective soldering can't reach full barrel fill. Wide 4-spoke reliefs keep the
+            # current path (4 spokes x 4 layers per pin) and let the joint wet properly.
+            # J1 stays solid: its 300 A path needs all the copper (solder it with preheat).
+            spoke = SPOKE_W.get(comp["footprint"].split(":")[1])
+            if spoke and p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
+                p.SetZoneConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+                p.SetThermalSpokeWidth(mm(spoke))
+                p.SetThermalGap(mm(ZONE_CLR))
+            else:
+                p.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
         if comp["ref"].startswith(("R", "D")):
             fp.Value().SetVisible(False)
         if not comp["ref"].startswith(("J", "H")):

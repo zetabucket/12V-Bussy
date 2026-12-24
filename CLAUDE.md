@@ -8,7 +8,7 @@ Shawn is an electromechanical engineer with deep MEP and automotive experience, 
 ## What the board is
 - A 28-channel 12-24 V DC fuse distribution PCBA: 8 MAXI (<=40 A) and 20 ATM (<=10 A) outputs, with a green LED on every output (LED on = fuse OK).
 - Board: 116.33 x 152.9 mm, 4 layers, 2 oz copper on all layers.
-- Rating: 100 A nominal, 200 A heatsinked. About 490 tented thermal vias (0.3/0.6 mm, 2.5 mm grid) sit in the +12V pour.
+- Rating: 100 A nominal, 200 A heatsinked. About 400 tented thermal vias (0.3/0.6 mm, 2.5 mm grid) sit in the +12V pour.
 - J1 input: XFCN TM86260206-2000 M8 solder terminal (LCSC C45384762), 3.0 N·m max torque.
 - J2/J3: Kefa KF207RB-10.16-4P (MAXI outputs). J4/J5: Dorabo DB252-5.0-10P (ATM outputs).
 - Fuse holders: XFCN XF-507P-A MAXI (C5249802) and XFCN XF-508PVS-B-B-R ATM (C42419935).

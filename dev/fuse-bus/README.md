@@ -75,7 +75,7 @@ MEGA, ≤ 100 A) at the source, sized for the feed cable.
 
 ## Thermal via grid
 
-About 490 tented vias (0.3 mm drill, 0.6 mm pad, 2.5 mm grid) fill the +12 V bus wherever
+About 400 tented vias (0.3 mm drill, 0.6 mm pad, 2.5 mm grid) fill the +12 V bus wherever
 the pour is solid on all four layers. They are kept 0.6 mm off every pad (no via-in-pad) and out
 of the H5 screw-head keep-out. They tie the four 2 oz layers together and carry heat to the
 back, so the bus can run cooler against a back-side heatsink. **Every via is live +12 V:**
@@ -142,7 +142,9 @@ python3 gen_footprints.py && python3 gen_pcb.py && python3 gen_sch.py && python3
   H62 brass strap 3.0 mm thick, tin over nickel, 26.0 across the legs × 20.6 deep × 20.0
   tall, clinched M8 nut. Each leg ends in 3 tabs 4.75 wide × 4.0 long at 7.63 mm pitch.
   Maker PCB layout: 2 rows of slots 23.0 mm apart, slot 5.25 × 3.5 mm. 300 A, 3.0 N·m.
-  The footprint uses 3.5 × 5.25 mm plated slots with 5.6 × 7.0 mm pads.
+  The footprint uses 3.8 × 6.8 mm plated slots with 6.4 × 8.4 mm pads. A routed slot has round
+  ends, so the maker's square 3.5 × 5.25 hole is lengthened until the 3.0 × 4.75 mm tab corners
+  clear it (0.16 mm at the corners, 0.4 mm on the sides).
 * Kefa KF207RB-10.16 (lcsc.com/datasheet/C2975094.pdf): Ø2.0 mm
   holes, 2 pins per pole 3.6 mm apart, poles alternate between two rows 10.16 mm
   apart (RB: pole 1 in the front row). Back row 6.6 mm
@@ -180,3 +182,25 @@ python3 gen_footprints.py && python3 gen_pcb.py && python3 gen_sch.py && python3
 * Tallest part: MAXI fuse top at about 34 mm above the board (estimate). Kefa body is 31.2 mm, input terminal 20 mm.
 
 ![3D view](docs/fuse_bus_3d.png)
+
+## Design review (v0.6, Dec 2026)
+
+Numbers below come from the generated board (`tools` audit scripts), using IPC-2221 for a
+20 °C rise on bare board in still air. That formula is for long traces, so it is conservative for
+these short, wide pours.
+
+| Path | Narrowest copper (F / In1 / In2 / B) | Capacity at 20 °C rise | Requirement |
+|---|---|---|---|
+| +12 V bus, J1 to the MAXI group | 30.7 / 36.2 / 36.2 / 30.7 mm | about 200 A | 100 A nominal, 200 A heatsinked |
+| MAXI output, holder to terminal | 8.7 / 9.1 / 9.1 / 9.1 mm | about 79 A | 40 A fuse |
+| ATM output, holder to terminal | 0.8 / 2.5 / 2.5 / 2.5 mm (top necks at the LED) | about 25 A | 10 A (DB252 limit) |
+| ATM holder pad to inner layers | 9 vias, 0.35 mm drill | about 24 A | 10 A |
+
+- **Clearance:** 0.6 mm between every pair of power nets, which meets IPC-2221B B2 (external,
+  uncoated) for 31-50 V. +12 V to GND is more than 3 mm everywhere, so the one unfused short
+  path has the most margin. For a wet or dirty location (pollution degree 3), IEC 60664-1 asks
+  for about 1.3 mm creepage at 32 V. Conformal coat the board, keeping coating off the
+  fuse clips and terminal contacts, or mount it in a sealed box.
+- **Thermal reliefs:** the MAXI holder, KF207 and DB252 pins use 4-spoke reliefs (2.0 / 1.5 /
+  1.0 mm spokes) so solder can fill the barrels on 2 oz × 4 layers. J1 stays solid for its
+  300 A path, so it needs preheat or a high-power iron.

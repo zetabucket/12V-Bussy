@@ -39,8 +39,12 @@ TM_H = 20.0
 TM_T = 3.0               # strap thickness
 TM_ROW = 23.0            # slot row spacing
 TM_PITCH = 7.63
-TM_SLOT = (3.5, 5.25)    # finished plated slot, x by y
-TM_PAD = (5.6, 7.0)
+# The maker shows square 3.5 x 5.25 holes, but a drilled/routed plated slot has round
+# ends (radius = width/2). A 3.0 x 4.75 rectangular tab only clears a round-ended slot if
+# the slot is long enough for its corners: 3.8 wide needs >= 6.6 long. 3.8 x 6.8 gives
+# 0.4 mm side clearance and 0.16 mm at the corners, inside JLC's +/-0.15 slot tolerance.
+TM_SLOT = (3.8, 6.8)     # finished plated slot, x by y
+TM_PAD = (6.4, 8.4)      # pads of one leg merge (same net)
 TM_TAB_W = 4.75
 TM_TAB_L = 4.0
 
