@@ -243,7 +243,7 @@ def build():
     B.edge()
 
     # ---------------------------------------------------------- terminals
-    B.place(comps["J1"], L.INPUT_X, L.Y_C, 0)
+    B.place(comps["J1"], L.INPUT_X, L.Y_C, 90)
     B.place(comps["J2"], L.MAXI_POLE_X[0] - L.KF_MID, L.MAXI_FRONT_Y, 0)
     B.place(comps["J3"], L.MAXI_POLE_X[3] + L.KF_MID, my(L.MAXI_FRONT_Y), 180)
     B.place(comps["J4"], L.ATM_COL_X[0], L.ATM_FRONT_Y, 0)
@@ -273,9 +273,13 @@ def build():
             led_y, gnd_y = L.MAXI_LED_Y, L.MAXI_GND_Y
             yf = L.MAXI_BODY_Y - 1.0                   # funnel start, just inside the terminal body
             frac = (led_y - yf) / (L.MAXI_HOLDER_TOP - yf)
-            xc = px + frac * (hx - px)
+            cc = px + frac * (hx - px)                 # strip centre line at the LED row
             # output zone
             hw = L.KF_PITCH / 2 - 0.55
+            # LED + R hug the strip's left edge (cathode just inside it, next to the GND gap)
+            # so the notch is a bite at the edge, not a cut through the middle of the copper
+            el = cc - (hw + frac * ((L.MAXI_PITCH / 2 - 0.6) - hw))
+            xc = el + 2.0
             pl, pr = px - hw, min(px + hw, L.GND_X_MID - 0.6)
             hl, hr = hx - (L.MAXI_PITCH / 2 - 0.6), hx + (L.MAXI_PITCH / 2 - 0.6)
             zb = L.MAXI_C - 0.6
@@ -288,7 +292,7 @@ def build():
                 gx_t = gx_led
             else:
                 ppx, phx = L.MAXI_POLE_X[idx - 1], L.MAXI_X[idx - 1]
-                gx_led = (xc + ppx + frac * (phx - ppx)) / 2
+                gx_led = (cc + ppx + frac * (phx - ppx)) / 2
                 gx_t = (px + ppx) / 2
             gpath = [(gx_led, led_y), (gx_t, yf), (gx_t, L.RING_OUT)]
         else:
@@ -374,26 +378,35 @@ def build():
         B.zone(mirror_pts(fz), N.BUS, priority=1, name=f"BUS_FINGER_B{idx}")
 
     # ------------------------------------------------------------ silkscreen
-    B.silk(L.INPUT_X - 2.0, L.Y_C - (L.TM_PITCH + L.TM_PAD[1] / 2) - 1.4, "+12V IN  100A NOM / 200A HEATSINK", size=1.2)
-    B.silk(L.INPUT_X - 2.0, L.Y_C + (L.TM_PITCH + L.TM_PAD[1] / 2) + 1.4, "M8 MAX TORQUE 3.0 Nm", size=1.2)
+    ytop = L.Y_C - max(L.TM_W / 2, L.INPUT_HALF_Y) - 0.3   # top of J1's silk outline
+    B.silk(L.INPUT_X, ytop - 5.1, "+12V IN  M8", size=1.2)
+    B.silk(L.INPUT_X, ytop - 3.1, "100A NOM / 200A HEATSINK", size=1.0)
+    B.silk(L.INPUT_X, ytop - 1.1, "MAX TORQUE 3.0 Nm", size=1.0)
     # outboard output numbers, readable from the wire side of each terminal
     for (ch, kind, half, idx, tref, pole) in N.CHANNELS:
         x = L.MAXI_POLE_X[idx] if kind == "MAXI" else L.ATM_COL_X[idx]
         y = L.NUM_OUT if half == "top" else my(L.NUM_OUT)
         B.silk(x, y, ch, size=2.0 if kind == "MAXI" else 1.6)
     B.silk(L.BOARD_W - L.NUM_OUT, L.Y_C, "+12V", size=1.6, rot=90)
-    # text block between H5's screw-head keep-out and the right board edge
-    cx, cy = (L.CENTER_HOLE[0] + L.HOLE_KEEP_R + L.BOARD_W - 1.0) / 2, L.Y_C - 19.0
-    for txt, dy, sz in (("FUSE-BUS  28CH 12V DISTRIBUTION", -6, 1.7),
-                        ("8x MAXI (<=40A)  20x ATM (<=10A)", -2.5, 1.5),
-                        ("INPUT 100A NOM / 200A HEATSINKED  |  4L 2oz", 0.5, 1.5),
-                        ("LED ON = FUSE PRESENT & OUTPUT LIVE", 3.5, 1.5),
-                        ("H1-H4 PLATED = GND (CHASSIS)   H5 = NYLON ONLY", 6.5, 1.2),
-                        ("github.com/zetabucket/Fuse-Bus", -9.5, 1.2)):
-        B.silk(cx, cy + dy, txt, size=sz, layer=pcbnew.B_SilkS, mirror=True)
-    # version mark: sad fumo + version text, side by side (bottom side, reads correctly from below)
-    B.silk(cx - 9.5, L.Y_C + 21.0, VERSION, size=2.0, layer=pcbnew.B_SilkS, mirror=True)
-    add_logo(B, cx + 11.0, L.Y_C + 21.0, 16.0)
+    # info block, version and logo on the TOP side, in the column between H5's screw-head
+    # keep-out and J1 (the back stays plain for the heatsink pad)
+    x0 = L.CENTER_HOLE[0] + L.HOLE_KEEP_R + 0.5
+    x1 = L.INPUT_BODY_X - 0.8
+    cx = (x0 + x1) / 2
+    y = L.Y_C - 21.0
+    for txt, sz in (("FUSE-BUS  28CH 12V", 1.3),
+                    ("8x MAXI (<=40A)", 1.1),
+                    ("20x ATM (<=10A)", 1.1),
+                    ("100A NOM / 200A HEATSINKED", 0.9),
+                    ("4 LAYER  2oz ALL LAYERS", 0.9),
+                    ("LED ON = FUSE PRESENT", 0.9),
+                    ("H1-H4 PLATED = GND", 0.9),
+                    ("H5 = NYLON SCREW ONLY", 0.9),
+                    ("github.com/zetabucket/12V-Bussy", 0.8)):
+        y += sz + 0.9
+        B.silk(cx, y, txt, size=sz, layer=pcbnew.F_SilkS)
+    add_logo(B, cx, y + 9.5, 14.0, layer=pcbnew.F_SilkS, mirror=False)
+    B.silk(cx, y + 18.5, VERSION, size=1.8, layer=pcbnew.F_SilkS)
     return B
 
 

@@ -163,8 +163,11 @@ INNER_BOT = INNER_BUS_Y + K3568_POST
 BOARD_W = ATM_TERM_R + 0.3 + HOLE_KEEP_R - HOLE_C   # right hole keep-out clears J4/J5
 # Input terminal on the right edge, centred on the bus line in the gap between the
 # top and bottom ATM rows, its outer face 0.8 mm in from the inner frame edge.
-INPUT_X = BOARD_W - 1.0 - TM_ROW / 2 - TM_PAD[0] / 2   # terminal centre (pads 1 mm in)
-INPUT_BODY_X = INPUT_X - TM_W / 2                    # inboard face
+# J1 is turned 90 deg: legs run across the board (x), slot rows sit above and below.
+INPUT_HALF_X = TM_PITCH + TM_PAD[1] / 2              # pad extent from the stud, x
+INPUT_HALF_Y = TM_ROW / 2 + TM_PAD[0] / 2            # pad extent from the stud, y
+INPUT_X = BOARD_W - 1.0 - INPUT_HALF_X               # terminal centre (pads 1 mm in)
+INPUT_BODY_X = INPUT_X - max(TM_D / 2, INPUT_HALF_X)  # inboard face
 GND_X_LEFT = RING_OUT
 GND_X_RIGHT = BOARD_W - RING_OUT
 OUTER_W = BOARD_W + 2 * MARGIN
