@@ -1,4 +1,4 @@
-# Fuse-Bus (SNBussy v0.6): 28-channel 12-36 V fuse distribution PCBA
+# Fuse-Bus (SNBussy v0.6): 28-channel 12-24 V fuse distribution PCBA
 
 8 MAXI + 20 ATM fused outputs on one board, LCSC-stocked lever terminals on every
 connection, and a "fuse present" LED on every output.
@@ -11,7 +11,7 @@ connection, and a "fuse present" LED on every output.
 | Input | J1, XFCN TM86260206-2000 M8 solder power terminal (LCSC C45384762). One M8 ring lug, right edge, centred between the two ATM rows |
 | MAXI outputs | 8 × XFCN XF-507P-A through-hole holders (LCSC C5249802) → J2 (top-left) and J3 (bottom-left), Kefa KF207RB-10.16-4P (LCSC C2975094), 4 poles each |
 | ATM outputs | 20 × XFCN XF-508PVS-B-B-R SMT holders (LCSC C42419935) → J4 (top-right) and J5 (bottom-right), Dorabo DB252-5.0-10P-BK (LCSC C5454557), 10 poles each |
-| Indicators | 28 × (20 kΩ 0603 + Kingbright KPHHS-1005ZGC-V green 0402 LED) from each output to GND |
+| Indicators | 28 × (15 kΩ 0603 + Kingbright KPHHS-1005ZGC-V green 0402 LED) from each output to GND |
 | Mounting | 4 × M3 plated corner holes (Ø3.2 mm) (GND), joined by a 1.0 mm GND ring around the perimeter, + 1 × M3 non-plated centre hole (Ø3.2 mm) (12 mm copper-free ring on the outer layers; metal M3 OK with a washer ≤ 10 mm OD) |
 
 The bottom silkscreen carries the version mark "SNBussy v0.6" next to a sad-fumo
@@ -84,8 +84,9 @@ insulating thermal pad, never bare metal.
 
 ## LED indicator (fuse presence)
 
-`output → 20 kΩ → LED → GND`. Sized for 12–36 V: about 0.45 mA at 12 V (dim but visible; the
-InGaN LED is rated 600 mcd at 20 mA) up to 1.6 mA and 55 mW at 36 V in a 100 mW 0603 resistor.
+`output → 15 kΩ → LED → GND`. Sized for 12–24 V systems: about 0.6 mA at 12 V (dimmer than
+before but visible; the InGaN LED is rated 600 mcd at 20 mA) up to 1.7 mA and 45 mW at 29 V
+(24 V charging) in a 100 mW 0603 resistor, 56 mW at 32 V.
 The LED is lit only when the fuse is present and intact. It stays dark for a
 missing fuse, a blown fuse, or a dead bus.
 
@@ -93,7 +94,7 @@ missing fuse, a blown fuse, or a dead bus.
   one corner to chassis ground with metal hardware, or put a ring terminal from a
   GND wire under a corner screw. On nylon standoffs the LEDs never light. All
   four holes are tied together on the board.
-* **Reverse polarity:** with the input reversed, each LED sees about −12 V to −36 V,
+* **Reverse polarity:** with the input reversed, each LED sees about −12 V to −29 V,
   which is more than the usual 5 V reverse rating. The current is limited to
   microamps, so most LEDs survive, but it isn't guaranteed. If the upstream
   reverse-polarity protection doesn't cover this board (see
@@ -102,7 +103,7 @@ missing fuse, a blown fuse, or a dead bus.
 
 ## Safety notes
 
-* This is an LV 12-36 V system, not HV, but a 12 V or 24 V battery can deliver kA into a
+* This is an LV 12-24 V system, not HV, but a 12 V or 24 V battery can deliver kA into a
   short. H5 sits in the +12 V bus pour with a 12 mm copper-free ring on both
   outer layers (1.5 mm from the hole wall on the inner layers). A metal M3 is fine
   with a standard washer (≤ 10 mm OD) or standoff (≤ 10 mm across); never a fender

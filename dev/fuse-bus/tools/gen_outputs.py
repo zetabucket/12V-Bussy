@@ -40,13 +40,13 @@ def bom():
         w = csv.writer(f)
         w.writerow(["Qty", "References", "MPN / description", "Footprint", "Notes"])
         notes = {
-            "XFCN TM86260206-2000": "12-36 V input, M8 stud solder terminal (ring lug), 300 A terminal rating, board limited to 100 A. M8 torque 3.0 N*m",
+            "XFCN TM86260206-2000": "12-24 V input, M8 stud solder terminal (ring lug), 300 A terminal rating, board limited to 100 A. M8 torque 3.0 N*m",
             "Kefa KF207RB-10.16-4P": "MAXI outputs, 4 poles, up to 16 mm2 / AWG 6, UL 58 A per pole",
             "Dorabo DB252-5.0-10P-BK": "ATM outputs, 10 poles, up to 1.5 mm2 / AWG 16, UL 10 A",
             "XFCN XF-507P-A": "Through-hole MAXI holder, 50 A maker rating (not UL); MAXI fuse held to 40 A",
             "XFCN XF-508PVS-B-B-R": "SMT mini/ATM holder, 30 A maker rating",
-            "Kingbright KPHHS-1005ZGC-V": "0402 InGaN green, 600 mcd @ 20 mA; ~0.45 mA at 12 V, ~1.6 mA at 36 V",
-            "20k 1% 0603": "0.1 W part; 0.055 W at 36 V (55%)",
+            "Kingbright KPHHS-1005ZGC-V": "0402 InGaN green, 600 mcd @ 20 mA; ~0.6 mA at 12 V, ~1.7 mA at 29 V",
+            "15k 1% 0603": "0.1 W part; 0.045 W at 29 V (45%), 0.056 W at 32 V",
             "-": "M3 hardware; H5: washer <= 10 mm OD (12 mm copper-free ring)",
         }
         for (mpn, fp), cs in groups.items():

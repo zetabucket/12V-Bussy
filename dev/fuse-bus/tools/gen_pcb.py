@@ -396,7 +396,7 @@ def build():
 
     # ------------------------------------------------------------ silkscreen
     ytop = L.Y_C - max(L.TM_W / 2, L.INPUT_HALF_Y) - 0.3   # top of J1's silk outline
-    B.silk(L.INPUT_X, ytop - 5.1, "+12-36V IN  M8", size=1.2)
+    B.silk(L.INPUT_X, ytop - 5.1, "+12-24V IN  M8", size=1.2)
     B.silk(L.INPUT_X, ytop - 3.1, "100A NOM / 200A HEATSINK", size=1.0)
     B.silk(L.INPUT_X, ytop - 1.1, "MAX TORQUE 3.0 Nm", size=1.0)
     # outboard output numbers, readable from the wire side of each terminal
@@ -404,14 +404,14 @@ def build():
         x = L.MAXI_POLE_X[idx] if kind == "MAXI" else L.ATM_COL_X[idx]
         y = L.NUM_OUT if half == "top" else my(L.NUM_OUT)
         B.silk(x, y, ch, size=2.0 if kind == "MAXI" else 1.6)
-    B.silk(L.BOARD_W - L.NUM_OUT, L.Y_C, "+12-36V", size=1.6, rot=90)
+    B.silk(L.BOARD_W - L.NUM_OUT, L.Y_C, "+12-24V", size=1.6, rot=90)
     # info block, version and logo on the TOP side, in the column between H5's screw-head
     # keep-out and J1 (the back stays plain for the heatsink pad)
     x0 = L.CENTER_HOLE[0] + L.H5_KEEP_R + 0.5
     x1 = L.INPUT_BODY_X - 0.8
     cx = (x0 + x1) / 2
     y = L.Y_C - 21.0
-    for txt, sz in (("FUSE-BUS 28CH 12-36V", 1.05),
+    for txt, sz in (("FUSE-BUS 28CH 12-24V", 1.05),
                     ("8x MAXI (<=40A)", 1.0),
                     ("20x ATM (<=10A)", 1.0),
                     ("100A NOM / 200A HEATSINKED", 0.9),

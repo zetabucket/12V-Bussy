@@ -8,7 +8,7 @@ ROOT_UUID = str(uuid.uuid5(NS, "root-sheet"))
 BUS = "+12V"
 GND = "GND"
 
-R_VALUE = "20k"
+R_VALUE = "15k"
 LED_VALUE = "Green 0402 (KPHHS-1005ZGC-V)"
 
 
@@ -40,7 +40,7 @@ def led_net(ch):
 def components():
     """Return list of dicts: ref, value, footprint, symbol, pins {pad: net}."""
     comps = []
-    comps.append(dict(ref="J1", value="TM86260206-2000 M8 (12-36V IN)",
+    comps.append(dict(ref="J1", value="TM86260206-2000 M8 (12-24V IN)",
                       footprint="FuseBus:XFCN_TM86260206-2000_M8",
                       symbol="Connector_Generic:Conn_01x02",
                       pins={"1": BUS, "2": BUS}, mpn="XFCN TM86260206-2000"))
@@ -69,7 +69,7 @@ def components():
                               mpn="XFCN XF-508PVS-B-B-R"))
         comps.append(dict(ref=f"R{n}", value=R_VALUE, footprint="FuseBus:R_0603_1608Metric",
                           symbol="Device:R", pins={"1": out_net(ch), "2": led_net(ch)},
-                          mpn="20k 1% 0603"))
+                          mpn="15k 1% 0603"))
         comps.append(dict(ref=f"D{n}", value=LED_VALUE, footprint="FuseBus:LED_0402_1005Metric",
                           symbol="Device:LED", pins={"1": GND, "2": led_net(ch)},
                           mpn="Kingbright KPHHS-1005ZGC-V"))
@@ -88,14 +88,14 @@ def components():
 LCSC = {
     "XFCN XF-507P-A": "C5249802",
     "XFCN XF-508PVS-B-B-R": "C42419935",
-    "20k 1% 0603": "C4184",                 # UNI-ROYAL 0603WAF2002T5E, JLC basic part
+    "15k 1% 0603": "C22809",                # UNI-ROYAL 0603WAF1502T5E, JLC basic part
     "Kingbright KPHHS-1005ZGC-V": "C598352",  # Kingbright 0402 InGaN green
     "XFCN TM86260206-2000": "C45384762",
     "Kefa KF207RB-10.16-4P": "C2975094",
     "Dorabo DB252-5.0-10P-BK": "C5454557",
 }
 JLC_MPN = {
-    "20k 1% 0603": "UNI-ROYAL 0603WAF2002T5E",
+    "15k 1% 0603": "UNI-ROYAL 0603WAF1502T5E",
     "Kingbright KPHHS-1005ZGC-V": "Kingbright KPHHS-1005ZGC-V",
 }
 

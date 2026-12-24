@@ -5,7 +5,7 @@
 	(uuid "5b3baffe-b114-53dd-9022-2ca681bfeb3d")
 	(paper "A3")
 	(title_block
-		(title "Fuse-Bus 28-channel 12-36 V fuse distribution")
+		(title "Fuse-Bus 28-channel 12-24 V fuse distribution")
 		(date "2026-12-23")
 		(rev "A")
 		(company "RX7 FD EV conversion")
@@ -1845,7 +1845,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "Indicator: R 20k 0603 + green 0402 LED to GND, 0.45 mA at 12 V to 1.6 mA at 36 V. Lit = fuse present AND output live."
+	(text "Indicator: R 15k 0603 + green 0402 LED to GND, 0.6 mA at 12 V to 1.7 mA at 29 V. Lit = fuse present AND output live."
 		(exclude_from_sim no)
 		(at 234.188 241.554 0)
 		(effects
@@ -4571,7 +4571,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 73.66 64.77 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4613,7 +4613,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 60.96 90)
 			(hide yes)
 			(show_name no)
@@ -5707,7 +5707,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 187.96 156.21 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5749,7 +5749,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 152.4 90)
 			(hide yes)
 			(show_name no)
@@ -6529,7 +6529,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 73.66 171.45 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6571,7 +6571,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 167.64 90)
 			(hide yes)
 			(show_name no)
@@ -6618,7 +6618,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 187.96 80.01 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6660,7 +6660,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 76.2 90)
 			(hide yes)
 			(show_name no)
@@ -6980,7 +6980,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 187.96 64.77 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7022,7 +7022,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 60.96 90)
 			(hide yes)
 			(show_name no)
@@ -7310,7 +7310,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 187.96 217.17 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7352,7 +7352,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 213.36 90)
 			(hide yes)
 			(show_name no)
@@ -8224,7 +8224,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 73.66 232.41 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8266,7 +8266,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 228.6 90)
 			(hide yes)
 			(show_name no)
@@ -8402,7 +8402,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 187.96 186.69 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8444,7 +8444,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 182.88 90)
 			(hide yes)
 			(show_name no)
@@ -8491,7 +8491,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 73.66 49.53 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8533,7 +8533,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 45.72 90)
 			(hide yes)
 			(show_name no)
@@ -9563,7 +9563,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 73.66 201.93 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9605,7 +9605,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 198.12 90)
 			(hide yes)
 			(show_name no)
@@ -10477,7 +10477,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 73.66 125.73 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10519,7 +10519,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 121.92 90)
 			(hide yes)
 			(show_name no)
@@ -10566,7 +10566,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 187.96 140.97 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10608,7 +10608,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 137.16 90)
 			(hide yes)
 			(show_name no)
@@ -11071,7 +11071,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 187.96 125.73 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11113,7 +11113,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 121.92 90)
 			(hide yes)
 			(show_name no)
@@ -12236,7 +12236,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 187.96 171.45 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12278,7 +12278,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 167.64 90)
 			(hide yes)
 			(show_name no)
@@ -12325,7 +12325,7 @@
 				)
 			)
 		)
-		(property "Value" "TM86260206-2000 M8 (12-36V IN)"
+		(property "Value" "TM86260206-2000 M8 (12-24V IN)"
 			(at 332.74 58.42 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12668,7 +12668,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 73.66 140.97 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12710,7 +12710,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 137.16 90)
 			(hide yes)
 			(show_name no)
@@ -13391,7 +13391,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 187.96 49.53 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13433,7 +13433,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 45.72 90)
 			(hide yes)
 			(show_name no)
@@ -13480,7 +13480,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 187.96 110.49 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13522,7 +13522,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 106.68 90)
 			(hide yes)
 			(show_name no)
@@ -13569,7 +13569,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 73.66 186.69 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13611,7 +13611,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 182.88 90)
 			(hide yes)
 			(show_name no)
@@ -13734,7 +13734,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 73.66 217.17 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13776,7 +13776,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 213.36 90)
 			(hide yes)
 			(show_name no)
@@ -14012,7 +14012,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 187.96 232.41 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14054,7 +14054,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 228.6 90)
 			(hide yes)
 			(show_name no)
@@ -14279,7 +14279,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 187.96 201.93 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14321,7 +14321,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 198.12 90)
 			(hide yes)
 			(show_name no)
@@ -14368,7 +14368,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 73.66 95.25 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14410,7 +14410,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 91.44 90)
 			(hide yes)
 			(show_name no)
@@ -15282,7 +15282,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 73.66 110.49 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15324,7 +15324,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 106.68 90)
 			(hide yes)
 			(show_name no)
@@ -15536,7 +15536,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 73.66 80.01 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15578,7 +15578,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 76.2 90)
 			(hide yes)
 			(show_name no)
@@ -15714,7 +15714,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 73.66 247.65 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15756,7 +15756,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 243.84 90)
 			(hide yes)
 			(show_name no)
@@ -15968,7 +15968,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 73.66 156.21 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16010,7 +16010,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 73.66 152.4 90)
 			(hide yes)
 			(show_name no)
@@ -16892,7 +16892,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 187.96 95.25 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16934,7 +16934,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 91.44 90)
 			(hide yes)
 			(show_name no)
@@ -17298,7 +17298,7 @@
 				)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "15k"
 			(at 187.96 247.65 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17340,7 +17340,7 @@
 				)
 			)
 		)
-		(property "MPN" "20k 1% 0603"
+		(property "MPN" "15k 1% 0603"
 			(at 187.96 243.84 90)
 			(hide yes)
 			(show_name no)
