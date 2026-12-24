@@ -206,6 +206,10 @@ these short, wide pours.
 - **ATM holder pitch:** the holders sit on a 5.6 mm pitch (terminal stays 5.0 mm) and each
   output fans out over 4 mm below the LED row. The strips and bus fingers that pass between
   staggered holders grew from 2.5 to 4.0 mm per layer.
+- **ATM LEDs:** each LED and resistor stand in line along the right edge of their output
+  strip, cathode towards the terminal, with the GND return in the gap on the strip's right.
+  The F.Cu strip at the LED row grew from 0.7 to 2.3 mm; the refdes silk for these 40 parts
+  is hidden (no room at 5 mm pitch).
 - **Thermal reliefs:** the MAXI holder, KF207 and DB252 pins use 4-spoke reliefs (2.0 / 1.5 /
   1.0 mm spokes) so solder can fill the barrels on 2 oz × 4 layers. J1 stays solid for its
   300 A path, so it needs preheat or a high-power iron.
