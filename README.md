@@ -1,6 +1,6 @@
 # 12V Bus
 - Phoenix contact fuse terminals w/ LEDs are too expensive ($15 per)
-- I hate the COTS fuse distribution options: ring terminal terminations, no mixed atm , maxi fuse options.
+- I hate the COTS fuse distribution options: ring terminal terminations, no mixed atm , maxi fuse, or JCASE options.
 - I hate the brute force metripack + seals EATON fuse blocks.
 - I hate the low density of the ring terminal type fuse blocks
 - Screw terminals require extra tools and are not more shock and vibe resistant than lever or spring terminal connectors.
