@@ -451,6 +451,9 @@ def main():
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
     n = thermal_vias(b)
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+    # drill/place origin at the board's bottom-left corner: gerbers and the CPL then share
+    # positive, board-relative coordinates (what JLCPCB's placement import expects)
+    b.GetDesignSettings().SetAuxOrigin(pcbnew.VECTOR2I(mm(OX - L.MARGIN), mm(OY + L.BOARD_H + L.MARGIN)))
     pcbnew.SaveBoard(OUT, b)
     print("saved", OUT, "| thermal vias:", n)
     print("board", L.OUTER_W, "x", L.OUTER_H)
