@@ -1,10 +1,10 @@
 Qty,References,MPN / description,Footprint,Notes
-1,J1,WAGO 2616-1102/020-000,WAGO_2616-1102_020-000,"12 V input, 2 poles, up to 25 mm2 / AWG 4"
-2,J2 J3,WAGO 2616-1354,WAGO_2616-1354,"MAXI outputs, 4 poles, up to 25 mm2"
-2,J4 J5,WAGO 2604-1110,WAGO_2604-1110,"ATM outputs, 10 poles, up to 4 mm2 / AWG 12"
-8,F1 F2 F3 F4 F5 F6 F7 F8,Keystone 3555-2,Keystone_3555-2_MAXI,UL 50 A: limits MAXI fuse to 50 A
+1,J1,Kefa KF207RA-10.16-2P,Kefa_KF207RA-10.16-2P,"12 V input, 2 poles, up to 16 mm2 / AWG 6, UL 58 A per pole"
+2,J2 J3,Kefa KF207RB-10.16-4P,Kefa_KF207RB-10.16-4P,"MAXI outputs, 4 poles, up to 16 mm2 / AWG 6, UL 58 A per pole"
+2,J4 J5,Dorabo DB252-5.0-10P-BK,Dorabo_DB252-5.0-10P,"ATM outputs, 10 poles, up to 1.5 mm2 / AWG 16, UL 10 A"
+8,F1 F2 F3 F4 F5 F6 F7 F8,Keystone 3582,Keystone_3582_MAXI_SMT,"SMT MAXI holder, UL 40 A: limits MAXI fuse to 40 A"
 28,R1 R2 R3 R4 R5 R6 R7 R8 R9 R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 R20 R21 R22 R23 R24 R25 R26 R27 R28,5.6k 1% 0402 AEC-Q200,R_0402_1005Metric,~2 mA LED current at 14.4 V
 28,D1 D2 D3 D4 D5 D6 D7 D8 D9 D10 D11 D12 D13 D14 D15 D16 D17 D18 D19 D20 D21 D22 D23 D24 D25 D26 D27 D28,Kingbright APTD1608LZGCK,LED_0603_1608Metric,Any 0603 green LED bright at 2 mA works
-20,F9 F10 F11 F12 F13 F14 F15 F16 F17 F18 F19 F20 F21 F22 F23 F24 F25 F26 F27 F28,Keystone 3568,Keystone_3568_ATM,Mini/ATM blade holder
+20,F9 F10 F11 F12 F13 F14 F15 F16 F17 F18 F19 F20 F21 F22 F23 F24 F25 F26 F27 F28,Keystone 3588,Keystone_3588_ATM_SMT,"SMT mini/ATM holder, UL 20 A"
 4,H1 H2 H3 H4,-,MountingHole_4.3mm_M4_Pad7.6,M4 hardware; H5 nylon
 1,H5,-,MountingHole_4.3mm_M4,M4 hardware; H5 nylon

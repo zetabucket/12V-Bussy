@@ -24,6 +24,8 @@ CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
 ZONE_CLR = 0.35
 GND_W = 0.5
 SIG_W = 0.25
+VERSION = "SNBussy v0.6"
+VIA_D, VIA_DRILL = 0.65, 0.35     # stitching vias for the SMT fuse holder pads
 
 
 def V(x, y):
@@ -103,6 +105,20 @@ class Builder:
             t.SetNet(self.net(net))
             self.b.Add(t)
 
+    def via(self, x, y, net, dia=VIA_D, drill=VIA_DRILL):
+        v = pcbnew.PCB_VIA(self.b)
+        v.SetPosition(V(x, y))
+        v.SetWidth(mm(dia))
+        v.SetDrill(mm(drill))
+        v.SetNet(self.net(net))
+        self.b.Add(v)
+
+    def via_field(self, cx, cy, nx, ny, pitch, net):
+        """nx x ny via grid centred on (cx, cy): carries SMT pad current to In1/In2/B.Cu."""
+        for i in range(nx):
+            for j in range(ny):
+                self.via(cx + (i - (nx - 1) / 2) * pitch, cy + (j - (ny - 1) / 2) * pitch, net)
+
     def zone(self, pts, net, layers=CU, priority=1, name=""):
         z = pcbnew.ZONE(self.b)
         ls = pcbnew.LSET()
@@ -167,6 +183,48 @@ class Builder:
             self.b.Add(s)
 
 
+def add_logo(B, cx, cy, size, layer=pcbnew.B_SilkS, mirror=True):
+    """Sad-fumo line art (tools/fumo_art.py) as filled silkscreen polygons, size mm square."""
+    import cv2
+    import fumo_art
+    img = fumo_art.draw(8.0)
+    _, img = cv2.threshold(img, 127, 255, cv2.THRESH_BINARY)
+    k = size / img.shape[0]
+    cs, hier = cv2.findContours(img, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    hier = hier[0]
+
+    def pts(c):
+        c = cv2.approxPolyDP(c, 1.5, True)[:, 0, :]
+        out = []
+        for px, py in c:
+            x = (px * k - size / 2)
+            out.append((float(cx - x if mirror else cx + x), float(cy + py * k - size / 2)))
+        return out
+
+    for i, c in enumerate(cs):
+        if hier[i][3] != -1 or cv2.contourArea(c) < 20:
+            continue
+        def poly(c):
+            p = pcbnew.SHAPE_POLY_SET()
+            p.NewOutline()
+            for x, y in pts(c):
+                p.Append(mm(OX + x), mm(OY + y))
+            return p
+        ps = poly(c)
+        j = hier[i][2]
+        while j != -1:
+            if cv2.contourArea(cs[j]) > 20:
+                ps.BooleanSubtract(poly(cs[j]), pcbnew.SHAPE_POLY_SET.PM_STRICTLY_SIMPLE)
+            j = hier[j][0]
+        ps.Fracture(pcbnew.SHAPE_POLY_SET.PM_STRICTLY_SIMPLE)
+        sh = pcbnew.PCB_SHAPE(B.b, pcbnew.SHAPE_T_POLY)
+        sh.SetPolyShape(ps)
+        sh.SetFilled(True)
+        sh.SetWidth(0)
+        sh.SetLayer(layer)
+        B.b.Add(sh)
+
+
 def mirror_pts(pts):
     return [(x, my(y)) for x, y in reversed(pts)]
 
@@ -177,9 +235,9 @@ def build():
     B.edge()
 
     # ---------------------------------------------------------- terminals
-    B.place(comps["J1"], L.INPUT_FRONT_X, L.Y_C + 7.5, 90)
-    B.place(comps["J2"], L.MAXI_POLE_X[0] - 2.5, L.MAXI_FRONT_Y, 0)
-    B.place(comps["J3"], L.MAXI_POLE_X[3] + 2.5, my(L.MAXI_FRONT_Y), 180)
+    B.place(comps["J1"], L.INPUT_FRONT_X, L.Y_C + (L.KF_PITCH + L.KF_PAIR) / 2, 90)
+    B.place(comps["J2"], L.MAXI_POLE_X[0] - L.KF_MID, L.MAXI_FRONT_Y, 0)
+    B.place(comps["J3"], L.MAXI_POLE_X[3] + L.KF_MID, my(L.MAXI_FRONT_Y), 180)
     B.place(comps["J4"], L.ATM_COL_X[0], L.ATM_FRONT_Y, 0)
     B.place(comps["J5"], L.ATM_COL_X[9], my(L.ATM_FRONT_Y), 180)
 
@@ -200,27 +258,38 @@ def build():
         if kind == "MAXI":
             hx = L.MAXI_X[idx]
             px = L.MAXI_POLE_X[idx]
-            if top:
-                B.place(f, hx, L.MAXI_H[3], 90)
-            else:
-                B.place(f, hx, my(L.MAXI_H[3]), 270)
+            mc = L.MAXI_C if top else my(L.MAXI_C)
+            B.place(f, hx, mc, 90 if top else 270)
+            # 4 x 5 via fields beside each pad's inner end, under the housing
+            sgn = 1 if top else -1                     # direction towards the board centre
+            vin = L.K3582_PAD_X - L.K3582_PAD_L / 2 - 0.45 - 1.8   # field centre off holder centre
+            B.via_field(hx, mc - sgn * vin, 5, 4, 1.2, N.out_net(ch))
+            B.via_field(hx, mc + sgn * vin, 5, 4, 1.2, N.BUS)
             led_y, gnd_y = L.MAXI_LED_Y, L.MAXI_GND_Y
-            frac = (led_y - 19.6) / (L.MAXI_HOLDER_TOP - 19.6)
+            yf = L.MAXI_BODY_Y - 1.0                   # funnel start, just inside the terminal body
+            frac = (led_y - yf) / (L.MAXI_HOLDER_TOP - yf)
             xc = px + frac * (hx - px)
             # output zone
-            pl, pr = px - 7.0, min(px + 7.0, L.GND_X_MID - 0.6)
-            hl, hr = hx - 5.5, hx + 5.5
-            zp = [(pl, 0.5), (pr, 0.5), (pr, 19.6), (hr, L.MAXI_HOLDER_TOP), (hr, 40.0),
-                  (hl, 40.0), (hl, L.MAXI_HOLDER_TOP), (pl, 19.6)]
+            hw = L.KF_PITCH / 2 - 0.55
+            pl, pr = px - hw, min(px + hw, L.GND_X_MID - 0.6)
+            hl, hr = hx - 5.6, hx + 5.6
+            zb = L.MAXI_C - 0.6
+            zp = [(pl, 0.5), (pr, 0.5), (pr, yf), (hr, L.MAXI_HOLDER_TOP), (hr, zb),
+                  (hl, zb), (hl, L.MAXI_HOLDER_TOP), (pl, yf)]
         else:
             c = L.ATM_COL_X[idx]
             outer = idx % 2 == 0
             bus_y = L.OUTER_BUS_Y if outer else L.INNER_BUS_Y
             out_y = L.OUTER_OUT_Y if outer else L.INNER_OUT_Y
+            hc = (bus_y + out_y) / 2
             if top:
-                B.place(f, c - L.K3568_PAIR / 2, bus_y, 90)
+                B.place(f, c, hc, 90)
+                B.via_field(c, out_y, 3, 3, 1.0, N.out_net(ch))
+                B.via_field(c, bus_y, 3, 3, 1.0, N.BUS)
             else:
-                B.place(f, c + L.K3568_PAIR / 2, my(bus_y), 270)
+                B.place(f, c, my(hc), 270)
+                B.via_field(c, my(out_y), 3, 3, 1.0, N.out_net(ch))
+                B.via_field(c, my(bus_y), 3, 3, 1.0, N.BUS)
             led_y, gnd_y = L.ATM_LED_Y, L.ATM_GND_Y
             xc = c
             t0 = L.OUTER_TOP
@@ -259,7 +328,8 @@ def build():
     # ------------------------------------------------------------- +12V bus
     xa = L.MAXI_TERM_R + 0.1          # MAXI / ATM seam
     xr = L.ATM_COL_X[-1] + 3.6
-    B.zone([(0.5, 40.5), (xa, 40.5), (xa, my(40.5)), (0.5, my(40.5))], N.BUS, priority=1, name="BUS_MAXI")
+    yb = L.MAXI_C + 0.6
+    B.zone([(0.5, yb), (xa, yb), (xa, my(yb)), (0.5, my(yb))], N.BUS, priority=1, name="BUS_MAXI")
     B.zone([(xa - 1.0, 42.0), (xr, 42.0), (xr, my(42.0)), (xa - 1.0, my(42.0))], N.BUS, priority=1, name="BUS_ATM")
     B.zone([(0.5, 24.0), (19.5, 24.0), (19.5, my(24.0)), (0.5, my(24.0))], N.BUS, priority=1, name="BUS_IN")
     for idx in range(0, 10, 2):       # fingers to the outer ATM holders
@@ -272,16 +342,20 @@ def build():
 
     # ------------------------------------------------------------ silkscreen
     B.silk(10.0, 31.0, "+12V IN", size=1.5, rot=90)
-    B.silk(10.0, my(31.0), "150A MAX", size=1.2, rot=90)
+    B.silk(10.0, my(31.0), "100A MAX", size=1.2, rot=90)
     B.silk(L.GND_X_LEFT + 4.5, L.HOLE_INSET + 3.2, "GND", size=0.8)
-    cx, cy = (L.ATM_COL_X[0] + L.ATM_COL_X[-1]) / 2, L.Y_C
-    for txt, dy, sz in (("FUSE-BUS  28CH 12V DISTRIBUTION", -6, 2.0),
-                        ("8x MAXI (<=50A)  20x ATM (<=20A)", -2.5, 1.5),
-                        ("INPUT 150A CONT. MAX  |  4L 2oz", 0.5, 1.5),
+    # text block between H5's screw-head keep-out and the right board edge
+    cx, cy = (L.CENTER_HOLE[0] + L.HOLE_KEEP_R + L.BOARD_W - 1.0) / 2, L.Y_C
+    for txt, dy, sz in (("FUSE-BUS  28CH 12V DISTRIBUTION", -6, 1.7),
+                        ("8x MAXI (<=40A)  20x ATM (<=10A)", -2.5, 1.5),
+                        ("INPUT 100A CONT. MAX  |  4L 2oz", 0.5, 1.5),
                         ("LED ON = FUSE PRESENT & OUTPUT LIVE", 3.5, 1.5),
                         ("H1-H4 PLATED = GND (CHASSIS)   H5 = NYLON ONLY", 6.5, 1.2),
-                        ("github.com/zetabucket/Fuse-Bus  rev A", 9.5, 1.2)):
+                        ("github.com/zetabucket/Fuse-Bus", 9.5, 1.2)):
         B.silk(cx, cy + dy, txt, size=sz, layer=pcbnew.B_SilkS, mirror=True)
+    # version mark: sad fumo + version text, side by side (bottom side, reads correctly from below)
+    B.silk(cx - 9.5, cy + 21.0, VERSION, size=2.0, layer=pcbnew.B_SilkS, mirror=True)
+    add_logo(B, cx + 11.0, cy + 21.0, 16.0)
     return B
 
 

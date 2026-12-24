@@ -20,11 +20,14 @@ FAB = os.path.join(DEV, "fab")
 DOCS = os.path.join(DEV, "docs")
 
 
-def run(*args):
+def run(*args, soft=False):
     r = subprocess.run(args, capture_output=True, text=True)
     if r.returncode:
         print(r.stdout, r.stderr)
+        if soft:
+            return False
         raise SystemExit(r.returncode)
+    return True
 
 
 def bom():
@@ -37,11 +40,11 @@ def bom():
         w = csv.writer(f)
         w.writerow(["Qty", "References", "MPN / description", "Footprint", "Notes"])
         notes = {
-            "WAGO 2616-1102/020-000": "12 V input, 2 poles, up to 25 mm2 / AWG 4",
-            "WAGO 2616-1354": "MAXI outputs, 4 poles, up to 25 mm2",
-            "WAGO 2604-1110": "ATM outputs, 10 poles, up to 4 mm2 / AWG 12",
-            "Keystone 3555-2": "UL 50 A: limits MAXI fuse to 50 A",
-            "Keystone 3568": "Mini/ATM blade holder",
+            "Kefa KF207RA-10.16-2P": "12 V input, 2 poles, up to 16 mm2 / AWG 6, UL 58 A per pole",
+            "Kefa KF207RB-10.16-4P": "MAXI outputs, 4 poles, up to 16 mm2 / AWG 6, UL 58 A per pole",
+            "Dorabo DB252-5.0-10P-BK": "ATM outputs, 10 poles, up to 1.5 mm2 / AWG 16, UL 10 A",
+            "Keystone 3582": "SMT MAXI holder, UL 40 A: limits MAXI fuse to 40 A",
+            "Keystone 3588": "SMT mini/ATM holder, UL 20 A",
             "Kingbright APTD1608LZGCK": "Any 0603 green LED bright at 2 mA works",
             "5.6k 1% 0402 AEC-Q200": "~2 mA LED current at 14.4 V",
             "-": "M4 hardware; H5 nylon",
@@ -50,6 +53,36 @@ def bom():
             refs = sorted((c["ref"] for c in cs), key=lambda r: (r[0], int(r[1:])))
             w.writerow([len(cs), " ".join(refs), mpn, fp, notes.get(mpn, "")])
     print("bom ->", path)
+
+
+def jlc():
+    """JLCPCB assembly files: BOM (Comment, Designator, Footprint, LCSC Part #) and CPL."""
+    kdir = os.path.join(DEV, "kicad")
+    groups = OrderedDict()
+    for c in N.components():
+        if c["ref"].startswith("H"):
+            continue
+        comment = {"Device:R": N.R_VALUE, "Device:LED": "LED green 0603"}.get(c["symbol"], c["mpn"])
+        key = (comment, c["footprint"].split(":")[1], c["mpn"])
+        groups.setdefault(key, []).append(c["ref"])
+    with open(os.path.join(kdir, "fuse_bus_BOM_JLCPCB.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "Manufacturer Part"])
+        for (comment, fp, mpn), refs in groups.items():
+            refs.sort(key=lambda r: (r[0], int(r[1:])))
+            w.writerow([comment, ",".join(refs), fp, N.LCSC.get(mpn, ""), N.JLC_MPN.get(mpn, mpn)])
+    tmp = "/tmp/fb_allpos.csv"
+    run("kicad-cli", "pcb", "export", "pos", "--side", "front", "--format", "csv", "--units", "mm",
+        "-o", tmp, PCB)
+    with open(tmp) as fi, open(os.path.join(kdir, "fuse_bus_CPL_JLCPCB.csv"), "w", newline="") as fo:
+        w = csv.writer(fo)
+        w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
+        for row in csv.DictReader(fi):
+            if row["Ref"].startswith("H"):
+                continue
+            w.writerow([row["Ref"], f'{float(row["PosX"]):.4f}mm', f'{float(row["PosY"]):.4f}mm',
+                        "Top", f'{float(row["Rot"]):.0f}'])
+    print("jlc ->", kdir)
 
 
 def main():
@@ -67,6 +100,7 @@ def main():
     run("kicad-cli", "pcb", "export", "pos", "--side", "front", "--format", "csv", "--units", "mm",
         "--smd-only", "-o", os.path.join(FAB, "fuse_bus_pos_top.csv"), PCB)
     bom()
+    jlc()
 
     # previews
     views = {
@@ -81,10 +115,13 @@ def main():
         run("kicad-cli", "pcb", "export", "svg", "--layers", ls, "--exclude-drawing-sheet",
             "--page-size-mode", "2", *extra, "-o", svg, PCB)
         run("rsvg-convert", "-w", "1800", "-b", "white", svg, "-o", os.path.join(DOCS, f"pcb_{name}.png"))
-    run("kicad-cli", "sch", "export", "pdf", "-o", os.path.join(DOCS, "fuse_bus_schematic.pdf"), SCH)
-    run("kicad-cli", "sch", "export", "svg", "-o", "/tmp/fb_sch", SCH)
-    run("rsvg-convert", "-w", "2400", "-b", "white", "/tmp/fb_sch/fuse_bus.svg", "-o",
-        os.path.join(DOCS, "schematic.png"))
+    # the schematic may have been saved by a newer KiCad than this kicad-cli reads
+    if run("kicad-cli", "sch", "export", "pdf", "-o", os.path.join(DOCS, "fuse_bus_schematic.pdf"), SCH, soft=True):
+        run("kicad-cli", "sch", "export", "svg", "-o", "/tmp/fb_sch", SCH)
+        run("rsvg-convert", "-w", "2400", "-b", "white", "/tmp/fb_sch/fuse_bus.svg", "-o",
+            os.path.join(DOCS, "schematic.png"))
+    else:
+        print("schematic export skipped (newer file format than this kicad-cli)")
     run("kicad-cli", "pcb", "export", "pdf", "--layers", "F.Cu,F.Silkscreen,F.Fab,Edge.Cuts",
         "-o", os.path.join(DOCS, "pcb_top_assembly.pdf"), PCB)
     print("outputs done")
