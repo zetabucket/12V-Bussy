@@ -63,7 +63,7 @@ Change `VERSION` in `tools/gen_pcb.py` to bump it.
 
 | Path | Limit | Set by |
 |---|---|---|
-| Input (J1) | **100 A continuous** | Set by the board copper and the seam at H5, not by J1. The XFCN terminal is rated 300 A. Use a ring lug and cable sized for the upstream fuse. XFCN specifies only **3.0 N·m** on the clinched M8 nut, well under a normal M8 torque, so use a spring washer and do not over-torque. |
+| Input (J1) | **100 A nominal; about 200 A heatsinked (calculated, not tested)** | Set by the board copper (2 oz on all 4 layers), not by J1. The 200 A figure is a hand calculation for a 30 °C heatsink on the back through a 1 mm, 2 W/m·K insulating pad, with the thermal vias counted as margin. Keep the upstream fuse at 100 A or less until a loaded board has been checked with a thermal camera. Order 2 oz inner layers as well (JLC's default inner copper is thinner). The XFCN terminal is rated 300 A. Use a ring lug and cable sized for the upstream fuse. XFCN specifies only **3.0 N·m** on the clinched M8 nut, well under a normal M8 torque, so use a spring washer and do not over-torque. |
 | Bus at the MAXI/ATM seam (around H5) | ~100 A into the MAXI group | Narrowest bus cross-section (outer layers keep a 4.5 mm screw-head clearance) |
 | MAXI channel | **40 A fuse max, 32 A continuous** | XFCN XF-507P-A holder is rated 50 A by the maker, with no UL listing, so it is held to 40 A. Its four Ø4.2 mm plated pins tie all four copper layers directly. |
 | ATM channel | **10 A fuse max, 8 A continuous** | Dorabo DB252 terminal is UL 10 A (IEC 17.5 A) and takes 1.5 mm² / AWG 16 wire at most. The XF-508PVS holder (30 A maker rating) and the copper would allow 20 A. |

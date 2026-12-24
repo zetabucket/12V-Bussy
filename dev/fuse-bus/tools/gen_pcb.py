@@ -374,7 +374,7 @@ def build():
         B.zone(mirror_pts(fz), N.BUS, priority=1, name=f"BUS_FINGER_B{idx}")
 
     # ------------------------------------------------------------ silkscreen
-    B.silk(L.INPUT_X - 2.0, L.Y_C - (L.TM_PITCH + L.TM_PAD[1] / 2) - 1.4, "+12V IN  M8  100A MAX", size=1.2)
+    B.silk(L.INPUT_X - 2.0, L.Y_C - (L.TM_PITCH + L.TM_PAD[1] / 2) - 1.4, "+12V IN  100A NOM / 200A HEATSINK", size=1.2)
     B.silk(L.INPUT_X - 2.0, L.Y_C + (L.TM_PITCH + L.TM_PAD[1] / 2) + 1.4, "M8 MAX TORQUE 3.0 Nm", size=1.2)
     # outboard output numbers, readable from the wire side of each terminal
     for (ch, kind, half, idx, tref, pole) in N.CHANNELS:
@@ -386,7 +386,7 @@ def build():
     cx, cy = (L.CENTER_HOLE[0] + L.HOLE_KEEP_R + L.BOARD_W - 1.0) / 2, L.Y_C - 19.0
     for txt, dy, sz in (("FUSE-BUS  28CH 12V DISTRIBUTION", -6, 1.7),
                         ("8x MAXI (<=40A)  20x ATM (<=10A)", -2.5, 1.5),
-                        ("INPUT 100A CONT. MAX  |  4L 2oz", 0.5, 1.5),
+                        ("INPUT 100A NOM / 200A HEATSINKED  |  4L 2oz", 0.5, 1.5),
                         ("LED ON = FUSE PRESENT & OUTPUT LIVE", 3.5, 1.5),
                         ("H1-H4 PLATED = GND (CHASSIS)   H5 = NYLON ONLY", 6.5, 1.2),
                         ("github.com/zetabucket/Fuse-Bus", -9.5, 1.2)):
