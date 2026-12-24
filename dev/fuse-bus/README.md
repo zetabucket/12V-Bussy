@@ -75,7 +75,8 @@ MEGA, ≤ 100 A) at the source, sized for the feed cable.
 
 ## Thermal via grid
 
-About 400 tented vias (0.3 mm drill, 0.6 mm pad, 2.5 mm grid) fill the +12 V bus wherever
+About 690 tented vias (0.3 mm drill, 0.6 mm pad, 2.5 mm grid; a second staggered grid doubles
+the density within 6 mm of J1 and the MAXI holders) fill the +12 V bus wherever
 the pour is solid on all four layers. They are kept 0.6 mm off every pad (no via-in-pad) and out
 of the H5 screw-head keep-out. They tie the four 2 oz layers together and carry heat to the
 back, so the bus can run cooler against a back-side heatsink. **Every via is live +12 V:**

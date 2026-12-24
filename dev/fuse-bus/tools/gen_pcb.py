@@ -41,6 +41,10 @@ TV_D, TV_DRILL, TV_PITCH = 0.6, 0.3, 2.5
 TV_EDGE = 0.45                    # via ring to the edge of the filled pour, every layer
 TV_PAD_CLR = 0.6                  # via ring to any pad (no via-in-pad, no wicking)
 TV_VIA_CLR = 0.9                  # centre to centre against existing vias
+# Around J1 and the MAXI holders (the 200 A bus) a second grid sits at the centre of each
+# 2.5 mm square: double the via density, but any straight cut across the bus still meets
+# only one 0.3 mm hole per 2.5 mm, so the lateral bus copper is not reduced further.
+TV_DENSE_R = 6.0                  # mm beyond the J1 / MAXI pad outline that gets the extra grid
 
 
 def V(x, y):
@@ -525,21 +529,37 @@ def thermal_vias(b):
                 return False
         return True
 
+    hot = [fp for fp in b.GetFootprints()
+           if fp.GetReference() == "J1" or "XF-507P" in str(fp.GetFPID().GetLibItemName())]
+    boxes = []
+    for fp in hot:
+        bb = fp.GetBoundingBox(False, False)
+        bb.Inflate(mm(TV_DENSE_R))
+        boxes.append(bb)
+
+    def dense(x, y):
+        pt = pcbnew.VECTOR2I(mm(OX + x), mm(OY + y))
+        return any(bb.Contains(pt) for bb in boxes)
+
     n = 0
     nx, ny = int(L.BOARD_W / TV_PITCH), int(L.BOARD_H / TV_PITCH)
     x0 = (L.BOARD_W - (nx - 1) * TV_PITCH) / 2
     y0 = (L.BOARD_H - (ny - 1) * TV_PITCH) / 2
-    for i in range(nx):
-        for j in range(ny):
-            x, y = x0 + i * TV_PITCH, y0 + j * TV_PITCH
-            if clear(x, y) and solid(x, y):
-                v = pcbnew.PCB_VIA(b)
-                v.SetPosition(pcbnew.VECTOR2I(mm(OX + x), mm(OY + y)))
-                v.SetWidth(mm(TV_D))
-                v.SetDrill(mm(TV_DRILL))
-                v.SetNet(net)
-                b.Add(v)
-                n += 1
+    h = TV_PITCH / 2
+    pts = [(x0 + i * TV_PITCH, y0 + j * TV_PITCH, False) for i in range(nx) for j in range(ny)]
+    pts += [(x0 + h + i * TV_PITCH, y0 + h + j * TV_PITCH, True)
+            for i in range(nx - 1) for j in range(ny - 1)]
+    for x, y, extra in pts:
+        if extra and not dense(x, y):
+            continue
+        if clear(x, y) and solid(x, y):
+            v = pcbnew.PCB_VIA(b)
+            v.SetPosition(pcbnew.VECTOR2I(mm(OX + x), mm(OY + y)))
+            v.SetWidth(mm(TV_D))
+            v.SetDrill(mm(TV_DRILL))
+            v.SetNet(net)
+            b.Add(v)
+            n += 1
     return n
 
 
