@@ -101,6 +101,9 @@ NUM_OUT = -1.5           # number row centre, outside the inner frame edge
 RING_OUT = -MARGIN + 1.0 # GND ring centre (1.0 mm track, 0.5 mm to the edge)
 HOLE_C = HOLE_INSET - MARGIN   # hole centre in inner-frame coordinates
 HOLE_KEEP_R = 4.5        # M4 head/washer keep-out radius (outer layers)
+H5_KEEP_R = 6.0          # centre hole (metal M4 allowed): 12 mm copper-free on F/B.Cu,
+                         # 1.5 mm over a 9 mm DIN 125 washer / 8 mm standoff
+H5_KEEP_IN = 2.15 + 1.5  # inner layers: 1.5 mm from the hole wall
 
 # ---------------------------------------------------------------- floorplan
 GAP = 0.3                # body-to-body gap
@@ -174,7 +177,7 @@ OUTER_W = BOARD_W + 2 * MARGIN
 OUTER_H = BOARD_H + 2 * MARGIN
 GND_X_MID = MAXI_TERM_R_BOT + 0.3                       # jog between the two terminals
 
-CENTER_HOLE = (MAXI_X[3] + K3555_FUSE_W / 2 + HOLE_KEEP_R + 0.4, Y_C)
+CENTER_HOLE = (MAXI_X[3] + K3555_FUSE_W / 2 + H5_KEEP_R + 0.4, Y_C)
 
 
 def mirror_y(y):

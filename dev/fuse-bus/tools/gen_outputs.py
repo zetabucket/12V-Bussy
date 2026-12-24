@@ -47,7 +47,7 @@ def bom():
             "XFCN XF-508PVS-B-B-R": "SMT mini/ATM holder, 30 A maker rating",
             "Kingbright APTD1608LZGCK": "Any 0603 green LED bright at 2 mA works",
             "5.6k 1% 0402 AEC-Q200": "~2 mA LED current at 14.4 V",
-            "-": "M4 hardware; H5 nylon",
+            "-": "M4 hardware; H5: washer <= 10 mm OD (12 mm copper-free ring)",
         }
         for (mpn, fp), cs in groups.items():
             refs = sorted((c["ref"] for c in cs), key=lambda r: (r[0], int(r[1:])))

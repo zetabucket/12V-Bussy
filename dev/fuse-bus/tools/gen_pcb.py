@@ -274,8 +274,8 @@ def build():
         sx = x if down else x + (2.6 if x < L.BOARD_W / 2 else -2.6)
         B.gnd_symbol(sx, y + (4.4 if down else -4.4), 1 if down else -1)
     B.place(comps["H5"], *L.CENTER_HOLE, 0)
-    B.keepout_circle(*L.CENTER_HOLE, L.HOLE_KEEP_R, [pcbnew.F_Cu, pcbnew.B_Cu])
-    B.keepout_circle(*L.CENTER_HOLE, L.HOLE_D / 2 + 0.75, [pcbnew.In1_Cu, pcbnew.In2_Cu])
+    B.keepout_circle(*L.CENTER_HOLE, L.H5_KEEP_R, [pcbnew.F_Cu, pcbnew.B_Cu])
+    B.keepout_circle(*L.CENTER_HOLE, L.H5_KEEP_IN, [pcbnew.In1_Cu, pcbnew.In2_Cu])
 
     # ------------------------------------------------------------ channels
     ring_x = []                  # (top, x) where each LED GND path meets the ring
@@ -409,18 +409,17 @@ def build():
     B.silk(L.BOARD_W - L.NUM_OUT, L.Y_C, "+12-36V", size=1.6, rot=90)
     # info block, version and logo on the TOP side, in the column between H5's screw-head
     # keep-out and J1 (the back stays plain for the heatsink pad)
-    x0 = L.CENTER_HOLE[0] + L.HOLE_KEEP_R + 0.5
+    x0 = L.CENTER_HOLE[0] + L.H5_KEEP_R + 0.5
     x1 = L.INPUT_BODY_X - 0.8
     cx = (x0 + x1) / 2
     y = L.Y_C - 21.0
-    for txt, sz in (("FUSE-BUS  28CH 12-36V", 1.3),
-                    ("8x MAXI (<=40A)", 1.1),
-                    ("20x ATM (<=10A)", 1.1),
+    for txt, sz in (("FUSE-BUS 28CH 12-36V", 1.05),
+                    ("8x MAXI (<=40A)", 1.0),
+                    ("20x ATM (<=10A)", 1.0),
                     ("100A NOM / 200A HEATSINKED", 0.9),
                     ("4 LAYER  2oz ALL LAYERS", 0.9),
                     ("LED ON = FUSE PRESENT", 0.9),
                     ("H1-H4 PLATED = GND", 0.9),
-                    ("H5 = NYLON SCREW ONLY", 0.9),
                     ("github.com/zetabucket/LVDC-BUS", 0.8)):
         y += sz + 0.9
         B.silk(cx, y, txt, size=sz, layer=pcbnew.F_SilkS)

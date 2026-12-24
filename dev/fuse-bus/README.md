@@ -12,7 +12,7 @@ connection, and a "fuse present" LED on every output.
 | MAXI outputs | 8 × XFCN XF-507P-A through-hole holders (LCSC C5249802) → J2 (top-left) and J3 (bottom-left), Kefa KF207RB-10.16-4P (LCSC C2975094), 4 poles each |
 | ATM outputs | 20 × XFCN XF-508PVS-B-B-R SMT holders (LCSC C42419935) → J4 (top-right) and J5 (bottom-right), Dorabo DB252-5.0-10P-BK (LCSC C5454557), 10 poles each |
 | Indicators | 28 × (5.6 kΩ 0402 + green 0603 LED) from each output to GND |
-| Mounting | 4 × M4 plated corner holes (GND), joined by a 1.0 mm GND ring around the perimeter, + 1 × M4 non-plated centre hole (nylon only) |
+| Mounting | 4 × M4 plated corner holes (GND), joined by a 1.0 mm GND ring around the perimeter, + 1 × M4 non-plated centre hole (12 mm copper-free ring on the outer layers; metal M4 OK with a washer ≤ 10 mm OD) |
 
 The bottom silkscreen carries the version mark "SNBussy v0.6" next to a sad-fumo
 logo traced from a photo (`tools/fumo_art.py`, vector copy in `docs/sad_fumo.svg`).
@@ -56,7 +56,7 @@ Change `VERSION` in `tools/gen_pcb.py` to bump it.
    a 1.2 mm M1…M8 / A1…A20 label directly under each terminal pole, then the LED
    and its resistor. They stay visible when every fuse is fitted.
 6. **The centre hole H5** sits in the gap between the MAXI and ATM groups,
-   on the bus centre line. It is about 4.5 mm right of true centre because the
+   on the bus centre line. It is about 6 mm right of true centre because the
    MAXI fuse bodies occupy the true centre.
 
 ## Ratings and limits
@@ -64,7 +64,7 @@ Change `VERSION` in `tools/gen_pcb.py` to bump it.
 | Path | Limit | Set by |
 |---|---|---|
 | Input (J1) | **100 A nominal; about 200 A heatsinked (calculated, not tested)** | Set by the board copper (2 oz on all 4 layers), not by J1. The 200 A figure is a hand calculation for a 30 °C heatsink on the back through a 1 mm, 2 W/m·K insulating pad, with the thermal vias counted as margin. Keep the upstream fuse at 100 A or less until a loaded board has been checked with a thermal camera. Order 2 oz inner layers as well (JLC's default inner copper is thinner). The XFCN terminal is rated 300 A. Use a ring lug and cable sized for the upstream fuse. XFCN specifies only **3.0 N·m** on the clinched M8 nut, well under a normal M8 torque, so use a spring washer and do not over-torque. |
-| Bus at the MAXI/ATM seam (around H5) | ~100 A into the MAXI group | Narrowest bus cross-section (outer layers keep a 4.5 mm screw-head clearance) |
+| Bus at the MAXI/ATM seam (around H5) | ~100 A into the MAXI group | Narrowest bus cross-section (outer layers keep a 6.0 mm-radius screw/washer clearance) |
 | MAXI channel | **40 A fuse max, 32 A continuous** | XFCN XF-507P-A holder is rated 50 A by the maker, with no UL listing, so it is held to 40 A. Its four Ø4.2 mm plated pins tie all four copper layers directly. |
 | ATM channel | **10 A fuse max, 8 A continuous** | Dorabo DB252 terminal is UL 10 A (IEC 17.5 A) and takes 1.5 mm² / AWG 16 wire at most. The XF-508PVS holder (30 A maker rating) and the copper would allow 20 A. |
 | ATM group total per side | Keep ≤ 100 A | Bus fingers and the ATM bus strip |
@@ -102,7 +102,10 @@ missing fuse, a blown fuse, or a dead bus.
 ## Safety notes
 
 * This is an LV 12-36 V system, not HV, but a 12 V or 24 V battery can deliver kA into a
-  short. Keep H5 nylon: its screw sits in the +12 V bus pour.
+  short. H5 sits in the +12 V bus pour with a 12 mm copper-free ring on both
+  outer layers (1.5 mm from the hole wall on the inner layers). A metal M4 is fine
+  with a standard washer (≤ 10 mm OD) or standoff (≤ 10 mm across); never a fender
+  washer, which would reach the live bus copper under the solder mask.
 * If any output feeds safety loads (contactor coils, HVIL / watchdog relay, BMS,
   VCU), decide on purpose which fuse those share, and keep them on dedicated
   channels so a blown accessory fuse can't take them out. A fuse board fails

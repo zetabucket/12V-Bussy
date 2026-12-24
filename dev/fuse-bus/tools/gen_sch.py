@@ -218,7 +218,7 @@ def main():
         "ATM F9-F28: 10 A fuse max per channel (DB252 terminal is UL 10 A, 1.5 mm2 wire).",
         "Indicator: R 5.6k + green LED to GND, ~2 mA at 14.4 V. Lit = fuse present AND output live.",
         "GND for the LEDs comes only through plated mounting holes H1-H4 (bolt to chassis).",
-        "H5 sits in the +12 V bus: nylon screw and standoff only.",
+        "H5 sits in the +12 V bus: 12 mm copper-free ring, use a washer <= 10 mm OD.",
     ]
     for i, line in enumerate(notes):
         S.text(line, (254.0, 210.82 + i * 5.08), 1.5)

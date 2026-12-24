@@ -1867,7 +1867,7 @@
 		)
 		(uuid "2576c450-2636-55fa-8ee1-bae30f954f84")
 	)
-	(text "H5 sits in the +12 V bus: nylon screw and standoff only."
+	(text "H5 sits in the +12 V bus: 12 mm copper-free ring, use a washer <= 10 mm OD."
 		(exclude_from_sim no)
 		(at 234.188 251.714 0)
 		(effects
@@ -5472,7 +5472,7 @@
 				)
 			)
 		)
-		(property "Value" "M4 (nylon)"
+		(property "Value" "M4"
 			(at 360.68 68.58 0)
 			(show_name no)
 			(do_not_autoplace no)
