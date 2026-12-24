@@ -27,6 +27,8 @@ GND_W = 0.5
 RING_W = 1.0
 SIG_W = 0.25
 VERSION = "SNBussy v0.6"
+ATM_FW = 1.9      # half-width of an ATM strip in the fan (keeps 0.6 mm square to the next fan)
+ATM_SW = 2.0      # half-width of a strip / bus finger passing between two staggered holders
 SPOKE_W = {                     # thermal spoke width per footprint (mm)
     "XFCN_XF-507P-A_MAXI": 2.0,     # 40 A per clip, 2 pins
     "Kefa_KF207RB-10.16-4P": 1.5,   # 40 A per pole, 2 pins
@@ -340,31 +342,36 @@ def build():
                 gx_t = (px + ppx) / 2
             gpath = [(gx_led, led_y), (gx_t, yf), (gx_t, L.RING_OUT)]
         else:
-            c = L.ATM_COL_X[idx]
+            c = L.ATM_COL_X[idx]                       # terminal pole column (5 mm pitch)
+            h = L.ATM_HOLD_X[idx]                      # holder column (wider pitch)
             outer = idx % 2 == 0
             bus_y = L.OUTER_BUS_Y if outer else L.INNER_BUS_Y
             out_y = L.OUTER_OUT_Y if outer else L.INNER_OUT_Y
             hc = (bus_y + out_y) / 2
             if top:
-                B.place(f, c, hc, 90)
-                B.via_field(c, out_y, 3, 3, 1.0, N.out_net(ch))
-                B.via_field(c, bus_y, 3, 3, 1.0, N.BUS)
+                B.place(f, h, hc, 90)
+                B.via_field(h, out_y, 3, 3, 1.0, N.out_net(ch))
+                B.via_field(h, bus_y, 3, 3, 1.0, N.BUS)
             else:
-                B.place(f, c, my(hc), 270)
-                B.via_field(c, my(out_y), 3, 3, 1.0, N.out_net(ch))
-                B.via_field(c, my(bus_y), 3, 3, 1.0, N.BUS)
+                B.place(f, h, my(hc), 270)
+                B.via_field(h, my(out_y), 3, 3, 1.0, N.out_net(ch))
+                B.via_field(h, my(bus_y), 3, 3, 1.0, N.BUS)
             led_y, gnd_y = L.ATM_LED_Y, L.ATM_GND_Y
             xc = c
             gpath = None                               # built after the LED is placed
-            t0 = L.OUTER_TOP
+            f0, f1 = L.ATM_FAN_Y0, L.OUTER_TOP         # fan from the terminal column to the holder
+            fan = [(c + ATM_FW, f0), (h + ATM_FW, f1)]
+            fanl = [(h - ATM_FW, f1), (c - ATM_FW, f0)]
             if outer:
-                zp = [(c - 2.0, 0.5), (c + 2.0, 0.5), (c + 2.0, t0), (c + 2.9, t0),
-                      (c + 2.9, out_y + 2.2), (c - 2.9, out_y + 2.2), (c - 2.9, t0), (c - 2.0, t0)]
+                zp = ([(c - 2.0, 0.5), (c + 2.0, 0.5), (c + 2.0, f0)] + fan +
+                      [(h + 2.9, f1), (h + 2.9, out_y + 2.2), (h - 2.9, out_y + 2.2), (h - 2.9, f1)] +
+                      fanl + [(c - 2.0, f0)])
             else:
                 yw = out_y - 1.9
-                zp = [(c - 2.0, 0.5), (c + 2.0, 0.5), (c + 2.0, t0), (c + 1.25, t0), (c + 1.25, yw),
-                      (c + 2.9, yw), (c + 2.9, out_y + 2.2), (c - 2.9, out_y + 2.2), (c - 2.9, yw),
-                      (c - 1.25, yw), (c - 1.25, t0), (c - 2.0, t0)]
+                zp = ([(c - 2.0, 0.5), (c + 2.0, 0.5), (c + 2.0, f0)] + fan +
+                      [(h + ATM_SW, f1), (h + ATM_SW, yw), (h + 2.9, yw), (h + 2.9, out_y + 2.2),
+                       (h - 2.9, out_y + 2.2), (h - 2.9, yw), (h - ATM_SW, yw), (h - ATM_SW, f1)] +
+                      fanl + [(c - 2.0, f0)])
         if not top:
             zp = mirror_pts(zp)
             led_y, gnd_y = my(led_y), my(gnd_y)
@@ -405,22 +412,24 @@ def build():
 
     # ------------------------------------------------------------- +12V bus
     xa = L.MAXI_TERM_R + 0.1          # MAXI / ATM seam
-    xr = L.ATM_COL_X[-1] + 3.6
+    xr = L.ATM_HOLD_X[-1] + 3.6
+    bus_top = L.INNER_OUT_Y + 7.4     # ATM bus pour starts below the inner holders' output pads
     yb = L.MAXI_C + 0.6
     # bus starts just outboard of the first MAXI holder's pins (nothing flows further left)
     xm = L.MAXI_X[0] - L.XF507_PAD / 2 - 1.0
     B.zone([(xm, yb), (xa, yb), (xa, my(yb)), (xm, my(yb))], N.BUS, priority=1, name="BUS_MAXI")
-    B.zone([(xa - 1.0, 42.0), (xr, 42.0), (xr, my(42.0)), (xa - 1.0, my(42.0))], N.BUS, priority=1, name="BUS_ATM")
+    B.zone([(xa - 1.0, bus_top), (xr, bus_top), (xr, my(bus_top)), (xa - 1.0, my(bus_top))], N.BUS, priority=1, name="BUS_ATM")
     # input J1 (right edge) lands inside BUS_ATM; widen the pour out to the board edge under it
     yi = L.Y_C - 12.0
     xi = L.INPUT_X + L.INPUT_HALF_X + 1.0     # pour ends just past J1's outboard pads
     B.zone([(xr - 1.0, yi), (xi, yi), (xi, my(yi)), (xr - 1.0, my(yi))],
            N.BUS, priority=1, name="BUS_IN")
     for idx in range(0, 10, 2):       # fingers to the outer ATM holders
-        c = L.ATM_COL_X[idx]
+        c = L.ATM_HOLD_X[idx]
         y = L.OUTER_BUS_Y
-        fz = [(c - 2.9, y - 1.9), (c + 2.9, y - 1.9), (c + 2.9, y + 2.0), (c + 1.25, y + 2.0),
-              (c + 1.25, 42.5), (c - 1.25, 42.5), (c - 1.25, y + 2.0), (c - 2.9, y + 2.0)]
+        fz = [(c - 2.9, y - 1.9), (c + 2.9, y - 1.9), (c + 2.9, y + 2.0), (c + ATM_SW, y + 2.0),
+              (c + ATM_SW, bus_top + 0.5), (c - ATM_SW, bus_top + 0.5), (c - ATM_SW, y + 2.0),
+              (c - 2.9, y + 2.0)]
         B.zone(fz, N.BUS, priority=1, name=f"BUS_FINGER_T{idx}")
         B.zone(mirror_pts(fz), N.BUS, priority=1, name=f"BUS_FINGER_B{idx}")
 

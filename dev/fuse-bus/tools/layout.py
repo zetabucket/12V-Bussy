@@ -161,7 +161,11 @@ ATM_BODY_Y = ATM_BACK_Y + DB_BACK                    # 11.45
 ATM_NUM_Y = ATM_BODY_Y + 0.9
 ATM_LED_Y = ATM_BODY_Y + 2.6
 ATM_GND_Y = ATM_BODY_Y + 3.8
-OUTER_TOP = ATM_BODY_Y + BAND + GAP
+# The ATM holders sit on a wider pitch than the 5 mm terminal (see ATM_HOLD_X), so each
+# output strip fans out sideways over ATM_FAN mm between the LED row and the holders.
+ATM_FAN = 4.0
+ATM_FAN_Y0 = ATM_BODY_Y + BAND + GAP                 # fan start (below the LED row)
+OUTER_TOP = ATM_FAN_Y0 + ATM_FAN                     # fan end = top of the outer holders
 OUTER_OUT_Y = OUTER_TOP + K3568_PRE                  # output pin pair
 OUTER_BUS_Y = OUTER_OUT_Y + K3568_AX                 # bus pin pair
 OUTER_BOT = OUTER_BUS_Y + K3568_POST
@@ -188,6 +192,11 @@ OUTER_W = BOARD_W + 2 * MARGIN
 OUTER_H = BOARD_H + 2 * MARGIN
 GND_X_MID = MAXI_TERM_R_BOT + 0.3                       # jog between the two terminals
 
+# ATM holder columns: the first stays where the MAXI holders allow, the rest spread to the
+# right so the strips and bus fingers that pass between staggered holders get wider. The
+# last holder's bus pads stay >= 2 mm inside the GND ring (pitch 5.6 vs the 5.0 terminal).
+ATM_HOLD_PITCH = 5.6
+ATM_HOLD_X = [ATM_COL0 + i * ATM_HOLD_PITCH for i in range(10)]
 EDGE_HOLE_L = (EDGE_HOLE_L[0], Y_C)
 EDGE_HOLE_R = (EDGE_HOLE_R[0], Y_C)
 CENTER_HOLE = (MAXI_X[3] + K3555_FUSE_W / 2 + H5_KEEP_R + 0.4, Y_C)

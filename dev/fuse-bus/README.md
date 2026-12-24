@@ -193,7 +193,8 @@ these short, wide pours.
 |---|---|---|---|
 | +12 V bus, J1 to the MAXI group | 30.7 / 36.2 / 36.2 / 30.7 mm | about 200 A | 100 A nominal, 200 A heatsinked |
 | MAXI output, holder to terminal | 8.7 / 9.1 / 9.1 / 9.1 mm | about 79 A | 40 A fuse |
-| ATM output, holder to terminal | 0.8 / 2.5 / 2.5 / 2.5 mm (top necks at the LED) | about 25 A | 10 A (DB252 limit) |
+| ATM output, terminal pins (5 mm pitch) | 2.1 / 2.5 / 2.5 / 2.5 mm | about 27 A | 10 A (DB252 limit) |
+| ATM strip / bus finger between staggered holders | 2.0-4.0 / 4.0 / 4.0 / 4.0 mm | about 35 A | 10 A |
 | ATM holder pad to inner layers | 9 vias, 0.35 mm drill | about 24 A | 10 A |
 
 - **Clearance:** 0.6 mm between every pair of power nets, which meets IPC-2221B B2 (external,
@@ -201,6 +202,9 @@ these short, wide pours.
   path has the most margin. For a wet or dirty location (pollution degree 3), IEC 60664-1 asks
   for about 1.3 mm creepage at 32 V. Conformal coat the board, keeping coating off the
   fuse clips and terminal contacts, or mount it in a sealed box.
+- **ATM holder pitch:** the holders sit on a 5.6 mm pitch (terminal stays 5.0 mm) and each
+  output fans out over 4 mm below the LED row. The strips and bus fingers that pass between
+  staggered holders grew from 2.5 to 4.0 mm per layer.
 - **Thermal reliefs:** the MAXI holder, KF207 and DB252 pins use 4-spoke reliefs (2.0 / 1.5 /
   1.0 mm spokes) so solder can fill the barrels on 2 oz × 4 layers. J1 stays solid for its
   300 A path, so it needs preheat or a high-power iron.
