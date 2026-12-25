@@ -11,7 +11,7 @@ connection, and a "fuse present" LED on every output.
 | Input | J1, XFCN TM86260206-2000 M8 solder power terminal (LCSC C45384762). One M8 ring lug, right edge, centred between the two ATM rows |
 | MAXI outputs | 8 × XFCN XF-507P-A through-hole holders (LCSC C5249802) → J2 (top-left) and J3 (bottom-left), Kefa KF207RB-10.16-4P (LCSC C2975094), 4 poles each |
 | ATM outputs | 20 × XFCN XF-508PVS-B-B-R SMT holders (LCSC C42419935) → J4 (top-right) and J5 (bottom-right), Dorabo DB252-5.0-10P-BK (LCSC C5454557), 10 poles each |
-| Indicators | 28 × (15 kΩ 0603 + Kingbright KPHHS-1005ZGC-V green 0402 LED) from each output to GND |
+| Indicators | 28 × (15 kΩ 0603 + XINGLIGHT XL-1005UBC blue 0402 LED (LCSC C22355736)) from each output to GND |
 | Mounting | 4 × M3 plated corner holes (Ø3.2 mm) (GND), joined by a 1.0 mm GND ring around the perimeter, + 3 × M3 non-plated holes in the +12 V bus (Ø3.2 mm): H5 centre, H6/H7 at mid-height on the left and right edges to clamp the board flat onto the heatsink TIM pad. Each has a 12 mm copper-free ring on the outer layers; metal M3 OK with a washer ≤ 10 mm OD |
 
 The bottom silkscreen carries the version mark "SNBussy v0.6" next to a sad-fumo
@@ -75,7 +75,8 @@ MEGA, ≤ 100 A) at the source, sized for the feed cable.
 
 ## Thermal via grid
 
-About 490 tented vias (0.3 mm drill, 0.6 mm pad, 2.5 mm grid) fill the +12 V bus wherever
+About 690 tented vias (0.3 mm drill, 0.6 mm pad, 2.5 mm grid; a second staggered grid doubles
+the density within 6 mm of J1 and the MAXI holders) fill the +12 V bus wherever
 the pour is solid on all four layers. They are kept 0.6 mm off every pad (no via-in-pad) and out
 of the H5 screw-head keep-out. They tie the four 2 oz layers together and carry heat to the
 back, so the bus can run cooler against a back-side heatsink. **Every via is live +12 V:**
@@ -142,7 +143,9 @@ python3 gen_footprints.py && python3 gen_pcb.py && python3 gen_sch.py && python3
   H62 brass strap 3.0 mm thick, tin over nickel, 26.0 across the legs × 20.6 deep × 20.0
   tall, clinched M8 nut. Each leg ends in 3 tabs 4.75 wide × 4.0 long at 7.63 mm pitch.
   Maker PCB layout: 2 rows of slots 23.0 mm apart, slot 5.25 × 3.5 mm. 300 A, 3.0 N·m.
-  The footprint uses 3.5 × 5.25 mm plated slots with 5.6 × 7.0 mm pads.
+  The footprint uses 3.8 × 6.8 mm plated slots with 6.4 × 8.4 mm pads. A routed slot has round
+  ends, so the maker's square 3.5 × 5.25 hole is lengthened until the 3.0 × 4.75 mm tab corners
+  clear it (0.16 mm at the corners, 0.4 mm on the sides).
 * Kefa KF207RB-10.16 (lcsc.com/datasheet/C2975094.pdf): Ø2.0 mm
   holes, 2 pins per pole 3.6 mm apart, poles alternate between two rows 10.16 mm
   apart (RB: pole 1 in the front row). Back row 6.6 mm
@@ -180,3 +183,36 @@ python3 gen_footprints.py && python3 gen_pcb.py && python3 gen_sch.py && python3
 * Tallest part: MAXI fuse top at about 34 mm above the board (estimate). Kefa body is 31.2 mm, input terminal 20 mm.
 
 ![3D view](docs/fuse_bus_3d.png)
+
+## Design review (v0.6, Dec 2026)
+
+Numbers below come from the generated board (`tools` audit scripts), using IPC-2221 for a
+20 °C rise on bare board in still air. That formula is for long traces, so it is conservative for
+these short, wide pours.
+
+| Path | Narrowest copper (F / In1 / In2 / B) | Capacity at 20 °C rise | Requirement |
+|---|---|---|---|
+| +12 V bus, J1 to the MAXI group | 30.7 / 36.2 / 36.2 / 30.7 mm | about 200 A | 100 A nominal, 200 A heatsinked |
+| MAXI output, holder to terminal | 8.7 / 9.1 / 9.1 / 9.1 mm | about 79 A | 40 A fuse |
+| ATM output, terminal pins (5 mm pitch) | 2.1 / 2.5 / 2.5 / 2.5 mm | about 27 A | 10 A (DB252 limit) |
+| ATM strip / bus finger between staggered holders | 2.0-4.0 / 4.0 / 4.0 / 4.0 mm | about 35 A | 10 A |
+| ATM holder pad to inner layers | 9 vias, 0.35 mm drill | about 24 A | 10 A |
+
+- **Clearance:** 0.6 mm between every pair of power nets, which meets IPC-2221B B2 (external,
+  uncoated) for 31-50 V. +12 V to GND is more than 3 mm everywhere, so the one unfused short
+  path has the most margin. For a wet or dirty location (pollution degree 3), IEC 60664-1 asks
+  for about 1.3 mm creepage at 32 V. Conformal coat the board, keeping coating off the
+  fuse clips and terminal contacts, or mount it in a sealed box.
+- **ATM holder pitch:** the holders sit on a 5.6 mm pitch (terminal stays 5.0 mm) and each
+  output fans out over 4 mm below the LED row. The strips and bus fingers that pass between
+  staggered holders grew from 2.5 to 4.0 mm per layer.
+- **ATM LEDs:** each LED and resistor stand in line along the right edge of their output
+  strip, cathode towards the terminal, with the GND return in the gap on the strip's right.
+  The F.Cu strip at the LED row grew from 0.7 to 2.3 mm; the refdes silk for these 40 parts
+  is hidden (no room at 5 mm pitch).
+- **MAXI LEDs:** the LED and resistor stand upright side by side at the strip's left edge.
+  The 3.35 mm between the KF207 and XF-507 courtyards is too short to stand them in line, so
+  the F.Cu strip at the LED row grew only from 6.6-7.0 to 7.2-7.6 mm (inner layers 10.2 mm).
+- **Thermal reliefs:** the MAXI holder, KF207 and DB252 pins use 4-spoke reliefs (2.0 / 1.5 /
+  1.0 mm spokes) so solder can fill the barrels on 2 oz × 4 layers. J1 stays solid for its
+  300 A path, so it needs preheat or a high-power iron.

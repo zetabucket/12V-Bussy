@@ -21,11 +21,21 @@ OX, OY = 50.0, 50.0          # board origin on the KiCad canvas
 mm = pcbnew.FromMM
 CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
 
-ZONE_CLR = 0.35
+ZONE_CLR = 0.6           # IPC-2221B B2 (external, uncoated) for 31-50 V: covers 24 V
+                         # systems up to the 32 V fuse rating and suppressed load dump
 GND_W = 0.5
 RING_W = 1.0
 SIG_W = 0.25
 VERSION = "SNBussy v0.6"
+ATM_FW = 1.9      # half-width of an ATM strip in the fan (keeps 0.6 mm square to the next fan)
+ATM_LED_DX, ATM_LED_DY, ATM_R_DY = 1.45, 1.2, 3.7    # ATM LED / R centres from column, body edge
+MAXI_LED_DX, MAXI_R_DX, MAXI_IND_DY = 0.45, 1.7, 1.92  # MAXI LED / R from strip edge, body edge
+ATM_SW = 2.0      # half-width of a strip / bus finger passing between two staggered holders
+SPOKE_W = {                     # thermal spoke width per footprint (mm)
+    "XFCN_XF-507P-A_MAXI": 2.0,     # 40 A per clip, 2 pins
+    "Kefa_KF207RB-10.16-4P": 1.5,   # 40 A per pole, 2 pins
+    "Dorabo_DB252-5.0-10P": 1.0,    # 10 A per pole, 2 pins
+}
 VIA_D, VIA_DRILL = 0.65, 0.35     # stitching vias for the SMT fuse holder pads
 # Thermal via grid in the +12 V bus: ties all four 2 oz layers together and carries heat
 # through to a back-side heatsink (insulating pad). Tented both sides.
@@ -33,6 +43,10 @@ TV_D, TV_DRILL, TV_PITCH = 0.6, 0.3, 2.5
 TV_EDGE = 0.45                    # via ring to the edge of the filled pour, every layer
 TV_PAD_CLR = 0.6                  # via ring to any pad (no via-in-pad, no wicking)
 TV_VIA_CLR = 0.9                  # centre to centre against existing vias
+# Around J1 and the MAXI holders (the 200 A bus) a second grid sits at the centre of each
+# 2.5 mm square: double the via density, but any straight cut across the bus still meets
+# only one 0.3 mm hole per 2.5 mm, so the lateral bus copper is not reduced further.
+TV_DENSE_R = 6.0                  # mm beyond the J1 / MAXI pad outline that gets the extra grid
 
 
 def V(x, y):
@@ -85,7 +99,18 @@ class Builder:
             num = p.GetNumber()
             if num in comp["pins"]:
                 p.SetNet(self.net(comp["pins"][num]))
-            p.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+            # Solid pour connections everywhere except the plain THT terminal and holder pins.
+            # On 2 oz x 4 layers a solid PTH pad sinks so much heat that hand, wave or
+            # selective soldering can't reach full barrel fill. Wide 4-spoke reliefs keep the
+            # current path (4 spokes x 4 layers per pin) and let the joint wet properly.
+            # J1 stays solid: its 300 A path needs all the copper (solder it with preheat).
+            spoke = SPOKE_W.get(comp["footprint"].split(":")[1])
+            if spoke and p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
+                p.SetZoneConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+                p.SetThermalSpokeWidth(mm(spoke))
+                p.SetThermalGap(mm(ZONE_CLR))
+            else:
+                p.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
         if comp["ref"].startswith(("R", "D")):
             fp.Value().SetVisible(False)
         if not comp["ref"].startswith(("J", "H")):
@@ -323,31 +348,36 @@ def build():
                 gx_t = (px + ppx) / 2
             gpath = [(gx_led, led_y), (gx_t, yf), (gx_t, L.RING_OUT)]
         else:
-            c = L.ATM_COL_X[idx]
+            c = L.ATM_COL_X[idx]                       # terminal pole column (5 mm pitch)
+            h = L.ATM_HOLD_X[idx]                      # holder column (wider pitch)
             outer = idx % 2 == 0
             bus_y = L.OUTER_BUS_Y if outer else L.INNER_BUS_Y
             out_y = L.OUTER_OUT_Y if outer else L.INNER_OUT_Y
             hc = (bus_y + out_y) / 2
             if top:
-                B.place(f, c, hc, 90)
-                B.via_field(c, out_y, 3, 3, 1.0, N.out_net(ch))
-                B.via_field(c, bus_y, 3, 3, 1.0, N.BUS)
+                B.place(f, h, hc, 90)
+                B.via_field(h, out_y, 3, 3, 1.0, N.out_net(ch))
+                B.via_field(h, bus_y, 3, 3, 1.0, N.BUS)
             else:
-                B.place(f, c, my(hc), 270)
-                B.via_field(c, my(out_y), 3, 3, 1.0, N.out_net(ch))
-                B.via_field(c, my(bus_y), 3, 3, 1.0, N.BUS)
+                B.place(f, h, my(hc), 270)
+                B.via_field(h, my(out_y), 3, 3, 1.0, N.out_net(ch))
+                B.via_field(h, my(bus_y), 3, 3, 1.0, N.BUS)
             led_y, gnd_y = L.ATM_LED_Y, L.ATM_GND_Y
             xc = c
             gpath = None                               # built after the LED is placed
-            t0 = L.OUTER_TOP
+            f0, f1 = L.ATM_FAN_Y0, L.OUTER_TOP         # fan from the terminal column to the holder
+            fan = [(c + ATM_FW, f0), (h + ATM_FW, f1)]
+            fanl = [(h - ATM_FW, f1), (c - ATM_FW, f0)]
             if outer:
-                zp = [(c - 2.0, 0.5), (c + 2.0, 0.5), (c + 2.0, t0), (c + 2.9, t0),
-                      (c + 2.9, out_y + 2.2), (c - 2.9, out_y + 2.2), (c - 2.9, t0), (c - 2.0, t0)]
+                zp = ([(c - 2.0, 0.5), (c + 2.0, 0.5), (c + 2.0, f0)] + fan +
+                      [(h + 2.9, f1), (h + 2.9, out_y + 2.2), (h - 2.9, out_y + 2.2), (h - 2.9, f1)] +
+                      fanl + [(c - 2.0, f0)])
             else:
                 yw = out_y - 1.9
-                zp = [(c - 2.0, 0.5), (c + 2.0, 0.5), (c + 2.0, t0), (c + 1.25, t0), (c + 1.25, yw),
-                      (c + 2.9, yw), (c + 2.9, out_y + 2.2), (c - 2.9, out_y + 2.2), (c - 2.9, yw),
-                      (c - 1.25, yw), (c - 1.25, t0), (c - 2.0, t0)]
+                zp = ([(c - 2.0, 0.5), (c + 2.0, 0.5), (c + 2.0, f0)] + fan +
+                      [(h + ATM_SW, f1), (h + ATM_SW, yw), (h + 2.9, yw), (h + 2.9, out_y + 2.2),
+                       (h - 2.9, out_y + 2.2), (h - 2.9, yw), (h - ATM_SW, yw), (h - ATM_SW, f1)] +
+                      fanl + [(c - 2.0, f0)])
         if not top:
             zp = mirror_pts(zp)
             led_y, gnd_y = my(led_y), my(gnd_y)
@@ -357,21 +387,47 @@ def build():
         # indicator: LED (cathode left, towards the GND gap) then R (pad1 = output, right)
         r = comps[f"R{n}"]
         d = comps[f"D{n}"]
-        B.place(r, xc + 1.03, led_y, 180)          # 0603 resistor
-        B.place(d, xc - 1.5, led_y, 0)             # 0402 LED
+        if kind == "MAXI":
+            # MAXI: the 3.35 mm between the terminal and holder courtyards is too short to
+            # stand LED + R in line, so both stand upright side by side at the strip's left
+            # edge (cathode and R pad 2 knocked out; R pad 1 is the output and stays in the pour)
+            yc = L.MAXI_BODY_Y + MAXI_IND_DY
+            for comp, x in ((d, el + MAXI_LED_DX), (r, el + MAXI_R_DX)):
+                # LED pad 1 (cathode) and R pad 1 (output) towards the terminal
+                B.place(comp, x, yc if top else my(yc), 90)
+                if (B.pad_pos(comp["ref"], 1)[1] < (yc if top else my(yc))) != top:
+                    B.fps[comp["ref"]].SetOrientationDegrees(270)
+                B.fps[comp["ref"]].Reference().SetVisible(False)
+        else:
+            # ATM: LED and R stand in line with the strip along its right edge (cathode
+            # towards the terminal), so the pour notch is a 1.5 mm bite at the edge and the
+            # rest of the 4 mm strip runs past on F.Cu. R pad 1 (output) lands in the fan.
+            def ly(y):
+                return y if top else my(y)
+            sx = c + ATM_LED_DX
+            yd, yr = L.ATM_BODY_Y + ATM_LED_DY, L.ATM_BODY_Y + ATM_R_DY
+            for comp, y, want_up in ((d, yd, True), (r, yr, False)):
+                # LED pad 1 (cathode) towards the terminal, R pad 1 (output) away from it
+                B.place(comp, sx, ly(y), 90)
+                up = (B.pad_pos(comp["ref"], 1)[1] < ly(y)) == top
+                if up != want_up:
+                    B.fps[comp["ref"]].SetOrientationDegrees(270)
+                # no room for refdes silk beside a 5 mm column (the CPL carries the refs)
+                B.fps[comp["ref"]].Reference().SetVisible(False)
         B.track([B.pad_pos(r["ref"], 2), B.pad_pos(d["ref"], 2)], SIG_W, N.led_net(ch))
         kx, ky = B.pad_pos(d["ref"], 1)
+        if kind == "MAXI":
+            gpath = [(gpath[0][0], ky)] + gpath[1:]
         if gpath is None:
             # ATM: 5 mm pitch leaves no room beside the LED row, so step towards the
             # terminal first, then into the gap between this column's pads and the last's.
-            sg = -1 if top else 1
-            gx, yj = c - L.DB_PITCH / 2, ky + sg * 0.85
+            gx = c + L.DB_PITCH / 2                # gap on this column's right
             ring = L.RING_OUT if top else my(L.RING_OUT)
-            gpath = [(kx, yj), (gx, yj), (gx, ring)]
+            gpath = [(gx, ky), (gx, ring)]
         B.track([(kx, ky)] + gpath, SIG_W, N.GND)
         ring_x.append((top, gpath[-1][0]))
         num_y = (L.MAXI_NUM_Y if kind == "MAXI" else L.ATM_NUM_Y)
-        B.silk(px if kind == "MAXI" else c, num_y if top else my(num_y), ch, size=1.2)
+        B.silk(px + 1.5 if kind == "MAXI" else c - 0.7, num_y if top else my(num_y), ch, size=1.2)
 
     # ------------------------------------------------------------- GND net
     # Perimeter ring in the outboard strip joins H1-H4; each LED band's GND collector runs
@@ -388,22 +444,24 @@ def build():
 
     # ------------------------------------------------------------- +12V bus
     xa = L.MAXI_TERM_R + 0.1          # MAXI / ATM seam
-    xr = L.ATM_COL_X[-1] + 3.6
+    xr = L.ATM_HOLD_X[-1] + 3.6
+    bus_top = L.INNER_OUT_Y + 7.4     # ATM bus pour starts below the inner holders' output pads
     yb = L.MAXI_C + 0.6
     # bus starts just outboard of the first MAXI holder's pins (nothing flows further left)
     xm = L.MAXI_X[0] - L.XF507_PAD / 2 - 1.0
     B.zone([(xm, yb), (xa, yb), (xa, my(yb)), (xm, my(yb))], N.BUS, priority=1, name="BUS_MAXI")
-    B.zone([(xa - 1.0, 42.0), (xr, 42.0), (xr, my(42.0)), (xa - 1.0, my(42.0))], N.BUS, priority=1, name="BUS_ATM")
+    B.zone([(xa - 1.0, bus_top), (xr, bus_top), (xr, my(bus_top)), (xa - 1.0, my(bus_top))], N.BUS, priority=1, name="BUS_ATM")
     # input J1 (right edge) lands inside BUS_ATM; widen the pour out to the board edge under it
     yi = L.Y_C - 12.0
     xi = L.INPUT_X + L.INPUT_HALF_X + 1.0     # pour ends just past J1's outboard pads
     B.zone([(xr - 1.0, yi), (xi, yi), (xi, my(yi)), (xr - 1.0, my(yi))],
            N.BUS, priority=1, name="BUS_IN")
     for idx in range(0, 10, 2):       # fingers to the outer ATM holders
-        c = L.ATM_COL_X[idx]
+        c = L.ATM_HOLD_X[idx]
         y = L.OUTER_BUS_Y
-        fz = [(c - 2.9, y - 1.9), (c + 2.9, y - 1.9), (c + 2.9, y + 2.0), (c + 1.25, y + 2.0),
-              (c + 1.25, 42.5), (c - 1.25, 42.5), (c - 1.25, y + 2.0), (c - 2.9, y + 2.0)]
+        fz = [(c - 2.9, y - 1.9), (c + 2.9, y - 1.9), (c + 2.9, y + 2.0), (c + ATM_SW, y + 2.0),
+              (c + ATM_SW, bus_top + 0.5), (c - ATM_SW, bus_top + 0.5), (c - ATM_SW, y + 2.0),
+              (c - 2.9, y + 2.0)]
         B.zone(fz, N.BUS, priority=1, name=f"BUS_FINGER_T{idx}")
         B.zone(mirror_pts(fz), N.BUS, priority=1, name=f"BUS_FINGER_B{idx}")
 
@@ -499,21 +557,37 @@ def thermal_vias(b):
                 return False
         return True
 
+    hot = [fp for fp in b.GetFootprints()
+           if fp.GetReference() == "J1" or "XF-507P" in str(fp.GetFPID().GetLibItemName())]
+    boxes = []
+    for fp in hot:
+        bb = fp.GetBoundingBox(False, False)
+        bb.Inflate(mm(TV_DENSE_R))
+        boxes.append(bb)
+
+    def dense(x, y):
+        pt = pcbnew.VECTOR2I(mm(OX + x), mm(OY + y))
+        return any(bb.Contains(pt) for bb in boxes)
+
     n = 0
     nx, ny = int(L.BOARD_W / TV_PITCH), int(L.BOARD_H / TV_PITCH)
     x0 = (L.BOARD_W - (nx - 1) * TV_PITCH) / 2
     y0 = (L.BOARD_H - (ny - 1) * TV_PITCH) / 2
-    for i in range(nx):
-        for j in range(ny):
-            x, y = x0 + i * TV_PITCH, y0 + j * TV_PITCH
-            if clear(x, y) and solid(x, y):
-                v = pcbnew.PCB_VIA(b)
-                v.SetPosition(pcbnew.VECTOR2I(mm(OX + x), mm(OY + y)))
-                v.SetWidth(mm(TV_D))
-                v.SetDrill(mm(TV_DRILL))
-                v.SetNet(net)
-                b.Add(v)
-                n += 1
+    h = TV_PITCH / 2
+    pts = [(x0 + i * TV_PITCH, y0 + j * TV_PITCH, False) for i in range(nx) for j in range(ny)]
+    pts += [(x0 + h + i * TV_PITCH, y0 + h + j * TV_PITCH, True)
+            for i in range(nx - 1) for j in range(ny - 1)]
+    for x, y, extra in pts:
+        if extra and not dense(x, y):
+            continue
+        if clear(x, y) and solid(x, y):
+            v = pcbnew.PCB_VIA(b)
+            v.SetPosition(pcbnew.VECTOR2I(mm(OX + x), mm(OY + y)))
+            v.SetWidth(mm(TV_D))
+            v.SetDrill(mm(TV_DRILL))
+            v.SetNet(net)
+            b.Add(v)
+            n += 1
     return n
 
 

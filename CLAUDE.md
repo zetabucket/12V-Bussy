@@ -6,13 +6,13 @@ Handoff notes for any Claude session working in this repo.
 Shawn is an electromechanical engineer with deep MEP and automotive experience, and a software novice. Explain software in engineering terms (signals, interlocks, state machines, failure modes). Skip basic engineering explanations. Warn clearly when work touches safety-critical items (BMS, contactor or precharge coordination, HV isolation). Default to conservative, fail-safe designs. His preferred EV stack is ZombieVerter VCU and Orion BMS 2, run with conservative limits.
 
 ## What the board is
-- A 28-channel 12-24 V DC fuse distribution PCBA: 8 MAXI (<=40 A) and 20 ATM (<=10 A) outputs, with a green LED on every output (LED on = fuse OK).
+- A 28-channel 12-24 V DC fuse distribution PCBA: 8 MAXI (<=40 A) and 20 ATM (<=10 A) outputs, with a blue LED on every output (LED on = fuse OK).
 - Board: 116.33 x 152.9 mm, 4 layers, 2 oz copper on all layers.
-- Rating: 100 A nominal, 200 A heatsinked. About 490 tented thermal vias (0.3/0.6 mm, 2.5 mm grid) sit in the +12V pour.
+- Rating: 100 A nominal, 200 A heatsinked. About 690 tented thermal vias (0.3/0.6 mm, 2.5 mm grid, doubled to a staggered 1.77 mm grid within 6 mm of J1 and the MAXI holders) sit in the +12V pour.
 - J1 input: XFCN TM86260206-2000 M8 solder terminal (LCSC C45384762), 3.0 N·m max torque.
 - J2/J3: Kefa KF207RB-10.16-4P (MAXI outputs). J4/J5: Dorabo DB252-5.0-10P (ATM outputs).
 - Fuse holders: XFCN XF-507P-A MAXI (C5249802) and XFCN XF-508PVS-B-B-R ATM (C42419935).
-- LEDs: Kingbright KPHHS-1005ZGC-V 0402 (C598352) with 15k 0603 resistors (C22809). The LED current is about 0.6 mA at 12 V.
+- LEDs: XINGLIGHT XL-1005UBC blue 0402 (C22355736; was Kingbright KPHHS-1005ZGC-V green) with 15k 0603 resistors (C22809). The LED current is about 0.6 mA at 12 V.
 - Holes:
   - H1-H4 are corner M3 holes plated to GND. That GND is for the LED circuit only.
   - H5 (centre), H6 and H7 (left and right edge, mid-height) are bare M3 clamp screws that press the board against the TIM pad and heatsink. They have large copper-free rings.

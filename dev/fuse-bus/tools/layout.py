@@ -39,8 +39,12 @@ TM_H = 20.0
 TM_T = 3.0               # strap thickness
 TM_ROW = 23.0            # slot row spacing
 TM_PITCH = 7.63
-TM_SLOT = (3.5, 5.25)    # finished plated slot, x by y
-TM_PAD = (5.6, 7.0)
+# The maker shows square 3.5 x 5.25 holes, but a drilled/routed plated slot has round
+# ends (radius = width/2). A 3.0 x 4.75 rectangular tab only clears a round-ended slot if
+# the slot is long enough for its corners: 3.8 wide needs >= 6.6 long. 3.8 x 6.8 gives
+# 0.4 mm side clearance and 0.16 mm at the corners, inside JLC's +/-0.15 slot tolerance.
+TM_SLOT = (3.8, 6.8)     # finished plated slot, x by y
+TM_PAD = (6.4, 8.4)      # pads of one leg merge (same net)
 TM_TAB_W = 4.75
 TM_TAB_L = 4.0
 
@@ -157,7 +161,11 @@ ATM_BODY_Y = ATM_BACK_Y + DB_BACK                    # 11.45
 ATM_NUM_Y = ATM_BODY_Y + 0.9
 ATM_LED_Y = ATM_BODY_Y + 2.6
 ATM_GND_Y = ATM_BODY_Y + 3.8
-OUTER_TOP = ATM_BODY_Y + BAND + GAP
+# The ATM holders sit on a wider pitch than the 5 mm terminal (see ATM_HOLD_X), so each
+# output strip fans out sideways over ATM_FAN mm between the LED row and the holders.
+ATM_FAN = 4.0
+ATM_FAN_Y0 = ATM_BODY_Y + BAND + GAP                 # fan start (below the LED row)
+OUTER_TOP = ATM_FAN_Y0 + ATM_FAN                     # fan end = top of the outer holders
 OUTER_OUT_Y = OUTER_TOP + K3568_PRE                  # output pin pair
 OUTER_BUS_Y = OUTER_OUT_Y + K3568_AX                 # bus pin pair
 OUTER_BOT = OUTER_BUS_Y + K3568_POST
@@ -184,6 +192,11 @@ OUTER_W = BOARD_W + 2 * MARGIN
 OUTER_H = BOARD_H + 2 * MARGIN
 GND_X_MID = MAXI_TERM_R_BOT + 0.3                       # jog between the two terminals
 
+# ATM holder columns: the first stays where the MAXI holders allow, the rest spread to the
+# right so the strips and bus fingers that pass between staggered holders get wider. The
+# last holder's bus pads stay >= 2 mm inside the GND ring (pitch 5.6 vs the 5.0 terminal).
+ATM_HOLD_PITCH = 5.6
+ATM_HOLD_X = [ATM_COL0 + i * ATM_HOLD_PITCH for i in range(10)]
 EDGE_HOLE_L = (EDGE_HOLE_L[0], Y_C)
 EDGE_HOLE_R = (EDGE_HOLE_R[0], Y_C)
 CENTER_HOLE = (MAXI_X[3] + K3555_FUSE_W / 2 + H5_KEEP_R + 0.4, Y_C)
