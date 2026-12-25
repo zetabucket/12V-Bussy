@@ -40,7 +40,7 @@ LOC_SLOT_FLOAT = 1.0           # slot length = LOC_D + 2 x float, aimed at the r
 M5_CLR = 6.0                   # free M5 clearance holes
 PEM_HOLE = 3.0                 # PEM FH/FHS-M3 mounting hole, +0.08/-0 (PEM FH bulletin)
 PEM_PART = "FHS-M3-12"         # flush head, L 12: 7.2 mm above the plate (shim 0.5 + PCB 1.6
-                               # + washer 0.5 + nut 2.4 = 5.0, leaves ~2 mm of thread past the nut)
+                               # + M3 flange nut 3.7 = 5.8, leaves ~1.4 mm, ~3 threads, past the nut)
 WIN_CLR = 1.5                  # pin window: pad edge to plate edge, all round
 WIN_CLOSE = 1.0                # merge windows closer than 2 x this into one opening
 SHIM_OD = 7.0                  # 0.5 mm insulating shim washer, M3 (ID 3.2)

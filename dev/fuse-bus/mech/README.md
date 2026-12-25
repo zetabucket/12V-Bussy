@@ -16,7 +16,7 @@ Coordinates: origin = PCB bottom-left (aux origin), +y up, mm.
   - bottom-left: 5.1 mm round, 4-way locator
   - top-right: 5.1 x 7.1 mm slot aimed at the round hole, 2-way locator
   - top-left, bottom-right: 6.0 mm clearance
-- Board fixing: PEM FHS-M3-12 flush-head studs at H1-H7, heads flush on the heatsink face, 7.2 mm protruding up. Board goes over the studs, flat washer + M3 nut on top. Hole tolerance is +0.08/-0: ream if the laser can't hold it, and don't deburr (PEM instruction).
+- Board fixing: PEM FHS-M3-12 flush-head studs at H1-H7, heads flush on the heatsink face, 7.2 mm protruding up. Board goes over the studs, M3 flange nut on top (non-serrated, 5.5 AF, 7.1 mm flange, no washer). Serrated flanges would gouge the H1-H4 ground pads. Hole tolerance is +0.08/-0: ream if the laser can't hold it, and don't deburr (PEM instruction).
 - Windows under every through-hole pin (F1-F8, J1-J5): pad edge + 1.5 mm, merged where closer than 2 mm.
 
 ## Stack
