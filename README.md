@@ -16,3 +16,10 @@ I've designed plenty of dumb discrete boards like this in the past. In this proj
 - LED fuse indication
 - 150A nominal, 250A with a heatsink
 <img width="1482" height="1329" alt="image" src="https://github.com/user-attachments/assets/5d8c01aa-2777-444b-8050-cb3b78c93520" />
+
+# Heatsink mounting plate
+A laser-cut 3/16" 5052 plate the board bolts to: 0.03" TIM pad, 0.5 mm insulating shims at every screw as the compression stop, PEM FHS-M3-12 studs, M5 corner ears (4-way round locator, 2-way slot, two clearance holes). Cut files and notes are in [`dev/fuse-bus/mech/`](dev/fuse-bus/mech/).
+
+![Board on heatsink plate](dev/fuse-bus/docs/assembly_iso.png)
+![Underside: plate windows under every through-hole pin](dev/fuse-bus/docs/assembly_underside.png)
+![Plate drawing](dev/fuse-bus/docs/heatsink_plate.png)
