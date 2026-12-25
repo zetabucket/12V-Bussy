@@ -42,7 +42,7 @@ cd .. && python3 tools/gen_outputs.py
 Keep DRC at 0 violations, 0 unconnected and 0 footprint errors after every change.
 
 ## JLCPCB ordering
-- Upload `fab/fuse_bus_gerbers.zip`, `kicad/fuse_bus_BOM_JLCPCB.csv` and `kicad/fuse_bus_CPL_JLCPCB.csv`.
+- Upload the three files in `fab/JLCPCB_upload/`: `fuse_bus_gerbers.zip`, `fuse_bus_BOM_JLCPCB.csv` and `fuse_bus_CPL_JLCPCB.csv`. Do not upload `fab/fuse_bus_BOM.csv` or `fab/fuse_bus_pos_top.csv`: those are KiCad-format exports that JLC rejects.
 - Order settings: 4 layers, 2 oz outer and 2 oz inner copper.
 - The place origin is the board's bottom-left corner (the aux origin). CPL rotations are 0-359.
 - Check the LED and resistor orientation in JLC's placement preview.

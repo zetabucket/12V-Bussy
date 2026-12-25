@@ -138,6 +138,14 @@ def main():
         print("schematic export skipped (newer file format than this kicad-cli)")
     run("kicad-cli", "pcb", "export", "pdf", "--layers", "F.Cu,F.Silkscreen,F.Fab,Edge.Cuts",
         "-o", os.path.join(DOCS, "pcb_top_assembly.pdf"), PCB)
+    # one folder holding exactly the three files JLCPCB's order page wants, so the KiCad-format
+    # BOM / pos files in fab/ cannot be picked by mistake
+    up = os.path.join(FAB, "JLCPCB_upload")
+    os.makedirs(up, exist_ok=True)
+    for src in (os.path.join(FAB, "fuse_bus_gerbers.zip"),
+                os.path.join(DEV, "kicad", "fuse_bus_BOM_JLCPCB.csv"),
+                os.path.join(DEV, "kicad", "fuse_bus_CPL_JLCPCB.csv")):
+        shutil.copy2(src, up)
     print("outputs done")
 
 
