@@ -5,22 +5,22 @@ Coordinates: origin = PCB bottom-left (aux origin), +y up, mm.
 
 | File | What |
 |---|---|
-| `heatsink_plate.dxf` | Laser profile. Layer CUT = cut through. Layer TAP_M3 = 2.5 mm pilots, tap M3x0.5 (7x). BOARD_REF = PCB outline, do not cut. |
+| `heatsink_plate.dxf` | Laser profile. Layer CUT = cut through. Layer PEM_M3 = 3.0 +0.08/-0 mm holes for PEM FHS-M3-12 studs (7x). BOARD_REF = PCB outline, do not cut. |
 | `tim_pad.dxf` | 0.03" (0.76 mm) TIM pad outline with pin windows and spacer clearances |
 | `heatsink_plate.step` | 3D plate |
 | `heatsink_plate.png` | Overview drawing |
 
 ## Plate
-- 5052-H32, 3/16" (4.76 mm), 146.33 x 182.90 mm (15 mm flange all round the PCB), R4 corners.
+- 5052-H32, 3/16" (4.76 mm), 146.33 x 182.90 mm overall. Flanges relieved: the body follows the PCB outline +1 mm, and only four R8 corner ears carry the M5 holes.
 - M5 mounting, holes 8 mm in from each corner:
   - bottom-left: 5.1 mm round, 4-way locator
   - top-right: 5.1 x 7.1 mm slot aimed at the round hole, 2-way locator
   - top-left, bottom-right: 6.0 mm clearance
-- Board fixing: M3 tapped at H1-H7 (screws from the board top).
+- Board fixing: PEM FHS-M3-12 flush-head studs at H1-H7, heads flush on the heatsink face, 7.2 mm protruding up. Board goes over the studs, flat washer + M3 nut on top. Hole tolerance is +0.08/-0: ream if the laser can't hold it, and don't deburr (PEM instruction).
 - Windows under every through-hole pin (F1-F8, J1-J5): pad edge + 1.5 mm, merged where closer than 2 mm.
 
 ## Stack
-plate / 0.5 mm insulating shim washer at each M3 (7 mm OD, 3.2 ID: FR4, polyimide or nylon) / TIM
+plate / 0.5 mm insulating shim (isolator) on every stud (7 mm OD, 3.2 ID: FR4, polyimide or nylon) / TIM
 0.76 mm compressed to 0.5 mm (34 %) / PCB. The shims are the compression stop.
 
 ## Electrical isolation
