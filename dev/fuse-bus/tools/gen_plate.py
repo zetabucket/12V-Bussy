@@ -44,6 +44,9 @@ PEM_PART = "FHS-M3-12"         # flush head, L 12: 7.2 mm above the plate (shim 
 WIN_CLR = 1.5                  # pin window: pad edge to plate edge, all round
 WIN_CLOSE = 1.0                # merge windows closer than 2 x this into one opening
 SHIM_OD = 7.0                  # 0.5 mm insulating shim washer, M3 (ID 3.2)
+COVER_CLR = 3.4                # top cover plastite clearance (board has 3.5 NPTH at H8-H11)
+COVER_CSK = 6.3                # 90 deg countersink on the heatsink face: M3 flat head (dk 5.5-6.0) sits below flush
+COVER_TIM_HOLE = 5.0
 TIM_EDGE = 1.0                 # TIM pad stops this far inside the board outline
 TIM_HOLE = SHIM_OD + 2.0       # TIM cleared around each shim
 TIM_WIN_EXTRA = 0.5            # TIM windows 0.5 mm bigger than the plate's
@@ -60,7 +63,7 @@ def board_data():
     bb = b.GetBoardEdgesBoundingBox()
     w = pcbnew.ToMM(bb.GetWidth()) - 0.1          # less the 0.1 mm edge line
     h = pcbnew.ToMM(bb.GetHeight()) - 0.1
-    screws, pads = [], []
+    screws, cover, pads = [], [], []
     for fp in b.GetFootprints():
         ref = fp.GetReference()
         for p in fp.Pads():
@@ -68,12 +71,12 @@ def board_data():
                 continue
             x, y = xy(p.GetPosition())
             if ref.startswith("H"):
-                screws.append((ref, x, y))
+                (cover if int(ref[1:]) >= 8 else screws).append((ref, x, y))
                 continue
             sx, sy = pcbnew.ToMM(p.GetSize().x), pcbnew.ToMM(p.GetSize().y)
             ang = p.GetOrientation().AsDegrees()
             pads.append((ref, x, y, sx, sy, ang))
-    return w, h, sorted(screws), pads
+    return w, h, sorted(screws), sorted(cover, key=lambda c: int(c[0][1:])), pads
 
 
 def windows(pads, extra=0.0):
@@ -136,14 +139,14 @@ def dxf_poly(msp, geom, layer):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    w, h, screws, pads = board_data()
+    w, h, screws, cover, pads = board_data()
     win = windows(pads)
     outline, ext, loc, slot, (sp, sq), clr = plate_geometry(w, h)
 
     # ------------------------------------------------------------- plate DXF
     doc = ezdxf.new("R2010", setup=True)
     doc.units = ezdxf.units.MM
-    for name, col in (("CUT", 7), ("PEM_M3", 1), ("NOTES", 3), ("BOARD_REF", 8)):
+    for name, col in (("CUT", 7), ("PEM_M3", 1), ("CSK_M3", 5), ("NOTES", 3), ("BOARD_REF", 8)):
         doc.layers.add(name, color=col)
     msp = doc.modelspace()
     dxf_poly(msp, outline, "CUT")
@@ -153,11 +156,14 @@ def main():
         msp.add_circle(c, M5_CLR / 2, dxfattribs={"layer": "CUT"})
     for ref, x, y in screws:
         msp.add_circle((x, y), PEM_HOLE / 2, dxfattribs={"layer": "PEM_M3"})
+    for ref, x, y in cover:
+        msp.add_circle((x, y), COVER_CLR / 2, dxfattribs={"layer": "CSK_M3"})
     dxf_poly(msp, win, "CUT")
     msp.add_lwpolyline([(0, 0), (w, 0), (w, h), (0, h)], close=True, dxfattribs={"layer": "BOARD_REF"})
     msp.add_text(f"5052-H32 3/16in ({PLATE_T:.2f} mm). PEM_M3 layer: {PEM_HOLE} +0.08/-0 mm holes for {PEM_PART} (7x), "
                  "heads flush on the heatsink face, studs up. Size these holes to tolerance (ream if needed), no deburr. "
-                 "Deburr all pin windows. BOARD_REF = PCB outline, do not cut.",
+                 f"CSK_M3 layer: {COVER_CLR} mm thru (4x), then 90 deg countersink to {COVER_CSK} mm on the heatsink face "
+                 "for M3 flat-head plastites into the top cover. Deburr all pin windows. BOARD_REF = PCB outline, do not cut.",
                  height=2.5, dxfattribs={"layer": "NOTES"}).set_placement((ext[0], ext[1] - 6))
     doc.saveas(os.path.join(OUT, "heatsink_plate.dxf"))
 
@@ -166,6 +172,8 @@ def main():
     tim = tim.difference(windows(pads, TIM_WIN_EXTRA))
     for ref, x, y in screws:
         tim = tim.difference(Point(x, y).buffer(TIM_HOLE / 2, 32))
+    for ref, x, y in cover:
+        tim = tim.difference(Point(x, y).buffer(COVER_TIM_HOLE / 2, 32))
     doc = ezdxf.new("R2010", setup=True)
     doc.units = ezdxf.units.MM
     doc.layers.add("CUT", color=7)
@@ -181,7 +189,8 @@ def main():
         # dozens of boolean cuts on the solid
         holes = [Point(loc).buffer(LOC_D / 2, 64), slot] + \
                 [Point(c).buffer(M5_CLR / 2, 64) for c in clr] + \
-                [Point(x, y).buffer(PEM_HOLE / 2, 32) for _, x, y in screws] + polys(win)
+                [Point(x, y).buffer(PEM_HOLE / 2, 32) for _, x, y in screws] + \
+                [Point(x, y).buffer(COVER_CLR / 2, 32) for _, x, y in cover] + polys(win)
         face2d = outline.difference(unary_union(holes)).simplify(0.005)
 
         def wire(coords):
@@ -190,6 +199,10 @@ def main():
         face = cq.Face.makeFromWires(wire(face2d.exterior.coords),
                                      [wire(i.coords) for i in face2d.interiors])
         solid = cq.Workplane("XY").add(cq.Solid.extrudeLinear(face, cq.Vector(0, 0, PLATE_T)))
+        for _, x, y in cover:            # 90 deg countersinks on the heatsink (bottom) face
+            d = (COVER_CSK - COVER_CLR) / 2
+            cone = cq.Solid.makeCone(COVER_CSK / 2, COVER_CLR / 2, d, cq.Vector(x, y, -0.001))
+            solid = solid.cut(cq.Workplane().add(cone))
         cq.exporters.export(solid, os.path.join(OUT, "heatsink_plate.step"))
     except ImportError:
         print("cadquery missing: STEP skipped")
@@ -219,6 +232,10 @@ def main():
         ax.add_patch(plt.Circle((x, y), PEM_HOLE / 2, color="#c00"))
         ax.add_patch(plt.Circle((x, y), SHIM_OD / 2, fill=False, ec="#c00", ls=":", lw=0.6))
         ax.text(x + 2.2, y + 2.2, f"{ref} {PEM_PART}", fontsize=6, color="#c00")
+    for ref, x, y in cover:
+        ax.add_patch(plt.Circle((x, y), COVER_CSK / 2, fill=False, ec="#55a", lw=0.8))
+        ax.add_patch(plt.Circle((x, y), COVER_CLR / 2, color="white", ec="#55a", lw=0.6))
+        ax.text(x - 2.2, y + 3.6, f"{ref} CSK", fontsize=6, color="#55a", ha="right")
     ax.plot([0, w, w, 0, 0], [0, 0, h, h, 0], "--", color="#2a7", lw=0.8)
     ax.text(w / 2, h + 3, f"PCB outline {w:.2f} x {h:.2f}", ha="center", fontsize=7, color="#2a7")
     X0, Y0, X1, Y1 = ext

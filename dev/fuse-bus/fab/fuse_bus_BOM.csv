@@ -8,3 +8,4 @@ Qty,References,MPN / description,Footprint,Notes
 20,F9 F10 F11 F12 F13 F14 F15 F16 F17 F18 F19 F20 F21 F22 F23 F24 F25 F26 F27 F28,XFCN XF-508PVS-B-B-R,XFCN_XF-508PVS-B-B-R_ATM,"SMT mini/ATM holder, 30 A maker rating"
 4,H1 H2 H3 H4,-,MountingHole_3.2mm_M3_Pad7.6,M3 hardware; H5/H6/H7 (in the +12 V bus): washer <= 10 mm OD (12 mm copper-free ring)
 3,H5 H6 H7,-,MountingHole_3.2mm_M3,M3 hardware; H5/H6/H7 (in the +12 V bus): washer <= 10 mm OD (12 mm copper-free ring)
+4,H8 H9 H10 H11,-,MountingHole_3.5mm_NPTH_Cover,M3 hardware; H5/H6/H7 (in the +12 V bus): washer <= 10 mm OD (12 mm copper-free ring)

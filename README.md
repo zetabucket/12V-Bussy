@@ -26,6 +26,11 @@ A laser-cut 3/16" 5052-H32 plate the board bolts to. Cut files, STEP and notes a
 - M5 mounting on four straight corner tabs: 5.1 mm round 4-way locator, 5.1 x 7.1 mm 2-way slot, two 6.0 mm clearance holes
 - Windows under every through-hole pin so no live pin tail touches the plate
 
+# Top cover
+A thin printed cover (clear PETG or PC, 1.6 mm deck 4.6 mm above the board) over the nuts, the LED bands and the open copper, so a dropped tool or a ground lead can't short to them. Fuse holders and terminals come up through it, and the terminal openings run out through the board edge so the wire entries stay clear. Four M3 x 12 flat-head plastites come up from countersinks in the plate, through new 3.5 mm holes in the board (H8-H11), into bosses in the cover.
+
+![Top cover](dev/fuse-bus/docs/top_cover.png)
+
 **The board's back copper is the +12 V bus and the plate is normally chassis ground.** Use an electrically insulating gap pad, inspect the board's back for solder spikes, and megger the bus to the plate before power-up.
 
 ![Board on heatsink plate](dev/fuse-bus/docs/assembly_iso.png)

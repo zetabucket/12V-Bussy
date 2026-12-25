@@ -200,6 +200,12 @@ ATM_HOLD_X = [ATM_COL0 + i * ATM_HOLD_PITCH for i in range(10)]
 EDGE_HOLE_L = (EDGE_HOLE_L[0], Y_C)
 EDGE_HOLE_R = (EDGE_HOLE_R[0], Y_C)
 CENTER_HOLE = (MAXI_X[3] + K3555_FUSE_W / 2 + H5_KEEP_R + 0.4, Y_C)
+# Top cover fixings (H8-H11): 3.5 mm NPTH for M3 plastites driven up from the heatsink plate
+# into the cover's bosses. Placed in the only part-free spots big enough for a 7 mm boss: the
+# column left of the info text (either side of H5) and the right edge strip beside the ATM banks.
+# Mirror pairs about the board's mid-height.
+COVER_HOLE_KEEP = 3.5 / 2 + 1.5      # copper-free on every layer: 1.5 mm from the hole wall
+COVER_HOLES = [(56.25, Y_C - 13.95), (56.25, Y_C + 13.95), (106.0, Y_C - 57.95), (106.0, Y_C + 57.95)]
 
 
 def mirror_y(y):

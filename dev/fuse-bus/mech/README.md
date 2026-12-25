@@ -9,6 +9,7 @@ Coordinates: origin = PCB bottom-left (aux origin), +y up, mm.
 | `tim_pad.dxf` | 0.03" (0.76 mm) TIM pad outline with pin windows and spacer clearances |
 | `heatsink_plate.step` | 3D plate |
 | `heatsink_plate.png` | Overview drawing |
+| `top_cover.step` / `.stl` / `.png` | Top cover (from `tools/gen_cover.py`) |
 
 ## Plate
 - 5052-H32, 3/16" (4.76 mm), 146.33 x 182.90 mm overall. Flanges relieved: the body follows the PCB outline +1 mm, and only four R8 corner ears carry the M5 holes.
@@ -17,6 +18,7 @@ Coordinates: origin = PCB bottom-left (aux origin), +y up, mm.
   - top-right: 5.1 x 7.1 mm slot aimed at the round hole, 2-way locator
   - top-left, bottom-right: 6.0 mm clearance
 - Board fixing: PEM FHS-M3-12 flush-head studs at H1-H7, heads flush on the heatsink face, 7.2 mm protruding up. Board goes over the studs, M3 flange nut on top (non-serrated, 5.5 AF, 7.1 mm flange, no washer). Serrated flanges would gouge the H1-H4 ground pads. Hole tolerance is +0.08/-0: ream if the laser can't hold it, and don't deburr (PEM instruction).
+- Cover fixing: layer CSK_M3, 3.4 mm through, then 90 deg countersink to 6.3 mm on the heatsink face (4x, a secondary op after laser).
 - Windows under every through-hole pin (F1-F8, J1-J5): pad edge + 1.5 mm, merged where closer than 2 mm.
 
 ## Stack
@@ -27,3 +29,10 @@ plate / 0.5 mm insulating shim (isolator) on every stud (7 mm OD, 3.2 ID: FR4, p
 The PCB back copper and the thermal vias are the +12 V bus. The plate is normally chassis ground.
 The TIM must be an electrically insulating gap pad, and no pin tail or solder fillet may reach
 the plate. Check every window after assembly and hipot / megger the bus to the plate before power-up.
+
+## Top cover
+- Printed in clear PETG or polycarbonate, so the blue LEDs show through. Deck 1.6 mm, underside 4.6 mm above the board, 1.2 mm skirt round the board edge.
+- Openings follow every part body that reaches the deck (fuse holders, terminals, the M8 input), with 0.8 mm clearance. The terminal openings run out through the top and bottom edges to keep the wire entries clear.
+- Covers the flange nuts (1 mm pockets over the stud tips), the LED and resistor bands, the info column and the edges.
+- Fixing: 4x M3 x 12 90-degree flat-head plastite (thread-forming for plastic) from the heatsink face of the plate, through the plate countersinks and the board's 3.5 mm NPTH holes H8-H11, into 7 mm bosses with 2.5 mm blind pilots (7 mm deep, about 5 mm of engagement). Check the pilot size against the screw maker's chart for your plastic.
+- The plastites are chassis potential. The board holes have 1.5 mm copper clearance on every layer.
