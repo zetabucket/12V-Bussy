@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+"""Mounting / heatsink plate and TIM pad for the SNBussy board.
+
+Reads the hole and through-hole pad positions from kicad/fuse_bus.kicad_pcb (run gen_pcb.py
+first) and writes, in board coordinates (origin = board bottom-left = aux origin, +y up):
+
+  mech/heatsink_plate.dxf   laser profile: outline, M5 locators, PEM stud holes, pin windows
+  mech/tim_pad.dxf          0.03" TIM pad outline with the same windows and spacer holes
+  mech/heatsink_plate.step  3D plate (3/16" 5052-H32)
+  mech/heatsink_plate.png   dimensioned overview with the board outline overlaid
+
+Stack (bottom up): plate 4.76 / 0.5 mm insulating shim washers at H1-H7 (compression stop)
++ TIM pad 0.76 mm compressed to 0.5 mm / board. Every through-hole pin tail on the board's
+back is live (+12 V bus or an output), so the plate gets a window under each one.
+"""
+import math
+import os
+
+import ezdxf
+import pcbnew
+from shapely.geometry import Point, box
+from shapely.ops import unary_union
+from shapely import affinity
+
+DEV = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PCB = os.path.join(DEV, "kicad", "fuse_bus.kicad_pcb")
+OUT = os.path.join(DEV, "mech")
+
+IN = 25.4
+PLATE_T = 3 / 16 * IN          # 4.7625 mm, 5052-H32
+FLANGE = 15.0                  # plate extends this far past each board edge
+CORNER_R = 4.0
+EDGE_MARGIN = 1.0              # plate body overhangs the PCB edge by this much
+EAR_R = 8.0                    # corner ear radius about the M5 hole (5 mm edge web at 6.0 hole)
+EAR_ROOT = 22.0                # tab sides meet the PCB edges this far from the corner
+EAR_FILLET = 2.0               # small radius where the tab meets the body
+M5_INSET = 8.0                 # M5 hole centre from the plate corner (x and y)
+LOC_D = 5.1                    # 4-way locator (M5 shoulder / 5 mm dowel)
+LOC_SLOT_FLOAT = 1.0           # slot length = LOC_D + 2 x float, aimed at the round locator
+M5_CLR = 6.0                   # free M5 clearance holes
+PEM_HOLE = 3.0                 # PEM FH/FHS-M3 mounting hole, +0.08/-0 (PEM FH bulletin)
+PEM_PART = "FHS-M3-12"         # flush head, L 12: 7.2 mm above the plate (shim 0.5 + PCB 1.6
+                               # + M3 flange nut 3.7 = 5.8, leaves ~1.4 mm, ~3 threads, past the nut)
+WIN_CLR = 1.5                  # pin window: pad edge to plate edge, all round
+WIN_CLOSE = 1.0                # merge windows closer than 2 x this into one opening
+SHIM_OD = 7.0                  # 0.5 mm insulating shim washer, M3 (ID 3.2)
+TIM_EDGE = 1.0                 # TIM pad stops this far inside the board outline
+TIM_HOLE = SHIM_OD + 2.0       # TIM cleared around each shim
+TIM_WIN_EXTRA = 0.5            # TIM windows 0.5 mm bigger than the plate's
+TIM_T, TIM_T_COMP = 0.03 * IN, 0.5
+
+
+def board_data():
+    b = pcbnew.LoadBoard(PCB)
+    ao = b.GetDesignSettings().GetAuxOrigin()
+
+    def xy(v):
+        return pcbnew.ToMM(v.x - ao.x), -pcbnew.ToMM(v.y - ao.y)
+
+    bb = b.GetBoardEdgesBoundingBox()
+    w = pcbnew.ToMM(bb.GetWidth()) - 0.1          # less the 0.1 mm edge line
+    h = pcbnew.ToMM(bb.GetHeight()) - 0.1
+    screws, pads = [], []
+    for fp in b.GetFootprints():
+        ref = fp.GetReference()
+        for p in fp.Pads():
+            if p.GetAttribute() not in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH):
+                continue
+            x, y = xy(p.GetPosition())
+            if ref.startswith("H"):
+                screws.append((ref, x, y))
+                continue
+            sx, sy = pcbnew.ToMM(p.GetSize().x), pcbnew.ToMM(p.GetSize().y)
+            ang = p.GetOrientation().AsDegrees()
+            pads.append((ref, x, y, sx, sy, ang))
+    return w, h, sorted(screws), pads
+
+
+def windows(pads, extra=0.0):
+    shapes = []
+    for ref, x, y, sx, sy, ang in pads:
+        c = WIN_CLR + extra
+        if abs(sx - sy) < 0.01:
+            shapes.append(Point(x, y).buffer(sx / 2 + c, 32))
+        else:                                       # slot pad (J1): rounded rectangle
+            r = box(-sx / 2, -sy / 2, sx / 2, sy / 2)
+            r = affinity.rotate(r, ang, origin=(0, 0)).buffer(c, 16)
+            shapes.append(affinity.translate(r, x, y))
+    u = unary_union(shapes)
+    u = u.buffer(WIN_CLOSE, 16).buffer(-WIN_CLOSE, 16).simplify(0.005)
+    # an island of plate left between pins (the DB252 rows) would drop out: cut it with them
+    from shapely.geometry import Polygon
+    return unary_union([Polygon(g.exterior) for g in polys(u)])   # close small gaps between pins
+
+
+def polys(geom):
+    return list(geom.geoms) if hasattr(geom, "geoms") else [geom]
+
+
+def plate_geometry(w, h):
+    x0, y0, x1, y1 = -FLANGE, -FLANGE, w + FLANGE, h + FLANGE
+    # Flanges relieved: the plate body follows the PCB outline (+EDGE_MARGIN) and only the four
+    # corner ears that carry the M5 holes reach out past it.
+    core = box(-EDGE_MARGIN, -EDGE_MARGIN, w + EDGE_MARGIN, h + EDGE_MARGIN)
+    ears = []
+    for cx, cy, sx, sy in ((x0 + M5_INSET, y0 + M5_INSET, 0, 0), (x1 - M5_INSET, y0 + M5_INSET, w, 0),
+                           (x0 + M5_INSET, y1 - M5_INSET, 0, h), (x1 - M5_INSET, y1 - M5_INSET, w, h)):
+        # straight tapered tab: hull of the hole boss and two points EAR_ROOT along the PCB edges
+        ux, uy = (1 if sx == 0 else -1), (1 if sy == 0 else -1)
+        ex, ey = sx - ux * EDGE_MARGIN, sy - uy * EDGE_MARGIN
+        root = [(ex + ux * EAR_ROOT, ey), (ex, ey + uy * EAR_ROOT), (ex, ey)]
+        from shapely.geometry import MultiPoint
+        ears.append(unary_union([Point(cx, cy).buffer(EAR_R, 64), MultiPoint(root).convex_hull]).convex_hull)
+    outline = unary_union([core] + ears)
+    outline = outline.buffer(EAR_FILLET, 32).buffer(-EAR_FILLET, 32)     # radius inside corners
+    outline = outline.buffer(-CORNER_R, 32).buffer(CORNER_R, 32)         # radius outside corners
+    a = (x0 + M5_INSET, y0 + M5_INSET)               # bottom-left: 4-way round locator
+    s = (x1 - M5_INSET, y1 - M5_INSET)               # top-right: 2-way slot aimed at it
+    c1 = (x0 + M5_INSET, y1 - M5_INSET)              # top-left / bottom-right: free 6 mm
+    c2 = (x1 - M5_INSET, y0 + M5_INSET)
+    ang = math.atan2(s[1] - a[1], s[0] - a[0])
+    half = LOC_SLOT_FLOAT
+    p = (s[0] - half * math.cos(ang), s[1] - half * math.sin(ang))
+    q = (s[0] + half * math.cos(ang), s[1] + half * math.sin(ang))
+    from shapely.geometry import LineString
+    slot = LineString([p, q]).buffer(LOC_D / 2, 32)
+    return outline, (x0, y0, x1, y1), a, slot, (p, q), (c1, c2)
+
+
+def dxf_poly(msp, geom, layer):
+    for g in polys(geom):
+        msp.add_lwpolyline(list(g.exterior.coords), close=True, dxfattribs={"layer": layer})
+        for i in g.interiors:
+            msp.add_lwpolyline(list(i.coords), close=True, dxfattribs={"layer": layer})
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    w, h, screws, pads = board_data()
+    win = windows(pads)
+    outline, ext, loc, slot, (sp, sq), clr = plate_geometry(w, h)
+
+    # ------------------------------------------------------------- plate DXF
+    doc = ezdxf.new("R2010", setup=True)
+    doc.units = ezdxf.units.MM
+    for name, col in (("CUT", 7), ("PEM_M3", 1), ("NOTES", 3), ("BOARD_REF", 8)):
+        doc.layers.add(name, color=col)
+    msp = doc.modelspace()
+    dxf_poly(msp, outline, "CUT")
+    msp.add_circle(loc, LOC_D / 2, dxfattribs={"layer": "CUT"})
+    dxf_poly(msp, slot, "CUT")
+    for c in clr:
+        msp.add_circle(c, M5_CLR / 2, dxfattribs={"layer": "CUT"})
+    for ref, x, y in screws:
+        msp.add_circle((x, y), PEM_HOLE / 2, dxfattribs={"layer": "PEM_M3"})
+    dxf_poly(msp, win, "CUT")
+    msp.add_lwpolyline([(0, 0), (w, 0), (w, h), (0, h)], close=True, dxfattribs={"layer": "BOARD_REF"})
+    msp.add_text(f"5052-H32 3/16in ({PLATE_T:.2f} mm). PEM_M3 layer: {PEM_HOLE} +0.08/-0 mm holes for {PEM_PART} (7x), "
+                 "heads flush on the heatsink face, studs up. Size these holes to tolerance (ream if needed), no deburr. "
+                 "Deburr all pin windows. BOARD_REF = PCB outline, do not cut.",
+                 height=2.5, dxfattribs={"layer": "NOTES"}).set_placement((ext[0], ext[1] - 6))
+    doc.saveas(os.path.join(OUT, "heatsink_plate.dxf"))
+
+    # ---------------------------------------------------------------- TIM DXF
+    tim = box(TIM_EDGE, TIM_EDGE, w - TIM_EDGE, h - TIM_EDGE)
+    tim = tim.difference(windows(pads, TIM_WIN_EXTRA))
+    for ref, x, y in screws:
+        tim = tim.difference(Point(x, y).buffer(TIM_HOLE / 2, 32))
+    doc = ezdxf.new("R2010", setup=True)
+    doc.units = ezdxf.units.MM
+    doc.layers.add("CUT", color=7)
+    msp = doc.modelspace()
+    dxf_poly(msp, tim, "CUT")
+    doc.saveas(os.path.join(OUT, "tim_pad.dxf"))
+
+    # ------------------------------------------------------------------ STEP
+    try:
+        import cadquery as cq
+
+        # one face (outline less every opening, done in 2D) extruded once: far faster than
+        # dozens of boolean cuts on the solid
+        holes = [Point(loc).buffer(LOC_D / 2, 64), slot] + \
+                [Point(c).buffer(M5_CLR / 2, 64) for c in clr] + \
+                [Point(x, y).buffer(PEM_HOLE / 2, 32) for _, x, y in screws] + polys(win)
+        face2d = outline.difference(unary_union(holes)).simplify(0.005)
+
+        def wire(coords):
+            return cq.Wire.makePolygon([cq.Vector(x, y, 0) for x, y in list(coords)[:-1]], close=True)
+
+        face = cq.Face.makeFromWires(wire(face2d.exterior.coords),
+                                     [wire(i.coords) for i in face2d.interiors])
+        solid = cq.Workplane("XY").add(cq.Solid.extrudeLinear(face, cq.Vector(0, 0, PLATE_T)))
+        cq.exporters.export(solid, os.path.join(OUT, "heatsink_plate.step"))
+    except ImportError:
+        print("cadquery missing: STEP skipped")
+
+    # ------------------------------------------------------------- overview
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots(figsize=(9, 11), dpi=150)
+
+    def draw(g, **kw):
+        for p in polys(g):
+            ax.fill(*p.exterior.xy, **kw)
+            for i in p.interiors:
+                ax.fill(*i.xy, color="white")
+    draw(outline, color="#b8c2cc", ec="k", lw=0.8)
+    draw(win, color="white", ec="k", lw=0.6)
+    draw(slot, color="white", ec="k", lw=0.6)
+    for c, d, lab in [(loc, LOC_D, f"Ø{LOC_D} 4-way locator")] + [(c, M5_CLR, f"Ø{M5_CLR} M5 clearance") for c in clr]:
+        ax.add_patch(plt.Circle(c, d / 2, color="white", ec="k", lw=0.6))
+        ax.annotate(lab, c, xytext=(c[0] + (6 if c[0] < w / 2 else -6), c[1] + (6 if c[1] < h / 2 else -6)),
+                    fontsize=7, ha="left" if c[0] < w / 2 else "right")
+    sc = ((sp[0] + sq[0]) / 2, (sp[1] + sq[1]) / 2)
+    ax.annotate(f"{LOC_D} x {LOC_D + 2 * LOC_SLOT_FLOAT} slot, 2-way", sc, xytext=(sc[0] - 6, sc[1] - 6),
+                fontsize=7, ha="right")
+    for ref, x, y in screws:
+        ax.add_patch(plt.Circle((x, y), PEM_HOLE / 2, color="#c00"))
+        ax.add_patch(plt.Circle((x, y), SHIM_OD / 2, fill=False, ec="#c00", ls=":", lw=0.6))
+        ax.text(x + 2.2, y + 2.2, f"{ref} {PEM_PART}", fontsize=6, color="#c00")
+    ax.plot([0, w, w, 0, 0], [0, 0, h, h, 0], "--", color="#2a7", lw=0.8)
+    ax.text(w / 2, h + 3, f"PCB outline {w:.2f} x {h:.2f}", ha="center", fontsize=7, color="#2a7")
+    X0, Y0, X1, Y1 = ext
+    ax.text((X0 + X1) / 2, Y0 - 6, f"Plate {X1 - X0:.2f} x {Y1 - Y0:.2f} x {PLATE_T:.2f} (3/16\") 5052-H32, "
+            f"flanges relieved to corner ears. Origin = PCB bottom-left.", ha="center", fontsize=7)
+    ax.set_aspect("equal")
+    ax.set_xlim(X0 - 4, X1 + 4)
+    ax.set_ylim(Y0 - 10, Y1 + 6)
+    ax.axis("off")
+    fig.savefig(os.path.join(OUT, "heatsink_plate.png"), bbox_inches="tight")
+
+    area_board = w * h
+    print(f"plate {X1 - X0:.2f} x {Y1 - Y0:.2f} mm, windows {win.area:.0f} mm2 "
+          f"({100 * win.area / area_board:.1f}% of board), {len(polys(win))} openings")
+    print(f"TIM {tim.area:.0f} mm2, compression {TIM_T:.2f} -> {TIM_T_COMP} mm "
+          f"({100 * (TIM_T - TIM_T_COMP) / TIM_T:.0f}%)")
+    print("PEM studs at", [(r, round(x, 2), round(y, 2)) for r, x, y in screws])
+    print("locator", [round(v, 2) for v in loc], "slot centre", [round(v, 2) for v in sc],
+          "clearance", [[round(v, 2) for v in c] for c in clr])
+
+
+if __name__ == "__main__":
+    main()
