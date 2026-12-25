@@ -28,7 +28,7 @@ A laser-cut 3/16" 5052-H32 plate the board bolts to. Cut files, STEP and notes a
 - Windows under every through-hole pin so no live pin tail touches the plate
 
 # Top cover
-A printed cover (clear PETG or PC so the LEDs show through) over the nuts, the LED bands and the open copper, so a dropped tool or ground lead can't short to them. The 2 mm deck laps just over the ATM holders, so only the fuses, the MAXI holders and the terminals come through it, and the terminal openings run out through the edge to keep the wire entries clear. It stands on the heatsink plate, not the board: six M3 x 12 flat-head thread-forming screws come up through countersinks in the plate's widened left and right margins into bosses in the cover's skirt. The board itself is unchanged.
+A printed cover (clear PETG or PC so the LEDs show through) over the nuts, the LED bands and the open copper, so a dropped tool or ground lead can't short to them. The 2 mm deck laps just over the ATM holders, so only the fuses, the MAXI holders and the terminals come through it, and the terminal openings run out through the edge to keep the wire entries clear. It is shrink-wrapped to the board (skirt 0.8 mm off the PCB edge, lobes only at the screws), stays clear of the plate's M5 mounting screws, and has 5° draft on every wall for moulding or printing. It stands on the heatsink plate, not the board: six M3 x 12 flat-head thread-forming screws come up through countersinks in the plate's widened left and right margins into bosses in the cover's skirt. The board itself is unchanged.
 
 ![Top cover](dev/fuse-bus/docs/top_cover.png)
 

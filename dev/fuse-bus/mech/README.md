@@ -32,8 +32,10 @@ the plate. Check every window after assembly and hipot / megger the bus to the p
 
 ## Top cover
 - Printed in clear PETG or polycarbonate so the blue LEDs show through. 2.0 mm deck with its underside 7.8 mm above the board (0.4 mm over the ATM holder tops), 2.0 mm skirt.
+- Shrink-wrapped: the skirt runs 0.8 mm off the PCB edge, bulging out only into a lobe round each screw boss. It stays at least 6 mm from every plate M5 hole centre, so an M5 socket-head (8.5 head) or a 10 mm washer drops in and a hex key reaches it from above.
+- 5 deg draft (pull +Z) on the skirt inside and out, every deck opening and the bosses. Only the 2.45 mm thread-forming pilots are straight, per the screw maker's spec (use a core pin, or drill them).
 - Openings follow every part body that reaches the deck (ATM fuses, MAXI holders, terminals, the M8 input) with 1.0 mm clearance for fuse-puller jaws. The terminal openings run out through the top and bottom edges to keep the wire entries clear.
-- The skirt and six 8 mm bosses stand on the plate outside the PCB. The board has no cover holes.
+- The skirt and six bosses (8.5 mm at the plate, drafting to about 7.5 at the top) stand on the plate outside the PCB. The board has no cover holes.
 
 ## Hardware (McMaster-Carr)
 | Item | Qty | McMaster | Notes |

@@ -28,13 +28,15 @@ DECK_Z = 7.8          # deck underside above the board top: 0.4 mm over the ATM 
                       # so the deck laps over the holders and only the fuses come through
 DECK_T = 2.0          # deck thickness
 WALL_T = 2.0          # perimeter skirt, standing on the plate outside the PCB
-COVER_SIDE = 9.5      # cover outline past the PCB's left/right edges (plate gives 11)
-COVER_END = 2.5       # cover outline past the PCB's top/bottom edges (plate gives 4)
-CORNER_R = 3.0
+SKIRT_GAP = 0.8       # skirt inner face to the PCB edge, at the plate
+LOBE_WALL = 1.0       # plastic round each screw boss where it bulges out of the skirt
+LOBE_FILLET = 3.0     # radius where a lobe meets the skirt
+M5_TOOL_R = 6.0       # from any M5 hole centre: SHCS head 8.5 (or a 10 mm washer) + clearance, hex key from above
+DRAFT = 5.0           # degrees, on every wall the mould pulls past (pull direction +Z)
 CUT_CLR = 1.0         # opening clearance round each body that reaches the deck (fuse puller jaws)
 EDGE_RUN = 12.0       # openings this close to the top/bottom edge are terminals: run them out
 MIN_WEB = 2.5         # deck strips narrower than this are dropped (they would print badly and snap)
-BOSS_OD = 8.0
+BOSS_OD = 8.0         # at mid-height: 8.5 at the plate, drafting to ~7.5 at the top
 PILOT_D = 2.45        # McMaster 95893A192 (M3 x 12 Torx flat-head thread-forming for plastic): 41 ga drill
 BOARD_T = 1.6
 SHIM_T = 0.5
@@ -84,50 +86,79 @@ def polys(g):
 
 
 def main():
+    import math
     w, h, bosses = board()
     cuts = bodies_through_deck(w, h)
-    outline = box(-COVER_SIDE + CORNER_R, -COVER_END + CORNER_R, w + COVER_SIDE - CORNER_R,
-                  h + COVER_END - CORNER_R).buffer(CORNER_R, 16)
+    board_r = box(0, 0, w, h)
+    # shrink-wrapped outline at the plate: PCB + gap + wall, with a lobe round each screw boss
+    lobes = [Point(x, y).buffer(BOSS_OD / 2 + LOBE_WALL, 32) for _, x, y in bosses]
+    outline = unary_union([board_r.buffer(SKIRT_GAP + WALL_T, 16)] + lobes)
+    outline = outline.buffer(LOBE_FILLET, 16).buffer(-LOBE_FILLET, 16)        # fillet lobe roots
+    cavity = board_r.buffer(SKIRT_GAP, 16)
     # the terminal blocks along the top and bottom edges take their wires from the edge side, so
     # each one's opening runs out through the cover edge: no deck or skirt in the wire entry
     ext = []
+    big = SKIRT_GAP + WALL_T + 5
     for c in cuts:
         x0, y0, x1, y1 = c.buffer(CUT_CLR, join_style=2).bounds
         if y1 > h - EDGE_RUN:
-            ext.append(box(x0, y0, x1, h + COVER_END + 5))
+            ext.append(box(x0, y0, x1, h + big))
         if y0 < EDGE_RUN:
-            ext.append(box(x0, -COVER_END - 5, x1, y1))
-    holes = unary_union([c.buffer(CUT_CLR, join_style=2) for c in cuts] + ext)
+            ext.append(box(x0, -big, x1, y1))
+    holes = unary_union([c.buffer(CUT_CLR, join_style=2) for c in cuts])
     holes = holes.buffer(0.6, join_style=2).buffer(-0.6, join_style=2)   # merge near-touching openings
-    keep = unary_union([Point(x, y).buffer(BOSS_OD / 2 + 1.0, 32) for _, x, y in bosses])
-    deck = outline.difference(holes)
-    deck = deck.buffer(-MIN_WEB / 2, join_style=2).buffer(MIN_WEB / 2, join_style=2)  # drop thin webs
-    deck = unary_union([deck, keep.intersection(outline)]).difference(holes).buffer(0)
-    skirt = outline.difference(outline.buffer(-WALL_T, join_style=2)).intersection(deck)
+    ext = unary_union(ext).buffer(MIN_WEB, join_style=2).buffer(-MIN_WEB, join_style=2)  # no thin posts between run-outs
+    deck = outline.difference(holes).difference(ext)
+    slivers = deck.difference(deck.buffer(-MIN_WEB / 2, join_style=2).buffer(MIN_WEB / 2, join_style=2))
+    slivers = slivers.difference(unary_union(lobes))
+    holes = unary_union([holes, slivers.intersection(cavity)])      # thin deck webs become openings
+    deck = outline.difference(holes).difference(ext)
+
+    # keep clear of the plate's M5 mounting screws: head plus a socket or hex-key all round
+    import gen_plate
+    _, _, loc, _, (sp, sq), clr = gen_plate.plate_geometry(w, h)
+    m5s = [loc, sp, sq, *clr]
+    keep_out = unary_union([Point(c).buffer(M5_TOOL_R, 32) for c in m5s])
+    outline = outline.difference(keep_out)
+    deck = deck.difference(keep_out)
+    m5_gap = min(outline.distance(Point(c)) for c in m5s)
+    assert m5_gap >= M5_TOOL_R, f"cover is {m5_gap:.1f} mm from an M5 hole centre (needs {M5_TOOL_R})"
+    print(f"cover to M5 hole centres: {m5_gap:.1f} mm (needs {M5_TOOL_R})")
 
     import cadquery as cq
+    tan = math.tan(math.radians(DRAFT))
+    H = DECK_Z + DECK_T - PLATE_TOP
 
-    def wire(cs, z):
-        return cq.Wire.makePolygon([cq.Vector(x, y, z) for x, y in list(cs)[:-1]], close=True)
-
-    def prism(g, z0, t):
+    def tapered(g, z0, height, taper):
+        """Each polygon of g extruded up from z0; taper > 0 shrinks it going up (degrees)."""
         out = []
         for p in polys(g.simplify(0.02)):
             if p.area < 0.5:
                 continue
-            f = cq.Face.makeFromWires(wire(p.exterior.coords, z0), [wire(i.coords, z0) for i in p.interiors])
-            out.append(cq.Solid.extrudeLinear(f, cq.Vector(0, 0, t)))
+            wp = cq.Workplane().workplane(offset=z0).polyline(list(p.exterior.coords)[:-1]).close()
+            out.append(wp.extrude(height, taper=taper).val())
         return out
 
-    body = None
-    for sol in prism(deck, DECK_Z, DECK_T) + prism(skirt, PLATE_TOP, DECK_Z + DECK_T / 2 - PLATE_TOP):  # skirt overlaps the deck
-        body = sol if body is None else body.fuse(sol)
+    def fuse_all(solids):
+        body = solids[0]
+        for sol in solids[1:]:
+            body = body.fuse(sol)
+        return body.clean()
+
+    # outer skin and the cavity under the deck both draft inward going up (cover pulls upward)
+    body = fuse_all(tapered(outline, PLATE_TOP, H, DRAFT))
+    body = body.cut(fuse_all(tapered(cavity, PLATE_TOP - 0.01, DECK_Z - PLATE_TOP + 0.01, DRAFT)))
+    # bosses: 5 deg cones standing on the plate
+    for _, x, y in bosses:
+        r0 = BOSS_OD / 2 + 0.5
+        body = body.fuse(cq.Solid.makeCone(r0, r0 - H * tan, H, cq.Vector(x, y, PLATE_TOP)))
+    # deck openings grow going up (5 deg); terminal run-outs cut through the skirt from the plate
+    body = body.cut(fuse_all(tapered(holes, DECK_Z - 0.01, DECK_T + 0.02, -DRAFT)))
+    body = body.cut(fuse_all(tapered(ext, PLATE_TOP - 0.01, H + 0.02, -DRAFT)))
     cover = cq.Workplane().add(body.clean())
-    for _, x, y in bosses:
-        boss = cq.Workplane().workplane(offset=PLATE_TOP).center(x, y).circle(BOSS_OD / 2).extrude(DECK_Z + DECK_T - PLATE_TOP)
-        cover = cover.union(boss)
-    for _, x, y in bosses:
-        cover = cover.cut(cq.Workplane().workplane(offset=PLATE_TOP).center(x, y).circle(PILOT_D / 2).extrude(PILOT_DEPTH))
+    for _, x, y in bosses:      # thread-forming pilots stay straight (screw maker's spec)
+        cover = cover.cut(cq.Workplane().workplane(offset=PLATE_TOP - 0.01).center(x, y)
+                          .circle(PILOT_D / 2).extrude(PILOT_DEPTH))
     assert cover.val().isValid(), "cover solid is invalid"
     os.makedirs(OUT, exist_ok=True)
     cq.exporters.export(cover, os.path.join(OUT, "top_cover.step"))
@@ -137,7 +168,7 @@ def main():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     fig, ax = plt.subplots(figsize=(8, 10), dpi=150)
-    for p in polys(deck):
+    for p in [g for g in polys(deck) if g.geom_type == "Polygon"]:
         ax.fill(*p.exterior.xy, color="#cfe3f0", ec="k", lw=0.7)
         for i in p.interiors:
             ax.fill(*i.xy, color="white", ec="k", lw=0.5)
@@ -146,8 +177,12 @@ def main():
         ax.add_patch(plt.Circle((x, y), PILOT_D / 2, color="#c00"))
         ax.text(x + 4, y + 1, f"{ref}", fontsize=6, color="#c00")
     ax.plot([0, w, w, 0, 0], [0, 0, h, h, 0], "--", color="#2a7", lw=0.7)
+    for c in m5s:
+        ax.add_patch(plt.Circle(c, 2.55, fill=False, ec="#555", lw=0.8))
+        ax.add_patch(plt.Circle(c, M5_TOOL_R, fill=False, ec="#999", lw=0.6, ls=":"))
     ax.text(w / 2, -6, f"Top cover {w:.2f} x {h:.2f}, deck {DECK_T} mm at {DECK_Z} mm above the board, "
-            f"{WALL_T} mm skirt on the plate. Shaded = plastic, white = open.", ha="center", fontsize=7)
+            f"{WALL_T} mm skirt {SKIRT_GAP} mm off the PCB edge,\n"
+            f"{DRAFT:.0f} deg draft on all walls. Shaded = plastic, white = open, grey = plate M5 holes and clearance.", ha="center", fontsize=7)
     ax.set_aspect("equal")
     ax.axis("off")
     fig.savefig(os.path.join(OUT, "top_cover.png"), bbox_inches="tight")
