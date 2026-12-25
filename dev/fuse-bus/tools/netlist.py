@@ -9,7 +9,7 @@ BUS = "+12V"
 GND = "GND"
 
 R_VALUE = "15k"
-LED_VALUE = "Green 0402 (KPHHS-1005ZGC-V)"
+LED_VALUE = "Blue 0402 (XL-1005UBC)"
 
 
 def uid(name):
@@ -72,7 +72,7 @@ def components():
                           mpn="15k 1% 0603"))
         comps.append(dict(ref=f"D{n}", value=LED_VALUE, footprint="FuseBus:LED_0402_1005Metric",
                           symbol="Device:LED", pins={"1": GND, "2": led_net(ch)},
-                          mpn="Kingbright KPHHS-1005ZGC-V"))
+                          mpn="XINGLIGHT XL-1005UBC"))
     for k in range(1, 5):
         comps.append(dict(ref=f"H{k}", value="M3 GND", footprint="FuseBus:MountingHole_3.2mm_M3_Pad7.6",
                           symbol="Mechanical:MountingHole_Pad", pins={"1": GND}, mpn="-"))
@@ -90,14 +90,14 @@ LCSC = {
     "XFCN XF-507P-A": "C5249802",
     "XFCN XF-508PVS-B-B-R": "C42419935",
     "15k 1% 0603": "C22809",                # UNI-ROYAL 0603WAF1502T5E, JLC basic part
-    "Kingbright KPHHS-1005ZGC-V": "C598352",  # Kingbright 0402 InGaN green
+    "XINGLIGHT XL-1005UBC": "C22355736",    # XINGLIGHT 0402 blue, Vf 3.3 V
     "XFCN TM86260206-2000": "C45384762",
     "Kefa KF207RB-10.16-4P": "C2975094",
     "Dorabo DB252-5.0-10P-BK": "C5454557",
 }
 JLC_MPN = {
     "15k 1% 0603": "UNI-ROYAL 0603WAF1502T5E",
-    "Kingbright KPHHS-1005ZGC-V": "Kingbright KPHHS-1005ZGC-V",
+    "XINGLIGHT XL-1005UBC": "XINGLIGHT XL-1005UBC",
 }
 
 
