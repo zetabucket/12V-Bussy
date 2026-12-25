@@ -102,6 +102,57 @@ def polys(geom):
     return list(geom.geoms) if hasattr(geom, "geoms") else [geom]
 
 
+def ring_wire(coords, z=0.0):
+    """A shapely ring as a CadQuery wire, with the evenly faceted runs that buffer() makes turned
+    back into true arcs, so the STEP has round holes and fillets instead of hundreds of flats."""
+    import math
+    import cadquery as cq
+    pts = list(coords)[:-1]
+    n = len(pts)
+    seg = [(pts[(i + 1) % n][0] - pts[i][0], pts[(i + 1) % n][1] - pts[i][1]) for i in range(n)]
+    ln = [math.hypot(*v) for v in seg]
+    turn = []                                   # turn at the vertex where segment i meets i + 1
+    for i in range(n):
+        a, b = seg[i], seg[(i + 1) % n]
+        turn.append(math.degrees(math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1])))
+
+    def joins(i):                               # segment i + 1 carries on segment i's arc
+        j, k = (i + 1) % n, (i - 1) % n
+        return (0.2 < abs(turn[i]) < 25 and abs(ln[i] - ln[j]) < 0.02 * max(ln[i], ln[j])
+                and (abs(turn[k] - turn[i]) < 0.05 or abs(turn[(i + 1) % n] - turn[i]) < 0.05))
+    J = [joins(i) for i in range(n)]
+    V = lambda i: cq.Vector(pts[i % n][0], pts[i % n][1], z)  # noqa: E731
+    if all(J):                                  # a full circle
+        cx = sum(p[0] for p in pts) / n
+        cy = sum(p[1] for p in pts) / n
+        r = sum(math.hypot(p[0] - cx, p[1] - cy) for p in pts) / n
+        return cq.Wire.assembleEdges([cq.Edge.makeCircle(r, cq.Vector(cx, cy, z))])
+    start = next(i for i in range(n) if not J[i]) + 1   # a vertex that starts a new run
+    edges, i = [], 0
+    while i < n:
+        k = i
+        while k < n - 1 and J[(start + k) % n]:
+            k += 1
+        a, b = start + i, start + k + 1          # run covers segments i..k: vertices a..b
+        if k - i >= 2:
+            # split long arcs so no piece is near 180 deg
+            m = max(1, math.ceil(abs(sum(turn[(start + t) % n] for t in range(i, k))) / 120))
+            cuts = [a + round((b - a) * q / m) for q in range(m + 1)]
+            for c0, c1 in zip(cuts, cuts[1:]):
+                edges.append(cq.Edge.makeThreePointArc(V(c0), V((c0 + c1) // 2), V(c1)) if c1 - c0 >= 2
+                             else cq.Edge.makeLine(V(c0), V(c1)))
+        else:
+            for t in range(a, b):
+                edges.append(cq.Edge.makeLine(V(t), V(t + 1)))
+        i = k + 1
+    return cq.Wire.assembleEdges(edges)
+
+
+def poly_face(p, z=0.0):
+    import cadquery as cq
+    return cq.Face.makeFromWires(ring_wire(p.exterior.coords, z), [ring_wire(i.coords, z) for i in p.interiors])
+
+
 def cover_screws(w, h):
     """Top cover screw positions: M3 x 12 flat-head thread-forming screws (McMaster 95893A192) up
     through countersinks in the plate, outboard of the PCB, into bosses in the cover."""
@@ -202,13 +253,8 @@ def main():
                 [Point(c).buffer(M5_CLR / 2, 64) for c in clr] + \
                 [Point(x, y).buffer(PEM_HOLE / 2, 32) for _, x, y in screws] + \
                 [Point(x, y).buffer(COVER_CLR / 2, 32) for _, x, y in cover] + polys(win)
-        face2d = outline.difference(unary_union(holes)).simplify(0.005)
-
-        def wire(coords):
-            return cq.Wire.makePolygon([cq.Vector(x, y, 0) for x, y in list(coords)[:-1]], close=True)
-
-        face = cq.Face.makeFromWires(wire(face2d.exterior.coords),
-                                     [wire(i.coords) for i in face2d.interiors])
+        face2d = outline.difference(unary_union(holes))
+        face = poly_face(face2d)
         solid = cq.Workplane("XY").add(cq.Solid.extrudeLinear(face, cq.Vector(0, 0, PLATE_T)))
         for _, x, y in cover:            # 90 deg countersinks on the heatsink (bottom) face
             d = (COVER_CSK - COVER_CLR) / 2

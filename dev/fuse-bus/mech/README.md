@@ -30,6 +30,8 @@ The PCB back copper and the thermal vias are the +12 V bus. The plate is normall
 The TIM must be an electrically insulating gap pad, and no pin tail or solder fillet may reach
 the plate. Check every window after assembly and hipot / megger the bus to the plate before power-up.
 
+For fab, use the per-part package in `../fab_mech/` (one folder per part with its STEP and cut file, plus an assembly STEP).
+
 ## Top cover
 - Printed in clear PETG or polycarbonate so the blue LEDs show through. 2.0 mm deck with its underside 7.8 mm above the board (0.4 mm over the ATM holder tops), 2.0 mm skirt.
 - Shrink-wrapped: the skirt runs 0.8 mm off the PCB edge, bulging out only into a lobe round each screw boss. It stays at least 6 mm from every plate M5 hole centre, so an M5 socket-head (8.5 head) or a 10 mm washer drops in and a hex key reaches it from above.
