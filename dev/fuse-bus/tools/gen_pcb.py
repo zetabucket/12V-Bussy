@@ -467,9 +467,11 @@ def build():
 
     # ------------------------------------------------------------ silkscreen
     ytop = L.Y_C - max(L.TM_W / 2, L.INPUT_HALF_Y) - 0.3   # top of J1's silk outline
-    B.silk(L.INPUT_X, ytop - 5.1, "+12-24V IN  M8", size=1.2)
-    B.silk(L.INPUT_X, ytop - 3.1, "100A NOM / 200A HEATSINK", size=1.0)
-    B.silk(L.INPUT_X, ytop - 1.1, "MAX TORQUE 3.0 Nm", size=1.0)
+    # the three J1 lines sit between the bottom of the inner ATM holders (and the fuse heads
+    # standing on them) and J1's outline: keep the top line 0.7 mm clear of the holders
+    B.silk(L.INPUT_X, ytop - 4.15, "+12-24V IN  M8", size=1.0)
+    B.silk(L.INPUT_X, ytop - 2.6, "100A NOM / 200A HEATSINK", size=0.9)
+    B.silk(L.INPUT_X, ytop - 1.05, "MAX TORQUE 3.0 Nm", size=0.9)
     # outboard output numbers, readable from the wire side of each terminal
     for (ch, kind, half, idx, tref, pole) in N.CHANNELS:
         x = L.MAXI_POLE_X[idx] if kind == "MAXI" else L.ATM_COL_X[idx]
@@ -481,7 +483,7 @@ def build():
     x0 = L.CENTER_HOLE[0] + L.H5_KEEP_R + 0.5
     x1 = L.INPUT_BODY_X - 0.8
     cx = (x0 + x1) / 2
-    y = L.Y_C - 21.0
+    y = L.INNER_BOT - 0.4          # first line clears the inner ATM holders by about 1 mm
     for txt, sz in (("FUSE-BUS 28CH", 1.0),
                     ("12-24V DC", 1.0),
                     ("8x MAXI <=40A", 0.9),
