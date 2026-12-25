@@ -32,8 +32,8 @@ FLANGE = 15.0                  # plate extends this far past each board edge
 CORNER_R = 4.0
 EDGE_MARGIN = 1.0              # plate body overhangs the PCB edge by this much
 EAR_R = 8.0                    # corner ear radius about the M5 hole (5 mm edge web at 6.0 hole)
-EAR_ROOT = 24.0                # ear blends into the body over this square at the PCB corner
-EAR_FILLET = 5.0               # radius where the ear meets the body
+EAR_ROOT = 22.0                # tab sides meet the PCB edges this far from the corner
+EAR_FILLET = 2.0               # small radius where the tab meets the body
 M5_INSET = 8.0                 # M5 hole centre from the plate corner (x and y)
 LOC_D = 5.1                    # 4-way locator (M5 shoulder / 5 mm dowel)
 LOC_SLOT_FLOAT = 1.0           # slot length = LOC_D + 2 x float, aimed at the round locator
@@ -105,8 +105,12 @@ def plate_geometry(w, h):
     ears = []
     for cx, cy, sx, sy in ((x0 + M5_INSET, y0 + M5_INSET, 0, 0), (x1 - M5_INSET, y0 + M5_INSET, w, 0),
                            (x0 + M5_INSET, y1 - M5_INSET, 0, h), (x1 - M5_INSET, y1 - M5_INSET, w, h)):
-        root = box(sx - EAR_ROOT / 2, sy - EAR_ROOT / 2, sx + EAR_ROOT / 2, sy + EAR_ROOT / 2)
-        ears.append(unary_union([Point(cx, cy).buffer(EAR_R, 64), root]).convex_hull)
+        # straight tapered tab: hull of the hole boss and two points EAR_ROOT along the PCB edges
+        ux, uy = (1 if sx == 0 else -1), (1 if sy == 0 else -1)
+        ex, ey = sx - ux * EDGE_MARGIN, sy - uy * EDGE_MARGIN
+        root = [(ex + ux * EAR_ROOT, ey), (ex, ey + uy * EAR_ROOT), (ex, ey)]
+        from shapely.geometry import MultiPoint
+        ears.append(unary_union([Point(cx, cy).buffer(EAR_R, 64), MultiPoint(root).convex_hull]).convex_hull)
     outline = unary_union([core] + ears)
     outline = outline.buffer(EAR_FILLET, 32).buffer(-EAR_FILLET, 32)     # radius inside corners
     outline = outline.buffer(-CORNER_R, 32).buffer(CORNER_R, 32)         # radius outside corners
