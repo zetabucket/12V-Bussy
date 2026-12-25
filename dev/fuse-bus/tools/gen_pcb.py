@@ -308,11 +308,6 @@ def build():
         B.keepout_circle(*pos, L.H5_KEEP_R, [pcbnew.F_Cu, pcbnew.B_Cu], tracks=False)
         B.keepout_circle(*pos, L.H5_KEEP_IN, [pcbnew.In1_Cu, pcbnew.In2_Cu], tracks=False)
 
-    # top cover plastite clearance holes: copper pulled back on every layer (screw is chassis GND)
-    for k, pos in enumerate(L.COVER_HOLES, start=8):
-        B.place(comps[f"H{k}"], *pos, 0)
-        B.keepout_circle(*pos, L.COVER_HOLE_KEEP, [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu])
-
     # ------------------------------------------------------------ channels
     ring_x = []                  # (top, x) where each LED GND path meets the ring
     gnd_top = []  # (x,) of LED cathode drops, not needed for routing but kept for silk

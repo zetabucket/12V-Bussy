@@ -18,7 +18,7 @@ Coordinates: origin = PCB bottom-left (aux origin), +y up, mm.
   - top-right: 5.1 x 7.1 mm slot aimed at the round hole, 2-way locator
   - top-left, bottom-right: 6.0 mm clearance
 - Board fixing: PEM FHS-M3-12 flush-head studs at H1-H7, heads flush on the heatsink face, 7.2 mm protruding up. Board goes over the studs, M3 flange nut on top (non-serrated, 5.5 AF, 7.1 mm flange, no washer). Serrated flanges would gouge the H1-H4 ground pads. Hole tolerance is +0.08/-0: ream if the laser can't hold it, and don't deburr (PEM instruction).
-- Cover fixing: layer CSK_M3, 3.4 mm through, then 90 deg countersink to 6.3 mm on the heatsink face (4x, a secondary op after laser).
+- Cover fixing: layer CSK_M3, 3.4 mm through, then 90 deg countersink to 6.3 mm on the heatsink face (6x in the left/right margins, a secondary op after laser).
 - Windows under every through-hole pin (F1-F8, J1-J5): pad edge + 1.5 mm, merged where closer than 2 mm.
 
 ## Stack
@@ -31,8 +31,16 @@ The TIM must be an electrically insulating gap pad, and no pin tail or solder fi
 the plate. Check every window after assembly and hipot / megger the bus to the plate before power-up.
 
 ## Top cover
-- Printed in clear PETG or polycarbonate, so the blue LEDs show through. Deck 1.6 mm, underside 4.6 mm above the board, 1.2 mm skirt round the board edge.
-- Openings follow every part body that reaches the deck (fuse holders, terminals, the M8 input), with 0.8 mm clearance. The terminal openings run out through the top and bottom edges to keep the wire entries clear.
-- Covers the flange nuts (1 mm pockets over the stud tips), the LED and resistor bands, the info column and the edges.
-- Fixing: 4x M3 x 12 90-degree flat-head plastite (thread-forming for plastic) from the heatsink face of the plate, through the plate countersinks and the board's 3.5 mm NPTH holes H8-H11, into 7 mm bosses with 2.5 mm blind pilots (7 mm deep, about 5 mm of engagement). Check the pilot size against the screw maker's chart for your plastic.
-- The plastites are chassis potential. The board holes have 1.5 mm copper clearance on every layer.
+- Printed in clear PETG or polycarbonate so the blue LEDs show through. 2.0 mm deck with its underside 7.8 mm above the board (0.4 mm over the ATM holder tops), 2.0 mm skirt.
+- Openings follow every part body that reaches the deck (ATM fuses, MAXI holders, terminals, the M8 input) with 1.0 mm clearance for fuse-puller jaws. The terminal openings run out through the top and bottom edges to keep the wire entries clear.
+- The skirt and six 8 mm bosses stand on the plate outside the PCB. The board has no cover holes.
+
+## Hardware (McMaster-Carr)
+| Item | Qty | McMaster | Notes |
+|---|---|---|---|
+| PEM FHS-M3-12 flush-head stud, 18-8 | 7 | 93580A698 | 3.0 +0.08/-0 hole, min. 1.0 mm sheet, 5.5 mm min. to edge |
+| M3 flange nut, 18-8, plain flange | 7 | 93033A107 | 5.5 AF, 4.0 tall, 8.0 flange |
+| M3 nylon washer 3.2 ID x 6.0 OD x 0.5-0.7 | 7 | 95610A704 | TIM compression stop and isolator |
+| M3 x 12 Torx flat-head thread-forming screw for plastic, 18-8 | 6 | 95893A192 | 5.5 head, 90 deg, 2.45 mm (41 ga) pilot |
+
+The washer's thickness band (0.5-0.7) sets the TIM gap: 34-8 % compression of a 0.76 mm pad. Nylon creeps under clamp load; for a tighter, creep-free stop, cut 0.5 mm G-10/FR4 or PEI shims.

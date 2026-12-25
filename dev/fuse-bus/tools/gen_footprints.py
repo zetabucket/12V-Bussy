@@ -249,16 +249,6 @@ def mh_pad():
     return fp
 
 
-def mh_cover():
-    """3.5 mm NPTH clearance hole for the top cover's M3 plastite (screw comes up from the plate)."""
-    fp = stock("MountingHole.pretty", "MountingHole_3.2mm_M3", "MountingHole_3.5mm_NPTH_Cover")
-    for p in fp.Pads():
-        p.SetDrillSize(V(3.5, 3.5))
-        p.SetSize(V(3.5, 3.5))
-    fp.Reference().SetLayer(pcbnew.F_Fab)
-    return fp
-
-
 MODELS = {
     "XFCN_TM86260206-2000_M8": ["XFCN_TM86260206-2000_M8.step"],
     "Kefa_KF207RB-10.16-4P": ["Kefa_KF207RB-10.16-4P.step"],
@@ -294,7 +284,6 @@ def main():
         stock("Resistor_SMD.pretty", "R_0603_1608Metric"),
         mh_pad(),
         stock("MountingHole.pretty", "MountingHole_3.2mm_M3"),
-        mh_cover(),
     ]
     for fp in fps:
         set_models(fp)

@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""Top cover for the SNBussy board: a thin plastic deck over the nuts, the LED/resistor bands
-and the open copper, with the fuse holders and terminals poking through.
+"""Top cover for the SNBussy board: a printed deck over the nuts, the LED/resistor bands and
+the open copper, with the fuses, MAXI holders and terminals coming up through it.
 
-Reads the courtyards and hole positions from kicad/fuse_bus.kicad_pcb (run gen_pcb.py first)
-and writes, in board coordinates (origin = board bottom-left, +y up, z = 0 on the board's top):
+Reads the board (run gen_pcb.py first) and writes, in board coordinates (origin = board
+bottom-left, +y up, z = 0 on the board's top face):
 
   mech/top_cover.step   cover solid
   mech/top_cover.stl    the same, for printing
   mech/top_cover.png    plan view with the board outline and screw bosses
 
-Fixing: four M3 x 12 90-degree flat-head plastites (thread-forming for plastic) driven up from
-the heatsink face of the plate, through the plate's countersinks and the board's 3.5 mm NPTH
-holes H8-H11, into the cover's bosses. The bosses bear on the board, so the screws also clamp it.
+The cover stands on the heatsink plate, not the board: its skirt runs round the outside of the
+PCB and six bosses outboard of the left and right edges take M3 x 12 flat-head thread-forming
+screws (McMaster 95893A192) driven up through countersinks in the plate. The board has no
+extra holes.
 """
 import os
 
@@ -23,20 +24,22 @@ DEV = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PCB = os.path.join(DEV, "kicad", "fuse_bus.kicad_pcb")
 OUT = os.path.join(DEV, "mech")
 
-DECK_Z = 4.6          # deck underside above the board top: clears the M3 flange nuts (3.7 mm) by 0.9 mm
-                      # and sits below the ATM holder tops (7.4 mm), so every holder stands proud of it
-DECK_T = 1.6          # deck thickness
-WALL_T = 1.2          # perimeter skirt down to the board
-CUT_CLR = 0.8         # cutout clearance round each part's body where it passes the deck
+DECK_Z = 7.8          # deck underside above the board top: 0.4 mm over the ATM holder tops (7.4),
+                      # so the deck laps over the holders and only the fuses come through
+DECK_T = 2.0          # deck thickness
+WALL_T = 2.0          # perimeter skirt, standing on the plate outside the PCB
+COVER_SIDE = 9.5      # cover outline past the PCB's left/right edges (plate gives 11)
+COVER_END = 2.5       # cover outline past the PCB's top/bottom edges (plate gives 4)
+CORNER_R = 3.0
+CUT_CLR = 1.0         # opening clearance round each body that reaches the deck (fuse puller jaws)
 EDGE_RUN = 12.0       # openings this close to the top/bottom edge are terminals: run them out
-MIN_WEB = 2.0         # deck strips narrower than this are dropped (they would print badly and snap)
-NUT_POCKET_D = 8.0    # over each M3 flange nut (7.1 flange): stud tip stands 5.1 above the board,
-NUT_POCKET_H = 1.0    # 0.5 into the deck, so a 1.0 deep pocket leaves a 0.6 mm skin
-BOSS_OD = 7.0
-PILOT_D = 2.5         # M3 plastite (48-2) pilot in PC / PETG / ABS: check with the screw maker
-BOSS_H = 8.0          # boss stands 1.8 mm proud of the deck for screw engagement
-PILOT_DEPTH = BOSS_H - 1.0           # blind from below: 1 mm skin keeps the screw tip covered
+MIN_WEB = 2.5         # deck strips narrower than this are dropped (they would print badly and snap)
+BOSS_OD = 8.0
+PILOT_D = 2.45        # McMaster 95893A192 (M3 x 12 Torx flat-head thread-forming for plastic): 41 ga drill
 BOARD_T = 1.6
+SHIM_T = 0.5
+PLATE_TOP = -(BOARD_T + SHIM_T)      # plate top face, below the board top
+PILOT_DEPTH = 9.0                    # screw stands 12 - 4.76 = 7.2 mm above the plate
 
 
 def board():
@@ -48,11 +51,8 @@ def board():
 
     bb = b.GetBoardEdgesBoundingBox()
     w, h = pcbnew.ToMM(bb.GetWidth()) - 0.1, pcbnew.ToMM(bb.GetHeight()) - 0.1
-    holes = [(fp.GetReference(), *xy(fp.GetPosition())) for fp in b.GetFootprints()
-             if fp.GetReference().startswith("H")]
-    bosses = [hh for hh in holes if int(hh[0][1:]) >= 8]
-    studs = [hh for hh in holes if int(hh[0][1:]) < 8]
-    return w, h, sorted(bosses), sorted(studs)
+    import gen_plate
+    return w, h, gen_plate.cover_screws(w, h)
 
 
 def bodies_through_deck(w, h):
@@ -84,28 +84,26 @@ def polys(g):
 
 
 def main():
-    w, h, bosses, studs = board()
+    w, h, bosses = board()
     cuts = bodies_through_deck(w, h)
-    outline = box(0, 0, w, h)
-    holes = unary_union([c.buffer(CUT_CLR, join_style=2) for c in cuts])
-    holes = holes.buffer(0.6, join_style=2).buffer(-0.6, join_style=2)   # merge near-touching openings
+    outline = box(-COVER_SIDE + CORNER_R, -COVER_END + CORNER_R, w + COVER_SIDE - CORNER_R,
+                  h + COVER_END - CORNER_R).buffer(CORNER_R, 16)
     # the terminal blocks along the top and bottom edges take their wires from the edge side, so
-    # their openings run out through the edge: no deck or skirt in the way of the wire entry
+    # each one's opening runs out through the cover edge: no deck or skirt in the wire entry
     ext = []
-    for p in polys(holes):
-        x0, y0, x1, y1 = p.bounds
+    for c in cuts:
+        x0, y0, x1, y1 = c.buffer(CUT_CLR, join_style=2).bounds
         if y1 > h - EDGE_RUN:
-            ext.append(box(x0, y0, x1, h + 5))
+            ext.append(box(x0, y0, x1, h + COVER_END + 5))
         if y0 < EDGE_RUN:
-            ext.append(box(x0, -5, x1, y1))
-    holes = unary_union([holes] + ext)
+            ext.append(box(x0, -COVER_END - 5, x1, y1))
+    holes = unary_union([c.buffer(CUT_CLR, join_style=2) for c in cuts] + ext)
+    holes = holes.buffer(0.6, join_style=2).buffer(-0.6, join_style=2)   # merge near-touching openings
     keep = unary_union([Point(x, y).buffer(BOSS_OD / 2 + 1.0, 32) for _, x, y in bosses])
     deck = outline.difference(holes)
     deck = deck.buffer(-MIN_WEB / 2, join_style=2).buffer(MIN_WEB / 2, join_style=2)  # drop thin webs
     deck = unary_union([deck, keep.intersection(outline)]).difference(holes).buffer(0)
     skirt = outline.difference(outline.buffer(-WALL_T, join_style=2)).intersection(deck)
-    nut_clr = unary_union([Point(x, y).buffer(NUT_POCKET_D / 2, 32) for _, x, y in studs])
-    skirt = skirt.difference(nut_clr)      # the skirt steps round the edge and corner flange nuts
 
     import cadquery as cq
 
@@ -122,17 +120,14 @@ def main():
         return out
 
     body = None
-    for sol in prism(deck, DECK_Z, DECK_T) + prism(skirt, 0, DECK_Z + DECK_T / 2):  # skirt overlaps the deck
+    for sol in prism(deck, DECK_Z, DECK_T) + prism(skirt, PLATE_TOP, DECK_Z + DECK_T / 2 - PLATE_TOP):  # skirt overlaps the deck
         body = sol if body is None else body.fuse(sol)
     cover = cq.Workplane().add(body.clean())
     for _, x, y in bosses:
-        boss = cq.Workplane().center(x, y).circle(BOSS_OD / 2).extrude(BOSS_H)
+        boss = cq.Workplane().workplane(offset=PLATE_TOP).center(x, y).circle(BOSS_OD / 2).extrude(DECK_Z + DECK_T - PLATE_TOP)
         cover = cover.union(boss)
     for _, x, y in bosses:
-        cover = cover.cut(cq.Workplane().center(x, y).circle(PILOT_D / 2).extrude(PILOT_DEPTH))
-    for _, x, y in studs:                  # blind pocket over each PEM stud tip
-        cover = cover.cut(cq.Workplane().workplane(offset=DECK_Z - 0.5).center(x, y)
-                          .circle(NUT_POCKET_D / 2).extrude(NUT_POCKET_H + 0.5))
+        cover = cover.cut(cq.Workplane().workplane(offset=PLATE_TOP).center(x, y).circle(PILOT_D / 2).extrude(PILOT_DEPTH))
     assert cover.val().isValid(), "cover solid is invalid"
     os.makedirs(OUT, exist_ok=True)
     cq.exporters.export(cover, os.path.join(OUT, "top_cover.step"))
@@ -149,10 +144,10 @@ def main():
     for ref, x, y in bosses:
         ax.add_patch(plt.Circle((x, y), BOSS_OD / 2, fill=False, ec="#c00", lw=0.8))
         ax.add_patch(plt.Circle((x, y), PILOT_D / 2, color="#c00"))
-        ax.text(x + 4, y + 1, f"{ref} M3 plastite boss", fontsize=6, color="#c00")
+        ax.text(x + 4, y + 1, f"{ref}", fontsize=6, color="#c00")
     ax.plot([0, w, w, 0, 0], [0, 0, h, h, 0], "--", color="#2a7", lw=0.7)
     ax.text(w / 2, -6, f"Top cover {w:.2f} x {h:.2f}, deck {DECK_T} mm at {DECK_Z} mm above the board, "
-            f"{WALL_T} mm skirt. Shaded = plastic, white = open.", ha="center", fontsize=7)
+            f"{WALL_T} mm skirt on the plate. Shaded = plastic, white = open.", ha="center", fontsize=7)
     ax.set_aspect("equal")
     ax.axis("off")
     fig.savefig(os.path.join(OUT, "top_cover.png"), bbox_inches="tight")
