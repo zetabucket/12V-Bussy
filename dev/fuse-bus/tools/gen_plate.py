@@ -4,10 +4,10 @@
 Reads the hole and through-hole pad positions from kicad/fuse_bus.kicad_pcb (run gen_pcb.py
 first) and writes, in board coordinates (origin = board bottom-left = aux origin, +y up):
 
-  mech/heatsink_plate.dxf   laser profile: outline, M5 locators, PEM stud holes, pin windows
-  mech/tim_pad.dxf          0.03" TIM pad outline with the same windows and spacer holes
-  mech/heatsink_plate.step  3D plate (3/16" 5052-H32)
-  mech/heatsink_plate.png   dimensioned overview with the board outline overlaid
+  fab_mech/heatsink_plate/heatsink_plate.dxf   laser profile: outline, M5 locators, PEM stud holes, pin windows
+  fab_mech/heatsink_plate/heatsink_plate.step  3D plate (3/16" 5052-H32)
+  fab_mech/tim_pad/tim_pad.dxf                 0.03" TIM pad outline with the same windows and spacer holes
+  docs/heatsink_plate.png                      dimensioned overview with the board outline overlaid
 
 Stack (bottom up): plate 4.76 / 0.5 mm insulating shim washers at H1-H7 (compression stop)
 + TIM pad 0.76 mm compressed to 0.5 mm / board. Every through-hole pin tail on the board's
@@ -24,7 +24,10 @@ from shapely import affinity
 
 DEV = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PCB = os.path.join(DEV, "kicad", "fuse_bus.kicad_pcb")
-OUT = os.path.join(DEV, "mech")
+FAB = os.path.join(DEV, "fab_mech")
+OUT = os.path.join(FAB, "heatsink_plate")
+TIM_OUT = os.path.join(FAB, "tim_pad")
+DOCS = os.path.join(DEV, "docs")
 
 IN = 25.4
 PLATE_T = 3 / 16 * IN          # 4.7625 mm, 5052-H32
@@ -153,7 +156,8 @@ def dxf_poly(msp, geom, layer):
 
 
 def main():
-    os.makedirs(OUT, exist_ok=True)
+    for d in (OUT, TIM_OUT, DOCS):
+        os.makedirs(d, exist_ok=True)
     w, h, screws, cover, pads = board_data()
     win = windows(pads)
     outline, ext, loc, slot, (sp, sq), clr = plate_geometry(w, h)
@@ -194,7 +198,7 @@ def main():
     doc.layers.add("CUT", color=7)
     msp = doc.modelspace()
     dxf_poly(msp, tim, "CUT")
-    doc.saveas(os.path.join(OUT, "tim_pad.dxf"))
+    doc.saveas(os.path.join(TIM_OUT, "tim_pad.dxf"))
 
     # ------------------------------------------------------------------ STEP
     try:
@@ -255,7 +259,7 @@ def main():
     ax.set_xlim(X0 - 4, X1 + 4)
     ax.set_ylim(Y0 - 10, Y1 + 6)
     ax.axis("off")
-    fig.savefig(os.path.join(OUT, "heatsink_plate.png"), bbox_inches="tight")
+    fig.savefig(os.path.join(DOCS, "heatsink_plate.png"), bbox_inches="tight")
 
     area_board = w * h
     print(f"plate {X1 - X0:.2f} x {Y1 - Y0:.2f} mm, windows {win.area:.0f} mm2 "

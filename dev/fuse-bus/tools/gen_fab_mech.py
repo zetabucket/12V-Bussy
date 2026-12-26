@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Mechanical fab package: one STEP (plus the cut file) for each made part, and an assembly STEP.
+"""Mechanical fab package, final step: the TIM pad STEP and the assembly STEP.
 
-Run after gen_plate.py and gen_cover.py (from dev/fuse-bus: python3 tools/gen_fab_mech.py).
+gen_plate.py and gen_cover.py write their parts straight into fab_mech/; run them first, then this
+(from dev/fuse-bus: python3 tools/gen_fab_mech.py).
 
-  fab_mech/heatsink_plate/  heatsink_plate.step, heatsink_plate.dxf   3/16" 5052-H32, laser + csk
-  fab_mech/tim_pad/         tim_pad.step (0.76 mm free height), tim_pad.dxf
-  fab_mech/top_cover/       top_cover.step, top_cover.stl            clear PETG or PC
-  fab_mech/assembly/        pcba.step (KiCad export, coloured), snbussy_assembly.step
+  fab_mech/heatsink_plate/  heatsink_plate.step, heatsink_plate.dxf   (gen_plate.py)
+  fab_mech/tim_pad/         tim_pad.dxf (gen_plate.py), tim_pad.step at 0.76 mm free height (here)
+  fab_mech/top_cover/       top_cover.step, top_cover.stl            (gen_cover.py)
+  fab_mech/assembly/        pcba.step (KiCad export, coloured), snbussy_assembly.step (here)
 
 Every part file has its base face on z = 0, with x/y in board coordinates (origin at the PCB's
 bottom-left corner), so the parts line up when placed in a CAD tool. The assembly STEP puts
@@ -16,7 +17,6 @@ screws), modelled to catalogue dimensions without threads.
 """
 import math
 import os
-import shutil
 import subprocess
 import sys
 
@@ -26,7 +26,6 @@ import gen_cover as C  # noqa: E402
 from shapely.geometry import Point, box  # noqa: E402
 
 DEV = G.DEV
-MECH = G.OUT
 OUT = os.path.join(DEV, "fab_mech")
 TIM_FREE = 0.03 * G.IN          # 0.76 mm pad as supplied, 0.5 mm once compressed to the shims
 SHIM_T = C.SHIM_T
@@ -138,17 +137,15 @@ def add_hardware(a, screws, cover_screws, z_plate):
 
 def main():
     import cadquery as cq
-    for src in ("heatsink_plate.step", "top_cover.step"):
-        if not os.path.exists(os.path.join(MECH, src)):
-            sys.exit(f"mech/{src} missing: run gen_plate.py and gen_cover.py first")
+    for src in ("heatsink_plate/heatsink_plate.step", "top_cover/top_cover.step"):
+        if not os.path.exists(os.path.join(OUT, src)):
+            sys.exit(f"fab_mech/{src} missing: run gen_plate.py and gen_cover.py first")
     dirs = {d: os.path.join(OUT, d) for d in ("heatsink_plate", "tim_pad", "top_cover", "assembly")}
     for d in dirs.values():
         os.makedirs(d, exist_ok=True)
 
-    # heatsink plate: already z = 0..PLATE_T in board x/y
-    for f in ("heatsink_plate.step", "heatsink_plate.dxf"):
-        shutil.copy2(os.path.join(MECH, f), dirs["heatsink_plate"])
-    plate = cq.importers.importStep(os.path.join(MECH, "heatsink_plate.step")).val()
+    # heatsink plate: z = 0..PLATE_T in board x/y
+    plate = cq.importers.importStep(os.path.join(dirs["heatsink_plate"], "heatsink_plate.step")).val()
 
     # TIM pad at its free height
     w, h, screws, _, pads = G.board_data()
@@ -157,13 +154,9 @@ def main():
         tim2d = tim2d.difference(Point(x, y).buffer(G.TIM_HOLE / 2, 32))
     tim = face_solid(tim2d, 0, TIM_FREE)
     cq.exporters.export(cq.Workplane().add(tim), os.path.join(dirs["tim_pad"], "tim_pad.step"))
-    shutil.copy2(os.path.join(MECH, "tim_pad.dxf"), dirs["tim_pad"])
 
-    # top cover: gen_cover builds it with z = 0 at the board top; move its plate face to z = 0
-    cover = cq.importers.importStep(os.path.join(MECH, "top_cover.step")).val().translate((0, 0, -C.PLATE_TOP))
-    cq.exporters.export(cq.Workplane().add(cover), os.path.join(dirs["top_cover"], "top_cover.step"))
-    cq.exporters.export(cq.Workplane().add(cover), os.path.join(dirs["top_cover"], "top_cover.stl"),
-                        tolerance=0.05, angularTolerance=0.2)
+    # top cover: plate face on z = 0
+    cover = cq.importers.importStep(os.path.join(dirs["top_cover"], "top_cover.step")).val()
 
     # assembly: KiCad's PCBA STEP (board bottom at z = 0) plus the made parts in the stack
     pcba = os.path.join(dirs["assembly"], "pcba.step")
