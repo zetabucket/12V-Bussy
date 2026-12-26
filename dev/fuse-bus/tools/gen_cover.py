@@ -20,6 +20,8 @@ import pcbnew
 from shapely.geometry import MultiPoint, Point, Polygon, box
 from shapely.ops import unary_union
 
+import arcfit  # true lines and arcs for the STEP (same folder)
+
 DEV = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PCB = os.path.join(DEV, "kicad", "fuse_bus.kicad_pcb")
 OUT = os.path.join(DEV, "mech")
@@ -29,6 +31,7 @@ DECK_Z = 7.8          # deck underside above the board top: 0.4 mm over the ATM 
 DECK_T = 2.0          # deck thickness
 WALL_T = 2.0          # perimeter skirt, standing on the plate outside the PCB
 SKIRT_GAP = 0.8       # skirt inner face to the PCB edge, at the plate
+CAVITY_R = 1.5        # skirt inside corner radius (clears the PCB corner by 0.5 mm at the plate)
 LOBE_WALL = 1.0       # plastic round each screw boss where it bulges out of the skirt
 LOBE_FILLET = 3.0     # radius where a lobe meets the skirt
 M5_TOOL_R = 6.0       # from any M5 hole centre: SHCS head 8.5 (or a 10 mm washer) + clearance, hex key from above
@@ -94,7 +97,10 @@ def main():
     lobes = [Point(x, y).buffer(BOSS_OD / 2 + LOBE_WALL, 32) for _, x, y in bosses]
     outline = unary_union([board_r.buffer(SKIRT_GAP + WALL_T, 16)] + lobes)
     outline = outline.buffer(LOBE_FILLET, 16).buffer(-LOBE_FILLET, 16)        # fillet lobe roots
-    cavity = board_r.buffer(SKIRT_GAP, 16)
+    # cavity corners need a radius bigger than the draft run-in (H x tan 5 deg = 0.87 mm) or the
+    # drafted corner cone would pass its apex
+    g = SKIRT_GAP
+    cavity = box(-g, -g, w + g, h + g).buffer(-CAVITY_R, join_style=2).buffer(CAVITY_R, 16)
     # the terminal blocks along the top and bottom edges take their wires from the edge side, so
     # each one's opening runs out through the cover edge: no deck or skirt in the wire entry
     ext = []
@@ -130,14 +136,9 @@ def main():
     H = DECK_Z + DECK_T - PLATE_TOP
 
     def tapered(g, z0, height, taper):
-        """Each polygon of g extruded up from z0; taper > 0 shrinks it going up (degrees)."""
-        out = []
-        for p in polys(g.simplify(0.02)):
-            if p.area < 0.5:
-                continue
-            wp = cq.Workplane().workplane(offset=z0).polyline(list(p.exterior.coords)[:-1]).close()
-            out.append(wp.extrude(height, taper=taper).val())
-        return out
+        """Each polygon of g as a prism up from z0, side faces drafted taper deg (> 0 shrinks going
+        up). True lines and arcs (arcfit), so the walls come out as planes and cones."""
+        return arcfit.drafted(g, z0, height, taper)
 
     def fuse_all(solids):
         body = solids[0]

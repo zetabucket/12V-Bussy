@@ -30,6 +30,8 @@ The PCB back copper and the thermal vias are the +12 V bus. The plate is normall
 The TIM must be an electrically insulating gap pad, and no pin tail or solder fillet may reach
 the plate. Check every window after assembly and hipot / megger the bus to the plate before power-up.
 
+DXF and STEP geometry is true lines and arcs (LINE/ARC/CIRCLE entities; planar, cylindrical and conical faces), not polylines.
+
 For fab, use the per-part package in `../fab_mech/` (one folder per part with its STEP and cut file, plus an assembly STEP).
 
 ## Top cover

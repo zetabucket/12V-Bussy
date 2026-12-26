@@ -92,7 +92,7 @@ def windows(pads, extra=0.0):
             r = affinity.rotate(r, ang, origin=(0, 0)).buffer(c, 16)
             shapes.append(affinity.translate(r, x, y))
     u = unary_union(shapes)
-    u = u.buffer(WIN_CLOSE, 16).buffer(-WIN_CLOSE, 16).simplify(0.005)
+    u = u.buffer(WIN_CLOSE, 16).buffer(-WIN_CLOSE, 16)
     # an island of plate left between pins (the DB252 rows) would drop out: cut it with them
     from shapely.geometry import Polygon
     return unary_union([Polygon(g.exterior) for g in polys(u)])   # close small gaps between pins
@@ -102,56 +102,9 @@ def polys(geom):
     return list(geom.geoms) if hasattr(geom, "geoms") else [geom]
 
 
-def ring_wire(coords, z=0.0):
-    """A shapely ring as a CadQuery wire, with the evenly faceted runs that buffer() makes turned
-    back into true arcs, so the STEP has round holes and fillets instead of hundreds of flats."""
-    import math
-    import cadquery as cq
-    pts = list(coords)[:-1]
-    n = len(pts)
-    seg = [(pts[(i + 1) % n][0] - pts[i][0], pts[(i + 1) % n][1] - pts[i][1]) for i in range(n)]
-    ln = [math.hypot(*v) for v in seg]
-    turn = []                                   # turn at the vertex where segment i meets i + 1
-    for i in range(n):
-        a, b = seg[i], seg[(i + 1) % n]
-        turn.append(math.degrees(math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1])))
-
-    def joins(i):                               # segment i + 1 carries on segment i's arc
-        j, k = (i + 1) % n, (i - 1) % n
-        return (0.2 < abs(turn[i]) < 25 and abs(ln[i] - ln[j]) < 0.02 * max(ln[i], ln[j])
-                and (abs(turn[k] - turn[i]) < 0.05 or abs(turn[(i + 1) % n] - turn[i]) < 0.05))
-    J = [joins(i) for i in range(n)]
-    V = lambda i: cq.Vector(pts[i % n][0], pts[i % n][1], z)  # noqa: E731
-    if all(J):                                  # a full circle
-        cx = sum(p[0] for p in pts) / n
-        cy = sum(p[1] for p in pts) / n
-        r = sum(math.hypot(p[0] - cx, p[1] - cy) for p in pts) / n
-        return cq.Wire.assembleEdges([cq.Edge.makeCircle(r, cq.Vector(cx, cy, z))])
-    start = next(i for i in range(n) if not J[i]) + 1   # a vertex that starts a new run
-    edges, i = [], 0
-    while i < n:
-        k = i
-        while k < n - 1 and J[(start + k) % n]:
-            k += 1
-        a, b = start + i, start + k + 1          # run covers segments i..k: vertices a..b
-        if k - i >= 2:
-            # split long arcs so no piece is near 180 deg
-            m = max(1, math.ceil(abs(sum(turn[(start + t) % n] for t in range(i, k))) / 120))
-            cuts = [a + round((b - a) * q / m) for q in range(m + 1)]
-            for c0, c1 in zip(cuts, cuts[1:]):
-                edges.append(cq.Edge.makeThreePointArc(V(c0), V((c0 + c1) // 2), V(c1)) if c1 - c0 >= 2
-                             else cq.Edge.makeLine(V(c0), V(c1)))
-        else:
-            for t in range(a, b):
-                edges.append(cq.Edge.makeLine(V(t), V(t + 1)))
-        i = k + 1
-    return cq.Wire.assembleEdges(edges)
-
-
-def poly_face(p, z=0.0):
-    import cadquery as cq
-    return cq.Face.makeFromWires(ring_wire(p.exterior.coords, z), [ring_wire(i.coords, z) for i in p.interiors])
-
+# true lines and arcs for STEP and DXF (shapely stores round edges as flats)
+from arcfit import ring_wire, poly_face  # noqa: E402,F401
+import arcfit  # noqa: E402
 
 def cover_screws(w, h):
     """Top cover screw positions: M3 x 12 flat-head thread-forming screws (McMaster 95893A192) up
@@ -195,10 +148,8 @@ def plate_geometry(w, h):
 
 
 def dxf_poly(msp, geom, layer):
-    for g in polys(geom):
-        msp.add_lwpolyline(list(g.exterior.coords), close=True, dxfattribs={"layer": layer})
-        for i in g.interiors:
-            msp.add_lwpolyline(list(i.coords), close=True, dxfattribs={"layer": layer})
+    """LINE / ARC / CIRCLE entities, not polylines."""
+    return arcfit.dxf_add(msp, geom, layer)
 
 
 def main():
@@ -230,6 +181,8 @@ def main():
                  "for M3 flat-head plastites into the top cover. Deburr all pin windows. BOARD_REF = PCB outline, do not cut.",
                  height=2.5, dxfattribs={"layer": "NOTES"}).set_placement((ext[0], ext[1] - 6))
     doc.saveas(os.path.join(OUT, "heatsink_plate.dxf"))
+    nl, na, nc = arcfit.count(unary_union([outline, slot, win]))
+    print(f"plate DXF profile: {nl} lines, {na} arcs, {nc + 1 + len(clr) + len(screws) + len(cover)} circles")
 
     # ---------------------------------------------------------------- TIM DXF
     tim = box(TIM_EDGE, TIM_EDGE, w - TIM_EDGE, h - TIM_EDGE)

@@ -6,6 +6,10 @@ Each made part has its own folder with its STEP and its cut or print file. Every
 base face on z = 0, with x/y in board coordinates (origin at the PCB's bottom-left corner), so
 they line up when you drop them into one CAD file.
 
+All geometry is true lines and arcs: the STEPs carry planar, cylindrical and conical faces, and
+the DXFs carry LINE, ARC and CIRCLE entities (no polylines), so CAM and CAD can pick up hole
+sizes and radii directly. `tools/arcfit.py` rebuilds them from the 2D outlines.
+
 | Folder | Part | Qty | Material / process | Files |
 |---|---|---|---|---|
 | `heatsink_plate/` | Heatsink and mounting plate | 1 | 3/16" (4.76 mm) 5052-H32, laser cut. Secondary ops: 6x 90° countersinks to 6.3 mm on the heatsink face, press in 7x PEM studs | `heatsink_plate.step`, `heatsink_plate.dxf` |
