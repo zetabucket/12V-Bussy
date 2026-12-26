@@ -15,9 +15,11 @@ sizes and radii directly. `tools/arcfit.py` rebuilds them from the 2D outlines.
 | `heatsink_plate/` | Heatsink and mounting plate | 1 | 3/16" (4.76 mm) 5052-H32, laser cut. Secondary ops: 6x 90° countersinks to 6.3 mm on the heatsink face, press in 7x PEM studs | `heatsink_plate.step`, `heatsink_plate.dxf` |
 | `tim_pad/` | Thermal pad | 1 | 0.03" (0.76 mm) gap pad, die or knife cut. Compresses to 0.5 mm at the shims | `tim_pad.step`, `tim_pad.dxf` |
 | `top_cover/` | Top cover | 1 | Clear PETG or PC, printed or moulded. 5° draft, pull +Z | `top_cover.step`, `top_cover.stl` |
-| `assembly/` | Full stack, for fit checks | - | `pcba.step` is KiCad's coloured board export. `snbussy_assembly.step` adds the TIM, plate and cover in position (board bottom at z = 0) | `pcba.step`, `snbussy_assembly.step` |
+| `assembly/` | Full assembly | - | `snbussy_assembly.step` is the whole unit in position (board bottom at z = 0): the PCBA with KiCad's colours and one node per reference designator, the TIM (compressed to 0.5 mm), plate, cover, 7 PEM studs, 7 nylon washers, 7 flange nuts and 6 cover screws. `pcba.step` is KiCad's board export on its own | `snbussy_assembly.step`, `pcba.step` |
 
-## Bought hardware (McMaster-Carr, not modelled here)
+## Bought hardware (McMaster-Carr)
+These are in the assembly STEP, modelled to catalogue dimensions without threads.
+
 | Item | Qty | McMaster |
 |---|---|---|
 | PEM FHS-M3-12 flush-head stud, 18-8 | 7 | 93580A698 |
