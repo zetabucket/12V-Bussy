@@ -30,7 +30,10 @@ IN = 25.4
 PLATE_T = 3 / 16 * IN          # 4.7625 mm, 5052-H32
 FLANGE = 15.0                  # plate extends this far past each board edge
 CORNER_R = 4.0
-EDGE_MARGIN = 1.0              # plate body overhangs the PCB edge by this much
+SIDE_MARGIN = 11.0             # plate body past the PCB's left/right edges: carries the cover screws
+END_MARGIN = 4.0               # plate body past the PCB's top/bottom edges: carries the cover skirt
+COVER_SCREW_X = 5.0            # cover screws sit this far outboard of the PCB's left/right edges
+COVER_SCREW_Y = (14.0, None, -14.0)  # from the bottom edge, mid-height, from the top edge
 EAR_R = 8.0                    # corner ear radius about the M5 hole (5 mm edge web at 6.0 hole)
 EAR_ROOT = 22.0                # tab sides meet the PCB edges this far from the corner
 EAR_FILLET = 2.0               # small radius where the tab meets the body
@@ -39,11 +42,13 @@ LOC_D = 5.1                    # 4-way locator (M5 shoulder / 5 mm dowel)
 LOC_SLOT_FLOAT = 1.0           # slot length = LOC_D + 2 x float, aimed at the round locator
 M5_CLR = 6.0                   # free M5 clearance holes
 PEM_HOLE = 3.0                 # PEM FH/FHS-M3 mounting hole, +0.08/-0 (PEM FH bulletin)
-PEM_PART = "FHS-M3-12"         # flush head, L 12: 7.2 mm above the plate (shim 0.5 + PCB 1.6
-                               # + M3 flange nut 3.7 = 5.8, leaves ~1.4 mm, ~3 threads, past the nut)
+PEM_PART = "FHS-M3-12"         # McMaster 93580A698. Flush head, L 12: 7.2 mm above the plate (shim 0.5
+                               # + PCB 1.6 + flange nut 4.0 = 6.1, leaves ~1.1 mm, 2 threads, past the nut)
 WIN_CLR = 1.5                  # pin window: pad edge to plate edge, all round
 WIN_CLOSE = 1.0                # merge windows closer than 2 x this into one opening
-SHIM_OD = 7.0                  # 0.5 mm insulating shim washer, M3 (ID 3.2)
+SHIM_OD = 6.0                  # McMaster 95610A704 nylon washer, M3: ID 3.2, OD 6.0, 0.5-0.7 thick
+COVER_CLR = 3.4                # top cover screw clearance through the plate
+COVER_CSK = 6.3                # 90 deg countersink on the heatsink face: McMaster 95893A192 head (5.5) sits 0.4 below flush
 TIM_EDGE = 1.0                 # TIM pad stops this far inside the board outline
 TIM_HOLE = SHIM_OD + 2.0       # TIM cleared around each shim
 TIM_WIN_EXTRA = 0.5            # TIM windows 0.5 mm bigger than the plate's
@@ -60,7 +65,7 @@ def board_data():
     bb = b.GetBoardEdgesBoundingBox()
     w = pcbnew.ToMM(bb.GetWidth()) - 0.1          # less the 0.1 mm edge line
     h = pcbnew.ToMM(bb.GetHeight()) - 0.1
-    screws, pads = [], []
+    screws, cover, pads = [], [], []
     for fp in b.GetFootprints():
         ref = fp.GetReference()
         for p in fp.Pads():
@@ -73,7 +78,7 @@ def board_data():
             sx, sy = pcbnew.ToMM(p.GetSize().x), pcbnew.ToMM(p.GetSize().y)
             ang = p.GetOrientation().AsDegrees()
             pads.append((ref, x, y, sx, sy, ang))
-    return w, h, sorted(screws), pads
+    return w, h, sorted(screws), cover_screws(w, h), pads
 
 
 def windows(pads, extra=0.0):
@@ -87,7 +92,7 @@ def windows(pads, extra=0.0):
             r = affinity.rotate(r, ang, origin=(0, 0)).buffer(c, 16)
             shapes.append(affinity.translate(r, x, y))
     u = unary_union(shapes)
-    u = u.buffer(WIN_CLOSE, 16).buffer(-WIN_CLOSE, 16).simplify(0.005)
+    u = u.buffer(WIN_CLOSE, 16).buffer(-WIN_CLOSE, 16)
     # an island of plate left between pins (the DB252 rows) would drop out: cut it with them
     from shapely.geometry import Polygon
     return unary_union([Polygon(g.exterior) for g in polys(u)])   # close small gaps between pins
@@ -97,17 +102,32 @@ def polys(geom):
     return list(geom.geoms) if hasattr(geom, "geoms") else [geom]
 
 
+# true lines and arcs for STEP and DXF (shapely stores round edges as flats)
+from arcfit import ring_wire, poly_face  # noqa: E402,F401
+import arcfit  # noqa: E402
+
+def cover_screws(w, h):
+    """Top cover screw positions: M3 x 12 flat-head thread-forming screws (McMaster 95893A192) up
+    through countersinks in the plate, outboard of the PCB, into bosses in the cover."""
+    out, n = [], 1
+    for x in (-COVER_SCREW_X, w + COVER_SCREW_X):
+        for y in COVER_SCREW_Y:
+            out.append((f"C{n}", x, h / 2 if y is None else (y if y > 0 else h + y)))
+            n += 1
+    return out
+
+
 def plate_geometry(w, h):
     x0, y0, x1, y1 = -FLANGE, -FLANGE, w + FLANGE, h + FLANGE
-    # Flanges relieved: the plate body follows the PCB outline (+EDGE_MARGIN) and only the four
-    # corner ears that carry the M5 holes reach out past it.
-    core = box(-EDGE_MARGIN, -EDGE_MARGIN, w + EDGE_MARGIN, h + EDGE_MARGIN)
+    # The body is the PCB outline grown by SIDE/END_MARGIN (room for the top cover's skirt and
+    # screws), with straight corner tabs out to the M5 holes.
+    core = box(-SIDE_MARGIN, -END_MARGIN, w + SIDE_MARGIN, h + END_MARGIN)
     ears = []
     for cx, cy, sx, sy in ((x0 + M5_INSET, y0 + M5_INSET, 0, 0), (x1 - M5_INSET, y0 + M5_INSET, w, 0),
                            (x0 + M5_INSET, y1 - M5_INSET, 0, h), (x1 - M5_INSET, y1 - M5_INSET, w, h)):
         # straight tapered tab: hull of the hole boss and two points EAR_ROOT along the PCB edges
         ux, uy = (1 if sx == 0 else -1), (1 if sy == 0 else -1)
-        ex, ey = sx - ux * EDGE_MARGIN, sy - uy * EDGE_MARGIN
+        ex, ey = sx - ux * SIDE_MARGIN, sy - uy * END_MARGIN
         root = [(ex + ux * EAR_ROOT, ey), (ex, ey + uy * EAR_ROOT), (ex, ey)]
         from shapely.geometry import MultiPoint
         ears.append(unary_union([Point(cx, cy).buffer(EAR_R, 64), MultiPoint(root).convex_hull]).convex_hull)
@@ -128,22 +148,20 @@ def plate_geometry(w, h):
 
 
 def dxf_poly(msp, geom, layer):
-    for g in polys(geom):
-        msp.add_lwpolyline(list(g.exterior.coords), close=True, dxfattribs={"layer": layer})
-        for i in g.interiors:
-            msp.add_lwpolyline(list(i.coords), close=True, dxfattribs={"layer": layer})
+    """LINE / ARC / CIRCLE entities, not polylines."""
+    return arcfit.dxf_add(msp, geom, layer)
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    w, h, screws, pads = board_data()
+    w, h, screws, cover, pads = board_data()
     win = windows(pads)
     outline, ext, loc, slot, (sp, sq), clr = plate_geometry(w, h)
 
     # ------------------------------------------------------------- plate DXF
     doc = ezdxf.new("R2010", setup=True)
     doc.units = ezdxf.units.MM
-    for name, col in (("CUT", 7), ("PEM_M3", 1), ("NOTES", 3), ("BOARD_REF", 8)):
+    for name, col in (("CUT", 7), ("PEM_M3", 1), ("CSK_M3", 5), ("NOTES", 3), ("BOARD_REF", 8)):
         doc.layers.add(name, color=col)
     msp = doc.modelspace()
     dxf_poly(msp, outline, "CUT")
@@ -153,13 +171,18 @@ def main():
         msp.add_circle(c, M5_CLR / 2, dxfattribs={"layer": "CUT"})
     for ref, x, y in screws:
         msp.add_circle((x, y), PEM_HOLE / 2, dxfattribs={"layer": "PEM_M3"})
+    for ref, x, y in cover:
+        msp.add_circle((x, y), COVER_CLR / 2, dxfattribs={"layer": "CSK_M3"})
     dxf_poly(msp, win, "CUT")
     msp.add_lwpolyline([(0, 0), (w, 0), (w, h), (0, h)], close=True, dxfattribs={"layer": "BOARD_REF"})
     msp.add_text(f"5052-H32 3/16in ({PLATE_T:.2f} mm). PEM_M3 layer: {PEM_HOLE} +0.08/-0 mm holes for {PEM_PART} (7x), "
                  "heads flush on the heatsink face, studs up. Size these holes to tolerance (ream if needed), no deburr. "
-                 "Deburr all pin windows. BOARD_REF = PCB outline, do not cut.",
+                 f"CSK_M3 layer: {COVER_CLR} mm thru ({len(cover)}x), then 90 deg countersink to {COVER_CSK} mm on the heatsink face "
+                 "for M3 flat-head plastites into the top cover. Deburr all pin windows. BOARD_REF = PCB outline, do not cut.",
                  height=2.5, dxfattribs={"layer": "NOTES"}).set_placement((ext[0], ext[1] - 6))
     doc.saveas(os.path.join(OUT, "heatsink_plate.dxf"))
+    nl, na, nc = arcfit.count(unary_union([outline, slot, win]))
+    print(f"plate DXF profile: {nl} lines, {na} arcs, {nc + 1 + len(clr) + len(screws) + len(cover)} circles")
 
     # ---------------------------------------------------------------- TIM DXF
     tim = box(TIM_EDGE, TIM_EDGE, w - TIM_EDGE, h - TIM_EDGE)
@@ -181,15 +204,15 @@ def main():
         # dozens of boolean cuts on the solid
         holes = [Point(loc).buffer(LOC_D / 2, 64), slot] + \
                 [Point(c).buffer(M5_CLR / 2, 64) for c in clr] + \
-                [Point(x, y).buffer(PEM_HOLE / 2, 32) for _, x, y in screws] + polys(win)
-        face2d = outline.difference(unary_union(holes)).simplify(0.005)
-
-        def wire(coords):
-            return cq.Wire.makePolygon([cq.Vector(x, y, 0) for x, y in list(coords)[:-1]], close=True)
-
-        face = cq.Face.makeFromWires(wire(face2d.exterior.coords),
-                                     [wire(i.coords) for i in face2d.interiors])
+                [Point(x, y).buffer(PEM_HOLE / 2, 32) for _, x, y in screws] + \
+                [Point(x, y).buffer(COVER_CLR / 2, 32) for _, x, y in cover] + polys(win)
+        face2d = outline.difference(unary_union(holes))
+        face = poly_face(face2d)
         solid = cq.Workplane("XY").add(cq.Solid.extrudeLinear(face, cq.Vector(0, 0, PLATE_T)))
+        for _, x, y in cover:            # 90 deg countersinks on the heatsink (bottom) face
+            d = (COVER_CSK - COVER_CLR) / 2
+            cone = cq.Solid.makeCone(COVER_CSK / 2, COVER_CLR / 2, d, cq.Vector(x, y, -0.001))
+            solid = solid.cut(cq.Workplane().add(cone))
         cq.exporters.export(solid, os.path.join(OUT, "heatsink_plate.step"))
     except ImportError:
         print("cadquery missing: STEP skipped")
@@ -219,11 +242,15 @@ def main():
         ax.add_patch(plt.Circle((x, y), PEM_HOLE / 2, color="#c00"))
         ax.add_patch(plt.Circle((x, y), SHIM_OD / 2, fill=False, ec="#c00", ls=":", lw=0.6))
         ax.text(x + 2.2, y + 2.2, f"{ref} {PEM_PART}", fontsize=6, color="#c00")
+    for ref, x, y in cover:
+        ax.add_patch(plt.Circle((x, y), COVER_CSK / 2, fill=False, ec="#55a", lw=0.8))
+        ax.add_patch(plt.Circle((x, y), COVER_CLR / 2, color="white", ec="#55a", lw=0.6))
+        ax.text(x - 2.2, y + 3.6, f"{ref} CSK", fontsize=6, color="#55a", ha="right")
     ax.plot([0, w, w, 0, 0], [0, 0, h, h, 0], "--", color="#2a7", lw=0.8)
     ax.text(w / 2, h + 3, f"PCB outline {w:.2f} x {h:.2f}", ha="center", fontsize=7, color="#2a7")
     X0, Y0, X1, Y1 = ext
     ax.text((X0 + X1) / 2, Y0 - 6, f"Plate {X1 - X0:.2f} x {Y1 - Y0:.2f} x {PLATE_T:.2f} (3/16\") 5052-H32, "
-            f"flanges relieved to corner ears. Origin = PCB bottom-left.", ha="center", fontsize=7)
+            f"perimeter carries the top cover screws. Origin = PCB bottom-left.", ha="center", fontsize=7)
     ax.set_aspect("equal")
     ax.set_xlim(X0 - 4, X1 + 4)
     ax.set_ylim(Y0 - 10, Y1 + 6)
