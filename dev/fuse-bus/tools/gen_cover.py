@@ -5,9 +5,9 @@ the open copper, with the fuses, MAXI holders and terminals coming up through it
 Reads the board (run gen_pcb.py first) and writes, in board coordinates (origin = board
 bottom-left, +y up, z = 0 on the board's top face):
 
-  mech/top_cover.step   cover solid
-  mech/top_cover.stl    the same, for printing
-  mech/top_cover.png    plan view with the board outline and screw bosses
+  fab_mech/top_cover/top_cover.step   cover solid, plate face on z = 0
+  fab_mech/top_cover/top_cover.stl    the same, for printing
+  docs/top_cover.png                  plan view with the board outline and screw bosses
 
 The cover stands on the heatsink plate, not the board: its skirt runs round the outside of the
 PCB and six bosses outboard of the left and right edges take M3 x 12 flat-head thread-forming
@@ -24,7 +24,8 @@ import arcfit  # true lines and arcs for the STEP (same folder)
 
 DEV = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PCB = os.path.join(DEV, "kicad", "fuse_bus.kicad_pcb")
-OUT = os.path.join(DEV, "mech")
+OUT = os.path.join(DEV, "fab_mech", "top_cover")
+DOCS = os.path.join(DEV, "docs")
 
 DECK_Z = 7.8          # deck underside above the board top: 0.4 mm over the ATM holder tops (7.4),
                       # so the deck laps over the holders and only the fuses come through
@@ -162,8 +163,11 @@ def main():
                           .circle(PILOT_D / 2).extrude(PILOT_DEPTH))
     assert cover.val().isValid(), "cover solid is invalid"
     os.makedirs(OUT, exist_ok=True)
-    cq.exporters.export(cover, os.path.join(OUT, "top_cover.step"))
-    cq.exporters.export(cover, os.path.join(OUT, "top_cover.stl"), tolerance=0.05, angularTolerance=0.2)
+    os.makedirs(DOCS, exist_ok=True)
+    # built with z = 0 at the board top; the fab file sits with its plate face on z = 0
+    fab = cover.translate((0, 0, -PLATE_TOP))
+    cq.exporters.export(fab, os.path.join(OUT, "top_cover.step"))
+    cq.exporters.export(fab, os.path.join(OUT, "top_cover.stl"), tolerance=0.05, angularTolerance=0.2)
 
     import matplotlib
     matplotlib.use("Agg")
@@ -186,7 +190,7 @@ def main():
             f"{DRAFT:.0f} deg draft on all walls. Shaded = plastic, white = open, grey = plate M5 holes and clearance.", ha="center", fontsize=7)
     ax.set_aspect("equal")
     ax.axis("off")
-    fig.savefig(os.path.join(OUT, "top_cover.png"), bbox_inches="tight")
+    fig.savefig(os.path.join(DOCS, "top_cover.png"), bbox_inches="tight")
     print(f"cover deck {deck.area:.0f} mm2 of {w * h:.0f} ({100 * deck.area / (w * h):.0f}% covered), "
           f"{len(polys(holes))} openings, bosses {[(r, round(x, 2), round(y, 2)) for r, x, y in bosses]}")
 
